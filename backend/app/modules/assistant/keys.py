@@ -144,7 +144,9 @@ def minimal(value: Any, refs: Refs, tz: str, kind: str | None = None) -> Any:
                     continue
                 if name == "id":
                     if kind:
-                        out["key"] = refs.key(kind, item)
+                        label = v.get("title") or v.get("name")
+                        hints = {"title": label} if isinstance(label, str) else {}
+                        out["key"] = refs.key(kind, item, **hints)
                     continue
                 if isinstance(item, uuid.UUID) or (
                     name.endswith("_ids") and isinstance(item, list)

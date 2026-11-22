@@ -78,10 +78,14 @@ def test_minimal_keys_ids_and_drops_noise() -> None:
 
 def test_tool_schemas_are_strict() -> None:
     names = [s["name"] for s in tools.schemas()]
-    assert len(names) == len(set(names)) == 12
+    assert len(names) == len(set(names)) == 21  # 12 read + 9 write (proposals)
     text = json.dumps(tools.schemas())
-    for word in ('"minimum"', '"maximum"', '"maxLength"', '"default"', '"title"'):
+    for word in ('"minimum"', '"maximum"', '"maxLength"', '"default"'):
         assert word not in text
+    # Keywords go, but a property that happens to be called "title" stays.
+    create = next(s for s in tools.schemas() if s["name"] == "create_task")["input_schema"]
+    assert "title" in create["properties"] and "title" in create["required"]
+    assert "title" not in create["properties"]["title"]
 
     def objects(node: Any) -> Iterator[dict[str, Any]]:
         if isinstance(node, dict):
@@ -511,3 +515,38 @@ async def test_claude_adapter_request_shape_and_errors(monkeypatch: pytest.Monke
         with pytest.raises(Exception) as caught:
             _ = [x async for x in c.stream(system="S", tools=[], messages=[])]
         assert getattr(caught.value, "code", None) == code
+
+
+async def test_scripted_assistant_for_e2e(
+    client: AsyncClient, make: Make, monkeypatch: pytest.MonkeyPatch, tmp_path: Any
+) -> None:
+    script = tmp_path / "script.json"
+    script.write_text(
+        json.dumps(
+            [
+                {
+                    "match": "passport",
+                    "steps": [
+                        [use("create_task", {"title": "Renew passport"})],
+                        [text("Ready to approve.")],
+                    ],
+                },
+                {"match": ".", "steps": [[text("Hello.")]]},
+            ]
+        )
+    )
+    monkeypatch.setenv("ASSISTANT_SCRIPT", str(script))
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "")
+    get_settings.cache_clear()
+    assert (await client.get("/assistant/status")).json()["configured"] is True
+    conv = await new_conv(make)
+    events = await ask(client, conv, "Remind me about my passport")
+    assert next(e for e in events if e["type"] == "action")["action"]["kind"] == "create_task"
+    assert events[-1]["reply"]["text"] == "Ready to approve."
+    events = await ask(client, conv, "hi")
+    assert events[-1]["reply"]["text"] == "Hello."
+
+    monkeypatch.setenv("ENV", "production")
+    get_settings.cache_clear()
+    with pytest.raises(RuntimeError):
+        model_mod.get_model()

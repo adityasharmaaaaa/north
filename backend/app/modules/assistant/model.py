@@ -6,7 +6,10 @@ are cached too) and automatic caching of the growing conversation. On a safety d
 API retries on a fallback model (`fallbacks="default"`), as GoalPilot does. The key lives
 only in server settings."""
 
+import json
+import re
 import time
+import uuid
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from functools import lru_cache
@@ -108,6 +111,44 @@ class ClaudeAssistant:
         )
 
 
+class ScriptedAssistant:
+    """Replays canned replies (end-to-end tests run the real UI and API without a key).
+    The file is a list of {"match": regex, "steps": [[content blocks], ...]}; the first rule
+    whose regex matches the latest question plays its steps in order, one per model call.
+    Tool-use blocks get fresh ids."""
+
+    name = "scripted"
+    model = "scripted"
+
+    def __init__(self, rules: list[dict[str, Any]]) -> None:
+        self.rules = rules
+
+    async def stream(
+        self, *, system: str, tools: list[dict[str, Any]], messages: list[dict[str, Any]]
+    ) -> AsyncIterator[str | Step]:
+        # The latest question is the last user message with text (not tool results); the
+        # number of assistant messages after it says which step comes next.
+        last = max(
+            i
+            for i, m in enumerate(messages)
+            if m["role"] == "user" and any(b.get("type") == "text" for b in m["content"])
+        )
+        question = messages[last]["content"][-1]["text"]
+        step_no = sum(1 for m in messages[last:] if m["role"] == "assistant")
+        rule = next(
+            (r for r in self.rules if re.search(r["match"], question, re.I)),
+            {"steps": [[{"type": "text", "text": "I don't have a scripted answer for that."}]]},
+        )
+        content = [dict(b) for b in rule["steps"][min(step_no, len(rule["steps"]) - 1)]]
+        for b in content:
+            if b["type"] == "tool_use":
+                b["id"] = f"toolu_{uuid.uuid4().hex[:12]}"
+            elif b["type"] == "text":
+                yield b["text"]
+        stop = "tool_use" if any(b["type"] == "tool_use" for b in content) else "end_turn"
+        yield Step(content, stop, self.model, 0, 0, 0, 1, None)
+
+
 _override: AssistantModel | None = None
 
 
@@ -118,14 +159,23 @@ def set_model(model: AssistantModel | None) -> None:
 
 
 def configured() -> bool:
-    key = get_settings().anthropic_api_key
-    return _override is not None or bool(key and key.get_secret_value())
+    s = get_settings()
+    key = s.anthropic_api_key
+    return (
+        _override is not None
+        or s.assistant_script is not None
+        or bool(key and key.get_secret_value())
+    )
 
 
 def get_model() -> AssistantModel:
     if _override is not None:
         return _override
     s = get_settings()
+    if s.assistant_script is not None:
+        if s.env == "production":
+            raise RuntimeError("ASSISTANT_SCRIPT is for end-to-end tests, never production.")
+        return ScriptedAssistant(json.loads(s.assistant_script.read_text()))
     key = s.anthropic_api_key.get_secret_value() if s.anthropic_api_key else ""
     if not key:
         raise ServiceUnavailable(

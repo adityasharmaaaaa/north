@@ -46,6 +46,9 @@ class Settings(BaseSettings):
     assistant_max_tokens: int = Field(default=16000, ge=1000, le=64000)
     assistant_turn_token_budget: int = Field(default=200_000, ge=10_000)
     assistant_timeout_seconds: float = 120.0
+    # End-to-end tests only: a JSON file of scripted replies instead of Claude (never in
+    # production). See assistant/model.py ScriptedAssistant.
+    assistant_script: Path | None = None
 
 
 @lru_cache

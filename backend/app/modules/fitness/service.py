@@ -604,7 +604,9 @@ async def workout_detail(
     return WorkoutDetail(**summary.model_dump(), exercises=blocks)
 
 
-async def create_workout(db: AsyncSession, user: users.User, data: WorkoutCreate) -> Workout:
+async def create_workout(
+    db: AsyncSession, user: users.User, data: WorkoutCreate, actor: Actor = Actor.user
+) -> Workout:
     started = _not_future_instant(data.started_at or utcnow(), "workout_in_future")
     ended = ensure_aware(data.ended_at) if data.ended_at else None
     if ended and ended < started:
@@ -630,6 +632,7 @@ async def create_workout(db: AsyncSession, user: users.User, data: WorkoutCreate
         w.id,
         ActivityAction.created,
         activity.snapshot(w, ["name", "routine_id", "started_at"]),
+        actor,
     )
     return w
 
@@ -770,7 +773,9 @@ async def run_out(db: AsyncSession, user: users.User, run_id: uuid.UUID) -> RunO
     return _runs_out(await _all_runs(db, user.id))[run_id]
 
 
-async def create_run(db: AsyncSession, user: users.User, data: RunCreate) -> RunOut:
+async def create_run(
+    db: AsyncSession, user: users.User, data: RunCreate, actor: Actor = Actor.user
+) -> RunOut:
     _not_future(data.day, user, "run_in_future")
     r = Run(user_id=user.id, **data.model_dump())
     db.add(r)
@@ -782,6 +787,7 @@ async def create_run(db: AsyncSession, user: users.User, data: RunCreate) -> Run
         r.id,
         ActivityAction.created,
         activity.snapshot(r, list(data.model_fields)),
+        actor,
     )
     return await run_out(db, user, r.id)
 

@@ -113,6 +113,7 @@ async def _record(
     entity_id: uuid.UUID,
     action: ActivityAction,
     changes: dict[str, Any] | None,
+    actor: Actor = Actor.user,
 ) -> None:
     await activity.record(
         db,
@@ -120,7 +121,7 @@ async def _record(
         entity_type=entity_type,
         entity_id=entity_id,
         action=action,
-        actor=Actor.user,
+        actor=actor,
         changes=changes,
     )
 
@@ -589,7 +590,11 @@ async def _check_txn(
 
 
 async def create_transaction(
-    db: AsyncSession, user: users.User, data: TxnCreate, recurring_id: uuid.UUID | None = None
+    db: AsyncSession,
+    user: users.User,
+    data: TxnCreate,
+    recurring_id: uuid.UUID | None = None,
+    actor: Actor = Actor.user,
 ) -> TxnOut:
     day = data.day or local_today(user.timezone)
     await _check_txn(
@@ -615,6 +620,7 @@ async def create_transaction(
         t.id,
         ActivityAction.created,
         activity.snapshot(t, ["kind", "amount_paise", "day", "account_id", "category_id"]),
+        actor,
     )
     return TxnOut.model_validate(t)
 

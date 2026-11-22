@@ -71,3 +71,52 @@ class Message(IdMixin, UserOwnedMixin, Base):
     created_at: Mapped[datetime] = mapped_column(
         sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()
     )
+
+
+class ActionStatus(StrEnum):
+    proposed = "proposed"
+    approved = "approved"
+    rejected = "rejected"
+    # Approval ran the owning module's service and it refused (the reason is in `error`).
+    failed = "failed"
+    # The target changed after the proposal was made; nothing was applied.
+    stale = "stale"
+
+
+class Action(IdMixin, UserOwnedMixin, Base):
+    """A change the assistant proposed (P5.4, Phase 5 decision 3). `payload` is already
+    validated by the owning module's schema; approving it runs that module's normal service
+    with actor `ai`. For an update, `target_*` pin what it was proposed against, and
+    `preview` holds before → after for each changed field (the card shows the diff)."""
+
+    __tablename__ = "assistant_actions"
+
+    conversation_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        sa.ForeignKey("assistant_conversations.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    message_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), sa.ForeignKey("assistant_messages.id", ondelete="CASCADE"), index=True
+    )
+    kind: Mapped[str] = mapped_column(sa.String(40), nullable=False)
+    summary: Mapped[str] = mapped_column(sa.Text, nullable=False)
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    # What the card shows: [{"label", "value"}] or, for updates, [{"label", "before", "after"}].
+    preview: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False)
+    target_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    # A fingerprint of the target as it was when proposed (actions.py).
+    target_version: Mapped[str | None] = mapped_column(sa.String(64))
+    status: Mapped[ActionStatus] = mapped_column(
+        str_enum(ActionStatus, "assistant_action_status"),
+        nullable=False,
+        server_default=ActionStatus.proposed.value,
+    )
+    # On approval: {"kind", "id", "href", "label"}.
+    result: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    error: Mapped[str | None] = mapped_column(sa.Text)
+    decided_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(
+        sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()
+    )

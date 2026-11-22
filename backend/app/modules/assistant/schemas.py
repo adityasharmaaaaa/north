@@ -4,7 +4,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, StringConstraints
 
-from app.modules.assistant.models import MessageRole, ReplyStatus
+from app.modules.assistant.models import ActionStatus, MessageRole, ReplyStatus
 
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
 Prompt = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
@@ -42,6 +42,37 @@ class ToolCall(BaseModel):
     error: bool = False
 
 
+class PreviewRow(BaseModel):
+    label: str
+    value: str | None = None
+    # For updates: the value now and the value after approval.
+    before: str | None = None
+    after: str | None = None
+
+
+class ActionResult(BaseModel):
+    kind: str
+    id: uuid.UUID
+    href: str
+    label: str
+
+
+class ActionOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    kind: str
+    summary: str
+    preview: list[PreviewRow]
+    status: ActionStatus
+    result: ActionResult | None
+    error: str | None
+    # `action_stale` when the target changed after the proposal.
+    code: str | None = None
+    created_at: datetime
+    decided_at: datetime | None
+
+
 class MessageOut(BaseModel):
     id: uuid.UUID
     role: MessageRole
@@ -49,6 +80,7 @@ class MessageOut(BaseModel):
     tool_calls: list[ToolCall] = []
     status: ReplyStatus | None = None
     error: str | None = None
+    actions: list[ActionOut] = []
     created_at: datetime
 
 
@@ -79,5 +111,5 @@ class AssistantStatus(BaseModel):
 
 # Server-sent events of one turn (documented for the client; serialised as JSON).
 class TurnEvent(BaseModel):
-    type: Literal["start", "text", "tool", "step", "done", "error"]
+    type: Literal["start", "text", "tool", "action", "step", "done", "error"]
     data: dict[str, Any] = {}

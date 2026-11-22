@@ -10,6 +10,7 @@ from app.core.config import get_settings
 from app.modules.assistant import model as model_mod
 from app.modules.assistant import service
 from app.modules.assistant.schemas import (
+    ActionOut,
     AssistantStatus,
     ConversationCreate,
     ConversationDetail,
@@ -94,3 +95,16 @@ async def send_message(
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
+
+
+@router.post("/actions/{action_id}/approve", response_model=ActionOut)
+async def approve_action(action_id: uuid.UUID, user: CurrentUser, db: DB) -> ActionOut:
+    """Apply a proposed action with the owning module's service (actor `ai`). The result is
+    on the action: `approved` with a link, `failed` with the reason, or `stale` (code
+    `action_stale`) when its target changed after the proposal."""
+    return await service.approve_action(db, user, action_id)
+
+
+@router.post("/actions/{action_id}/reject", response_model=ActionOut)
+async def reject_action(action_id: uuid.UUID, user: CurrentUser, db: DB) -> ActionOut:
+    return await service.reject_action(db, user, action_id)

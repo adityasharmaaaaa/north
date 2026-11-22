@@ -6,7 +6,7 @@ Results are minimal keyed JSON (assistant/keys.py). Nothing here writes."""
 import json
 import uuid
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from typing import Any, Literal
 from zoneinfo import ZoneInfo
@@ -63,6 +63,9 @@ class Ctx:
     db: AsyncSession
     user: users.User
     refs: Refs
+    conversation_id: uuid.UUID | None = None
+    # Actions proposed by write tools during this turn (assistant/actions.py).
+    proposed: list[Any] = field(default_factory=list)
 
     @property
     def tz(self) -> str:
@@ -108,6 +111,9 @@ def strict_schema(model: type[BaseModel]) -> dict[str, Any]:
     def clean(node: Any) -> Any:
         if isinstance(node, dict):
             out = {k: clean(v) for k, v in node.items() if k not in UNSUPPORTED}
+            if isinstance(node.get("properties"), dict):
+                # Property names are field names, not keywords: keep them all.
+                out["properties"] = {k: clean(v) for k, v in node["properties"].items()}
             if out.get("type") == "object":
                 out["additionalProperties"] = False
                 out.setdefault("properties", {})
@@ -252,9 +258,11 @@ async def get_calendar(ctx: Ctx, a: CalendarArgs) -> Any:
             "overdue",
         )
         out.append(ctx.out({k: d.get(k) for k in keep}))
-    slots = await calendar.free_time(ctx.db, ctx.user, start, end)
+    slots = await calendar.free_time(ctx.db, ctx.user, start, end, min_minutes=30)
     free = sum(int((s.end - s.start).total_seconds() // 60) for s in slots)
-    return {"items": out, "free_minutes": free}
+    # Free stretches (30 min or more) within the user's availability, for proposing times.
+    free_slots = [ctx.out({"start": s.start, "end": s.end}) for s in slots[:30]]
+    return {"items": out, "free_minutes": free, "free_slots": free_slots}
 
 
 class SearchKnowledgeArgs(Args):
@@ -396,7 +404,7 @@ TOOLS: list[Tool] = [
     Tool(
         "get_calendar",
         "Events, work blocks and task due dates between two days (at most "
-        "14), plus free minutes in that range.",
+        "14), plus free minutes and the free slots in that range.",
         CalendarArgs,
         get_calendar,
         lambda a: f"Calendar {a.start} to {a.end}",
@@ -464,6 +472,14 @@ TOOLS: list[Tool] = [
     ),
 ]
 BY_NAME = {t.name: t for t in TOOLS}
+
+
+def register(extra: list[Tool]) -> None:
+    """Add tools defined elsewhere (the write tools in actions.py), once, in order."""
+    for t in extra:
+        if t.name not in BY_NAME:
+            TOOLS.append(t)
+            BY_NAME[t.name] = t
 
 
 def schemas() -> list[dict[str, Any]]:

@@ -5,7 +5,8 @@ time), then call the model, run the read tools it asks for, and call it again wi
 results until it answers. Text streams to the browser as it arrives. Each turn is limited
 (tool calls, tokens across every call, wall time); at a limit the model is told to answer
 with what it has. Every API message of the turn is kept on the reply, unchanged, and
-replayed on later turns. The turn is audited in `ai_runs` (ADR 0022)."""
+replayed on later turns. The turn is audited in `ai_runs` (ADR 0022). Write tools only
+propose actions for the user to approve (assistant/actions.py, ADR 0023)."""
 
 import asyncio
 import time
@@ -23,12 +24,21 @@ from app.core.config import get_settings
 from app.core.errors import AppError, Conflict, NotFound
 from app.core.time import utcnow
 from app.modules.activity import service as activity
+from app.modules.assistant import actions as actions_mod  # registers the write tools
 from app.modules.assistant import model as model_mod
 from app.modules.assistant import tools
 from app.modules.assistant.keys import Refs
-from app.modules.assistant.models import Conversation, Message, MessageRole, ReplyStatus
+from app.modules.assistant.models import (
+    Action,
+    ActionStatus,
+    Conversation,
+    Message,
+    MessageRole,
+    ReplyStatus,
+)
 from app.modules.assistant.prompt import SYSTEM
 from app.modules.assistant.schemas import (
+    ActionOut,
     ConversationCreate,
     ConversationDetail,
     ConversationOut,
@@ -142,7 +152,14 @@ async def _messages(db: AsyncSession, conv_id: uuid.UUID) -> list[Message]:
     return list(rows.all())
 
 
-def message_out(m: Message) -> MessageOut:
+def action_out(a: Action) -> ActionOut:
+    out = ActionOut.model_validate(a)
+    if a.status == ActionStatus.stale:
+        out.code = "action_stale"
+    return out
+
+
+def message_out(m: Message, actions: list[Action] | None = None) -> MessageOut:
     return MessageOut(
         id=m.id,
         role=m.role,
@@ -150,6 +167,7 @@ def message_out(m: Message) -> MessageOut:
         tool_calls=[ToolCall(**t) for t in (m.tool_calls or [])],
         status=m.status,
         error=m.error,
+        actions=[action_out(a) for a in actions or []],
         created_at=m.created_at,
     )
 
@@ -166,9 +184,15 @@ async def conversation_detail(
     db: AsyncSession, user_id: uuid.UUID, conv_id: uuid.UUID
 ) -> ConversationDetail:
     c = await get_conversation(db, user_id, conv_id)
+    rows = await db.scalars(
+        sa.select(Action).where(Action.conversation_id == c.id).order_by(Action.created_at)
+    )
+    by_message: dict[uuid.UUID | None, list[Action]] = {}
+    for a in rows.all():
+        by_message.setdefault(a.message_id, []).append(a)
     return ConversationDetail(
         **conversation_out(c).model_dump(),
-        messages=[message_out(m) for m in await _messages(db, c.id)],
+        messages=[message_out(m, by_message.get(m.id)) for m in await _messages(db, c.id)],
         links=links(c.refs),
     )
 
@@ -208,6 +232,7 @@ class Turn:
     cache_read_tokens: int = 0
     model: str | None = None
     request_ids: list[str] = field(default_factory=list)
+    proposed: list[Action] = field(default_factory=list)
 
 
 async def start_turn(
@@ -258,7 +283,7 @@ async def run_turn(
     db: AsyncSession, turn: Turn, model: model_mod.AssistantModel
 ) -> AsyncIterator[dict[str, Any]]:
     s = get_settings()
-    ctx = tools.Ctx(db, turn.user, turn.refs)
+    ctx = tools.Ctx(db, turn.user, turn.refs, turn.conversation.id, turn.proposed)
     schemas = tools.schemas()
     started = time.monotonic()
     limited = False
@@ -317,10 +342,13 @@ async def run_turn(
                         limited = True
                         results.append(_result(use["id"], LIMIT_NOTE, True))
                         continue
+                    before = len(turn.proposed)
                     outcome = await tools.run(ctx, use["name"], use.get("input") or {})
                     call = {"name": use["name"], "label": outcome.label, "error": outcome.is_error}
                     turn.calls.append(call)
                     yield _event("tool", **call)
+                    for a in turn.proposed[before:]:
+                        yield _event("action", action=action_out(a).model_dump(mode="json"))
                     results.append(_result(use["id"], outcome.content, outcome.is_error))
                 turn.steps.append({"role": "user", "content": results})
                 if limited:
@@ -335,10 +363,19 @@ async def run_turn(
         log.warning("assistant.turn_failed", code=exc.code, error=exc.detail)
 
     reply = await _finish(db, turn, int((time.monotonic() - started) * 1000))
+    dumped = _dump(reply, turn.proposed)
     if reply.status == ReplyStatus.error:
-        yield _event("error", message=reply.error or "Something went wrong.", reply=_dump(reply))
+        yield _event("error", message=reply.error or "Something went wrong.", reply=dumped)
     else:
-        yield _event("done", reply=_dump(reply), links=_links_dump(turn))
+        yield _event("done", reply=dumped, links=_links_dump(turn))
+
+
+async def approve_action(db: AsyncSession, user: users.User, action_id: uuid.UUID) -> ActionOut:
+    return action_out(await actions_mod.approve(db, user, action_id))
+
+
+async def reject_action(db: AsyncSession, user: users.User, action_id: uuid.UUID) -> ActionOut:
+    return action_out(await actions_mod.reject(db, user, action_id))
 
 
 def _result(tool_use_id: str, content: str, is_error: bool) -> dict[str, Any]:
@@ -348,8 +385,8 @@ def _result(tool_use_id: str, content: str, is_error: bool) -> dict[str, Any]:
     return out
 
 
-def _dump(m: Message) -> dict[str, Any]:
-    return message_out(m).model_dump(mode="json")
+def _dump(m: Message, actions: list[Action] | None = None) -> dict[str, Any]:
+    return message_out(m, actions).model_dump(mode="json")
 
 
 def _links_dump(turn: Turn) -> dict[str, Any]:
@@ -394,6 +431,9 @@ async def _finish(db: AsyncSession, turn: Turn, duration_ms: int) -> Message:
         ai_run_id=run_id,
     )
     db.add(reply)
+    await db.flush()
+    for a in turn.proposed:
+        a.message_id = reply.id
     if turn.refs.changed:
         c.refs = dict(turn.refs.data)
     c.updated_at = utcnow()
