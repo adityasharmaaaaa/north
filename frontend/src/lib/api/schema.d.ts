@@ -612,6 +612,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/learning/next": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Next Up
+         * @description What to study next: ready topics ordered by subject, confidence and staleness.
+         */
+        get: operations["next_up_api_v1_learning_next_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -836,6 +856,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/resources/{resource_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Resource */
+        delete: operations["delete_resource_api_v1_resources__resource_id__delete"];
+        options?: never;
+        head?: never;
+        /** Patch Resource */
+        patch: operations["patch_resource_api_v1_resources__resource_id__patch"];
+        trace?: never;
+    };
     "/api/v1/sessions": {
         parameters: {
             query?: never;
@@ -870,6 +908,94 @@ export interface paths {
         head?: never;
         /** Patch Session */
         patch: operations["patch_session_api_v1_sessions__session_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/subjects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Subjects */
+        get: operations["list_subjects_api_v1_subjects_get"];
+        put?: never;
+        /** Create Subject */
+        post: operations["create_subject_api_v1_subjects_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subjects/{subject_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Subject */
+        get: operations["get_subject_api_v1_subjects__subject_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Subject */
+        delete: operations["delete_subject_api_v1_subjects__subject_id__delete"];
+        options?: never;
+        head?: never;
+        /** Patch Subject */
+        patch: operations["patch_subject_api_v1_subjects__subject_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/subjects/{subject_id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move Subject */
+        post: operations["move_subject_api_v1_subjects__subject_id__move_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subjects/{subject_id}/resources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Resource */
+        post: operations["create_resource_api_v1_subjects__subject_id__resources_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subjects/{subject_id}/topics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Topic */
+        post: operations["create_topic_api_v1_subjects__subject_id__topics_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/tags": {
@@ -1041,6 +1167,93 @@ export interface paths {
         /** Log Time */
         post: operations["log_time_api_v1_tasks__task_id__sessions_log_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/topics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search Topics */
+        get: operations["search_topics_api_v1_topics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/topics/{topic_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Topic */
+        get: operations["get_topic_api_v1_topics__topic_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Topic */
+        delete: operations["delete_topic_api_v1_topics__topic_id__delete"];
+        options?: never;
+        head?: never;
+        /** Patch Topic */
+        patch: operations["patch_topic_api_v1_topics__topic_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/topics/{topic_id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move Topic */
+        post: operations["move_topic_api_v1_topics__topic_id__move_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/topics/{topic_id}/prerequisites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Prerequisite */
+        post: operations["add_prerequisite_api_v1_topics__topic_id__prerequisites_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/topics/{topic_id}/prerequisites/{prerequisite_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Prerequisite */
+        delete: operations["remove_prerequisite_api_v1_topics__topic_id__prerequisites__prerequisite_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1284,6 +1497,8 @@ export interface components {
             details?: string | null;
             /** Prompt */
             prompt: string;
+            /** Subject Id */
+            subject_id?: string | null;
         };
         /** DraftMilestone */
         "DraftMilestone-Input": {
@@ -1360,6 +1575,8 @@ export interface components {
             priority?: components["schemas"]["Priority"];
             /** Questions */
             questions?: string[];
+            /** Subject Id */
+            subject_id?: string | null;
             /** Target Date */
             target_date?: string | null;
             /** Title */
@@ -1384,6 +1601,8 @@ export interface components {
             priority: components["schemas"]["Priority"];
             /** Questions */
             questions: string[];
+            /** Subject Id */
+            subject_id: string | null;
             /** Target Date */
             target_date: string | null;
             /** Title */
@@ -1435,6 +1654,8 @@ export interface components {
             priority?: components["schemas"]["Priority"];
             /** Title */
             title: string;
+            /** Topic Id */
+            topic_id?: string | null;
         };
         /** DraftTask */
         "DraftTask-Output": {
@@ -1453,6 +1674,8 @@ export interface components {
             priority: components["schemas"]["Priority"];
             /** Title */
             title: string;
+            /** Topic Id */
+            topic_id: string | null;
         };
         /**
          * EditScope
@@ -1746,6 +1969,8 @@ export interface components {
             target_minutes?: number | null;
             /** Task Id */
             task_id?: string | null;
+            /** Topic Id */
+            topic_id?: string | null;
         };
         /**
          * FocusStop
@@ -2275,6 +2500,16 @@ export interface components {
          */
         MilestoneStatus: "pending" | "in_progress" | "completed" | "skipped";
         /**
+         * Move
+         * @description Place an item between two siblings (both optional: at the start / end).
+         */
+        Move: {
+            /** After Id */
+            after_id?: string | null;
+            /** Before Id */
+            before_id?: string | null;
+        };
+        /**
          * MoveSessions
          * @description Move specific planned sessions to another day (and optionally time range).
          */
@@ -2295,6 +2530,13 @@ export interface components {
              * Format: date
              */
             to_date: string;
+        };
+        /** NextTopic */
+        NextTopic: {
+            /** Reason */
+            reason: string;
+            subject: components["schemas"]["SubjectRef"];
+            topic: components["schemas"]["TopicOut"];
         };
         /** Outlook */
         Outlook: {
@@ -2377,6 +2619,14 @@ export interface components {
             min_block_minutes?: number;
             /** Task Ids */
             task_ids?: string[] | null;
+        };
+        /** PrerequisiteIn */
+        PrerequisiteIn: {
+            /**
+             * Prerequisite Id
+             * Format: uuid
+             */
+            prerequisite_id: string;
         };
         /**
          * Priority
@@ -2533,6 +2783,94 @@ export interface components {
             /** Skipped */
             skipped: ("nothing_to_do" | "already_proposed" | "user_reviewing") | null;
         };
+        /** ResourceCreate */
+        ResourceCreate: {
+            kind: components["schemas"]["ResourceKind"];
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Problems Solved
+             * @default 0
+             */
+            problems_solved?: number;
+            /**
+             * Progress
+             * @default 0
+             */
+            progress?: number;
+            /** @default not_started */
+            status?: components["schemas"]["ResourceStatus"];
+            /** Title */
+            title: string;
+            /** Topic Id */
+            topic_id?: string | null;
+            /** Url */
+            url?: string | null;
+        };
+        /**
+         * ResourceKind
+         * @enum {string}
+         */
+        ResourceKind: "book" | "course" | "video" | "article" | "problem_set" | "other";
+        /** ResourceOut */
+        ResourceOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["ResourceKind"];
+            /** Notes */
+            notes: string | null;
+            /** Problems Solved */
+            problems_solved: number;
+            /** Progress */
+            progress: number;
+            status: components["schemas"]["ResourceStatus"];
+            /**
+             * Subject Id
+             * Format: uuid
+             */
+            subject_id: string;
+            /** Title */
+            title: string;
+            /** Topic Id */
+            topic_id: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Url */
+            url: string | null;
+        };
+        /** ResourcePatch */
+        ResourcePatch: {
+            kind?: components["schemas"]["ResourceKind"] | null;
+            /** Notes */
+            notes?: string | null;
+            /** Problems Solved */
+            problems_solved?: number | null;
+            /** Progress */
+            progress?: number | null;
+            status?: components["schemas"]["ResourceStatus"] | null;
+            /** Title */
+            title?: string | null;
+            /** Topic Id */
+            topic_id?: string | null;
+            /** Url */
+            url?: string | null;
+        };
+        /**
+         * ResourceStatus
+         * @enum {string}
+         */
+        ResourceStatus: "not_started" | "in_progress" | "completed";
         /** ScheduleIn */
         ScheduleIn: {
             /**
@@ -2613,6 +2951,9 @@ export interface components {
             task: components["schemas"]["TaskRef"] | null;
             /** Task Id */
             task_id: string | null;
+            topic: components["schemas"]["TopicLink"] | null;
+            /** Topic Id */
+            topic_id: string | null;
             /** Work Done */
             work_done: string | null;
         };
@@ -2694,6 +3035,175 @@ export interface components {
          * @enum {string}
          */
         Source: "user" | "ai" | "import";
+        /**
+         * SubjectColor
+         * @description Palette keys; the frontend maps each to a theme token.
+         * @enum {string}
+         */
+        SubjectColor: "amber" | "sage" | "clay" | "slate" | "plum" | "teal";
+        /** SubjectCreate */
+        SubjectCreate: {
+            /** Area Id */
+            area_id?: string | null;
+            /** @default amber */
+            color?: components["schemas"]["SubjectColor"];
+            /** Description */
+            description?: string | null;
+            /** Goal Id */
+            goal_id?: string | null;
+            /** Name */
+            name: string;
+        };
+        /** SubjectDetail */
+        SubjectDetail: {
+            /** Archived At */
+            archived_at: string | null;
+            /** Area Id */
+            area_id: string | null;
+            /** Avg Confidence */
+            avg_confidence: number | null;
+            color: components["schemas"]["SubjectColor"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Description */
+            description: string | null;
+            /**
+             * External Prerequisites
+             * @default []
+             */
+            external_prerequisites: components["schemas"]["TopicRef"][];
+            goal: components["schemas"]["GoalRef"] | null;
+            /** Goal Id */
+            goal_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Studied At */
+            last_studied_at: string | null;
+            /** Name */
+            name: string;
+            /** Position */
+            position: string;
+            /**
+             * Progress
+             * @default 0
+             */
+            progress: number;
+            /**
+             * Resources
+             * @default []
+             */
+            resources: components["schemas"]["ResourceOut"][];
+            /**
+             * Study Minutes
+             * @default 0
+             */
+            study_minutes: number;
+            /**
+             * Topic List
+             * @default []
+             */
+            topic_list: components["schemas"]["TopicOut"][];
+            /**
+             * @default {
+             *       "completed": 0,
+             *       "learning": 0,
+             *       "not_started": 0,
+             *       "total": 0
+             *     }
+             */
+            topics: components["schemas"]["TopicCounts"];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** SubjectOut */
+        SubjectOut: {
+            /** Archived At */
+            archived_at: string | null;
+            /** Area Id */
+            area_id: string | null;
+            /** Avg Confidence */
+            avg_confidence: number | null;
+            color: components["schemas"]["SubjectColor"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Description */
+            description: string | null;
+            goal: components["schemas"]["GoalRef"] | null;
+            /** Goal Id */
+            goal_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Studied At */
+            last_studied_at: string | null;
+            /** Name */
+            name: string;
+            /** Position */
+            position: string;
+            /**
+             * Progress
+             * @default 0
+             */
+            progress: number;
+            /**
+             * Study Minutes
+             * @default 0
+             */
+            study_minutes: number;
+            /**
+             * @default {
+             *       "completed": 0,
+             *       "learning": 0,
+             *       "not_started": 0,
+             *       "total": 0
+             *     }
+             */
+            topics: components["schemas"]["TopicCounts"];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** SubjectPatch */
+        SubjectPatch: {
+            /** Archived */
+            archived?: boolean | null;
+            /** Area Id */
+            area_id?: string | null;
+            color?: components["schemas"]["SubjectColor"] | null;
+            /** Description */
+            description?: string | null;
+            /** Goal Id */
+            goal_id?: string | null;
+            /** Name */
+            name?: string | null;
+        };
+        /** SubjectRef */
+        SubjectRef: {
+            color: components["schemas"]["SubjectColor"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+        };
         /** TagIn */
         TagIn: {
             /** Color */
@@ -2774,6 +3284,8 @@ export interface components {
             tag_ids?: string[];
             /** Title */
             title: string;
+            /** Topic Id */
+            topic_id?: string | null;
         };
         /** TaskDetail */
         TaskDetail: {
@@ -2882,6 +3394,9 @@ export interface components {
             tags: components["schemas"]["TagOut"][];
             /** Title */
             title: string;
+            topic: components["schemas"]["TopicLink"] | null;
+            /** Topic Id */
+            topic_id: string | null;
             /**
              * Updated At
              * Format: date-time
@@ -2986,6 +3501,9 @@ export interface components {
             tags: components["schemas"]["TagOut"][];
             /** Title */
             title: string;
+            topic: components["schemas"]["TopicLink"] | null;
+            /** Topic Id */
+            topic_id: string | null;
             /**
              * Updated At
              * Format: date-time
@@ -3028,6 +3546,8 @@ export interface components {
             tag_ids?: string[] | null;
             /** Title */
             title?: string | null;
+            /** Topic Id */
+            topic_id?: string | null;
         };
         /** TaskRef */
         TaskRef: {
@@ -3119,6 +3639,260 @@ export interface components {
             /** Upcoming */
             upcoming: components["schemas"]["TaskOut"][];
         };
+        /** TopicCounts */
+        TopicCounts: {
+            /**
+             * Completed
+             * @default 0
+             */
+            completed: number;
+            /**
+             * Learning
+             * @default 0
+             */
+            learning: number;
+            /**
+             * Not Started
+             * @default 0
+             */
+            not_started: number;
+            /**
+             * Total
+             * @default 0
+             */
+            total: number;
+        };
+        /** TopicCreate */
+        TopicCreate: {
+            /** Confidence */
+            confidence?: number | null;
+            /** Notes */
+            notes?: string | null;
+            /** Parent Topic Id */
+            parent_topic_id?: string | null;
+            /** @default not_started */
+            status?: components["schemas"]["TopicStatus"];
+            /** Title */
+            title: string;
+        };
+        /** TopicDetail */
+        TopicDetail: {
+            /** Completed At */
+            completed_at: string | null;
+            /** Confidence */
+            confidence: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Dependents
+             * @default []
+             */
+            dependents: components["schemas"]["TopicRef"][];
+            /**
+             * Has Notes
+             * @default false
+             */
+            has_notes: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Studied At */
+            last_studied_at: string | null;
+            /** Notes */
+            notes: string | null;
+            parent: components["schemas"]["TopicRef"] | null;
+            /** Parent Topic Id */
+            parent_topic_id: string | null;
+            /** Position */
+            position: string;
+            /**
+             * Prerequisite Ids
+             * @default []
+             */
+            prerequisite_ids: string[];
+            /**
+             * Prerequisites
+             * @default []
+             */
+            prerequisites: components["schemas"]["TopicRef"][];
+            /**
+             * Resource Count
+             * @default 0
+             */
+            resource_count: number;
+            /**
+             * Resources
+             * @default []
+             */
+            resources: components["schemas"]["ResourceOut"][];
+            /**
+             * State
+             * @default ready
+             * @enum {string}
+             */
+            state: "locked" | "ready" | "done";
+            status: components["schemas"]["TopicStatus"];
+            /**
+             * Study Minutes
+             * @default 0
+             */
+            study_minutes: number;
+            subject: components["schemas"]["SubjectRef"];
+            /**
+             * Subject Id
+             * Format: uuid
+             */
+            subject_id: string;
+            /**
+             * Tasks
+             * @default []
+             */
+            tasks: components["schemas"]["TaskRef"][];
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * TopicLink
+         * @description The Learning OS topic a task (or ad-hoc session) is for. Filled in through
+         *     `ref_hooks`, since the learning module sits above tasks.
+         */
+        TopicLink: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Subject Id
+             * Format: uuid
+             */
+            subject_id: string;
+            /** Subject Name */
+            subject_name: string;
+            /** Title */
+            title: string;
+        };
+        /**
+         * TopicMove
+         * @description Move within the subject's tree: under `parent_topic_id` (None = top level), between
+         *     the given siblings.
+         */
+        TopicMove: {
+            /** After Id */
+            after_id?: string | null;
+            /** Before Id */
+            before_id?: string | null;
+            /** Parent Topic Id */
+            parent_topic_id?: string | null;
+        };
+        /** TopicOut */
+        TopicOut: {
+            /** Completed At */
+            completed_at: string | null;
+            /** Confidence */
+            confidence: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Has Notes
+             * @default false
+             */
+            has_notes: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Studied At */
+            last_studied_at: string | null;
+            /** Parent Topic Id */
+            parent_topic_id: string | null;
+            /** Position */
+            position: string;
+            /**
+             * Prerequisite Ids
+             * @default []
+             */
+            prerequisite_ids: string[];
+            /**
+             * Resource Count
+             * @default 0
+             */
+            resource_count: number;
+            /**
+             * State
+             * @default ready
+             * @enum {string}
+             */
+            state: "locked" | "ready" | "done";
+            status: components["schemas"]["TopicStatus"];
+            /**
+             * Study Minutes
+             * @default 0
+             */
+            study_minutes: number;
+            /**
+             * Subject Id
+             * Format: uuid
+             */
+            subject_id: string;
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** TopicPatch */
+        TopicPatch: {
+            /** Confidence */
+            confidence?: number | null;
+            /** Notes */
+            notes?: string | null;
+            status?: components["schemas"]["TopicStatus"] | null;
+            /** Title */
+            title?: string | null;
+        };
+        /** TopicRef */
+        TopicRef: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            status: components["schemas"]["TopicStatus"];
+            /**
+             * Subject Id
+             * Format: uuid
+             */
+            subject_id: string;
+            /**
+             * Subject Name
+             * @default
+             */
+            subject_name: string;
+            /** Title */
+            title: string;
+        };
+        /**
+         * TopicStatus
+         * @enum {string}
+         */
+        TopicStatus: "not_started" | "learning" | "completed";
         /** UserOut */
         UserOut: {
             /**
@@ -4574,6 +5348,37 @@ export interface operations {
             };
         };
     };
+    next_up_api_v1_learning_next_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NextTopic"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_me_api_v1_me_get: {
         parameters: {
             query?: never;
@@ -5075,12 +5880,77 @@ export interface operations {
             };
         };
     };
+    delete_resource_api_v1_resources__resource_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resource_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_resource_api_v1_resources__resource_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resource_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResourcePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResourceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_sessions_api_v1_sessions_get: {
         parameters: {
             query?: {
                 start?: string | null;
                 end?: string | null;
                 task_id?: string | null;
+                topic_id?: string | null;
                 status?: components["schemas"]["SessionStatus"][] | null;
                 needs_review?: boolean;
                 limit?: number;
@@ -5206,6 +6076,270 @@ export interface operations {
             };
         };
     };
+    list_subjects_api_v1_subjects_get: {
+        parameters: {
+            query?: {
+                include_archived?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubjectOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_subject_api_v1_subjects_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubjectCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubjectDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_subject_api_v1_subjects__subject_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subject_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubjectDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_subject_api_v1_subjects__subject_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subject_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_subject_api_v1_subjects__subject_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subject_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubjectPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubjectDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    move_subject_api_v1_subjects__subject_id__move_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subject_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Move"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubjectOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_resource_api_v1_subjects__subject_id__resources_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subject_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResourceCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResourceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_topic_api_v1_subjects__subject_id__topics_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subject_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TopicCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_tags_api_v1_tags_get: {
         parameters: {
             query?: never;
@@ -5296,6 +6430,7 @@ export interface operations {
                 goal_id?: string | null;
                 milestone_id?: string | null;
                 area_id?: string | null;
+                topic_id?: string | null;
                 /** @description Tag id */
                 tag?: string | null;
                 parent_id?: string | null;
@@ -5655,6 +6790,235 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SessionOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_topics_api_v1_topics_get: {
+        parameters: {
+            query?: {
+                subject_id?: string | null;
+                q?: string | null;
+                include_completed?: boolean;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicRef"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_topic_api_v1_topics__topic_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topic_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_topic_api_v1_topics__topic_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topic_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_topic_api_v1_topics__topic_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topic_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TopicPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    move_topic_api_v1_topics__topic_id__move_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topic_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TopicMove"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_prerequisite_api_v1_topics__topic_id__prerequisites_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topic_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrerequisiteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_prerequisite_api_v1_topics__topic_id__prerequisites__prerequisite_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topic_id: string;
+                prerequisite_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
