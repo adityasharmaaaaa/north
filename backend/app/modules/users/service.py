@@ -95,7 +95,12 @@ async def update_settings(
 ) -> UserSettings:
     settings = await get_settings(db, user_id)
     data = patch.model_dump(exclude_unset=True)
-    nullable = {"daily_work_limit_minutes", "weekly_work_limit_minutes"}
+    nullable = {
+        "daily_work_limit_minutes",
+        "weekly_work_limit_minutes",
+        "daily_focus_target_minutes",
+        "weekly_focus_target_minutes",
+    }
     for field, value in data.items():
         if value is None and field not in nullable:
             continue

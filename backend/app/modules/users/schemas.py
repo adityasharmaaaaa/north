@@ -37,6 +37,12 @@ class SettingsOut(Schema):
     weekly_work_limit_minutes: int | None
     min_break_minutes: int
     buffer_minutes: int
+    daily_focus_target_minutes: int | None
+    weekly_focus_target_minutes: int | None
+    pomodoro_work_minutes: int
+    pomodoro_short_break_minutes: int
+    pomodoro_long_break_minutes: int
+    pomodoro_long_break_every: int
 
 
 class SettingsPatch(Schema):
@@ -47,6 +53,12 @@ class SettingsPatch(Schema):
     weekly_work_limit_minutes: int | None = Field(default=None, gt=0, le=7 * 24 * 60)
     min_break_minutes: int | None = Field(default=None, ge=0, le=240)
     buffer_minutes: int | None = Field(default=None, ge=0, le=240)
+    daily_focus_target_minutes: int | None = Field(default=None, gt=0, le=24 * 60)
+    weekly_focus_target_minutes: int | None = Field(default=None, gt=0, le=7 * 24 * 60)
+    pomodoro_work_minutes: int | None = Field(default=None, ge=5, le=180)
+    pomodoro_short_break_minutes: int | None = Field(default=None, ge=1, le=60)
+    pomodoro_long_break_minutes: int | None = Field(default=None, ge=1, le=120)
+    pomodoro_long_break_every: int | None = Field(default=None, ge=2, le=12)
 
 
 class AvailabilityWindowIn(Schema):

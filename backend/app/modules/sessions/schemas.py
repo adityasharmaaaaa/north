@@ -6,6 +6,7 @@ from pydantic import Field, field_validator, model_validator
 
 from app.core.time import ensure_aware
 from app.modules.goals.schemas import GoalRef
+from app.modules.sessions.models import FocusMode
 from app.modules.tasks.schemas import TaskRef
 from app.shared.enums import EventKind, Flexibility, SessionStatus, TaskStatus
 from app.shared.schemas import Schema
@@ -88,6 +89,19 @@ class SessionOut(Schema):
     needs_review: bool = False
     task: TaskRef | None = None
     goal: GoalRef | None = None
+    # Focus timer and reflection (Phase 3)
+    mode: FocusMode | None = None
+    target_minutes: int | None = None
+    paused_at: datetime | None = None
+    paused_seconds: int = 0
+    interval_started_at: datetime | None = None
+    cycles: int = 0
+    focus_rating: int | None = None
+    distractions: int | None = None
+    distraction_notes: str | None = None
+    difficulty: int | None = None
+    productivity: int | None = None
+    work_done: str | None = None
 
 
 FeedType = Literal["event", "work_block", "due"]
@@ -126,3 +140,50 @@ class FeedItem(Schema):
     task_status: TaskStatus | None = None
     goal: GoalRef | None = None
     overdue: bool = False
+
+
+# --- focus timer (Phase 3) -------------------------------------------------------------
+
+
+class FocusStart(Schema):
+    """Start the timer: on a planned session, on a task (adopting its planned block if one
+    is running now) or on nothing (an ad-hoc focus session)."""
+
+    session_id: uuid.UUID | None = None
+    task_id: uuid.UUID | None = None
+    mode: FocusMode = FocusMode.pomodoro
+    # Countdown length; for pomodoro the work-interval length (defaults to your settings).
+    target_minutes: int | None = Field(default=None, ge=1, le=12 * 60)
+    notes: str | None = Field(default=None, max_length=2000)
+
+    @model_validator(mode="after")
+    def _one_target(self) -> "FocusStart":
+        if self.session_id and self.task_id:
+            raise ValueError("give session_id or task_id, not both")
+        if self.mode == FocusMode.countdown and self.target_minutes is None:
+            raise ValueError("a countdown needs target_minutes")
+        return self
+
+
+class FocusStop(Schema):
+    """Stop the timer and reflect. Focused time excludes pauses (and pomodoro breaks)."""
+
+    status: Literal[SessionStatus.completed, SessionStatus.partial] = SessionStatus.completed
+    focus_rating: int | None = Field(default=None, ge=1, le=10)
+    distractions: int | None = Field(default=None, ge=0, le=500)
+    distraction_notes: str | None = Field(default=None, max_length=2000)
+    difficulty: int | None = Field(default=None, ge=1, le=5)
+    productivity: int | None = Field(default=None, ge=1, le=5)
+    work_done: str | None = Field(default=None, max_length=4000)
+    notes: str | None = Field(default=None, max_length=4000)
+
+
+class FocusSummary(Schema):
+    """Focused minutes from finished sessions (the running one is added by the client)."""
+
+    today_minutes: int
+    week_minutes: int
+    daily_target_minutes: int | None
+    weekly_target_minutes: int | None
+    sessions_today: int
+    avg_focus_rating_7d: float | None

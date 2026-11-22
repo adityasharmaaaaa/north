@@ -45,6 +45,21 @@ class UserSettings(TimestampMixin, Base):
     min_break_minutes: Mapped[int] = mapped_column(sa.Integer, nullable=False, server_default="10")
     buffer_minutes: Mapped[int] = mapped_column(sa.Integer, nullable=False, server_default="5")
     dashboard_layout: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    # Deep work (Phase 3)
+    daily_focus_target_minutes: Mapped[int | None] = mapped_column(sa.Integer)
+    weekly_focus_target_minutes: Mapped[int | None] = mapped_column(sa.Integer)
+    pomodoro_work_minutes: Mapped[int] = mapped_column(
+        sa.SmallInteger, nullable=False, server_default="25"
+    )
+    pomodoro_short_break_minutes: Mapped[int] = mapped_column(
+        sa.SmallInteger, nullable=False, server_default="5"
+    )
+    pomodoro_long_break_minutes: Mapped[int] = mapped_column(
+        sa.SmallInteger, nullable=False, server_default="15"
+    )
+    pomodoro_long_break_every: Mapped[int] = mapped_column(
+        sa.SmallInteger, nullable=False, server_default="4"
+    )
 
 
 class AvailabilityWindow(IdMixin, UserOwnedMixin, TimestampMixin, Base):

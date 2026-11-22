@@ -13,6 +13,7 @@ from app.modules.dashboard.router import router as dashboard_router
 from app.modules.goalpilot.router import router as goalpilot_router
 from app.modules.goals.router import router as goals_router
 from app.modules.planner.router import router as planner_router
+from app.modules.sessions.focus_router import router as focus_router
 from app.modules.sessions.router import router as sessions_router
 from app.modules.sessions.service import register_hooks as register_session_hooks
 from app.modules.tasks.router import router as tasks_router
@@ -53,6 +54,7 @@ def create_app() -> FastAPI:
         tasks_router,
         calendar_router,
         sessions_router,
+        focus_router,
         planner_router,
         goalpilot_router,
         dashboard_router,

@@ -69,6 +69,7 @@ class TodayOut(Schema):
     free_minutes_left: int
     planned_minutes: int
     focused_minutes: int
+    daily_focus_target_minutes: int | None = None
     active_goals: list[GoalOut]
     needs_review: list[SessionOut]
     # A schedule proposal waiting for review (e.g. prepared by background re-planning).

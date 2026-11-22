@@ -262,8 +262,22 @@ async def update_session(
             )
         s.actual_start_at = s.actual_end_at = s.actual_minutes = None
     elif status == SessionStatus.in_progress:
+        if before["status"] != SessionStatus.in_progress and await db.scalar(
+            sa.select(WorkSession.id).where(
+                WorkSession.user_id == user.id,
+                WorkSession.status == SessionStatus.in_progress,
+                WorkSession.id != s.id,
+            )
+        ):
+            raise Conflict(
+                "A focus session is already running. Stop or discard it first.",
+                code="focus_already_running",
+            )
         s.actual_start_at = s.actual_start_at or now
     elif status in DONE:
+        if s.paused_at is not None:  # a paused timer: the pause ends now
+            s.paused_seconds += max(0, int((now - s.paused_at).total_seconds()))
+            s.paused_at = None
         if s.actual_start_at and not s.actual_end_at and not minutes_given:
             s.actual_end_at = max(now, s.actual_start_at)
         if s.actual_minutes is None and not s.actual_start_at and status == SessionStatus.completed:
@@ -278,7 +292,10 @@ async def update_session(
             and not minutes_given
             and (times_given or s.actual_minutes is None)
         ):
-            s.actual_minutes = minutes_between(s.actual_start_at, s.actual_end_at)
+            s.actual_minutes = max(
+                0,
+                minutes_between(s.actual_start_at, s.actual_end_at) - s.paused_seconds // 60,
+            )
         if s.actual_minutes is None:
             raise Unprocessable(
                 "Give actual_minutes or actual times.", code="actual_minutes_required"

@@ -95,6 +95,9 @@ async def today(db: AsyncSession, user: users.User) -> TodayOut:
         free_minutes_left=sum(s.minutes for s in free),
         planned_minutes=planned,
         focused_minutes=await sessions.focused_minutes(db, user.id, start, end),
+        daily_focus_target_minutes=(
+            await users.get_settings(db, user.id)
+        ).daily_focus_target_minutes,
         active_goals=active,
         needs_review=await sessions.list_sessions(db, user, review_only=True, limit=50),
         pending_plan=await planner.pending_plan(db, user.id),
