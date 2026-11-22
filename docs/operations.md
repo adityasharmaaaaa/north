@@ -49,3 +49,12 @@ Before migrating production, take a backup and run the migration against a resto
 
 Goals, milestones, tasks and events are soft-deleted (`deleted_at`) and hidden everywhere.
 Deleting a user cascades to all of their rows.
+
+## Background jobs
+
+`make redis` + `make worker` run Celery with beat. The jobs are idempotent and optional; the
+app works without them.
+- `planner.replan_all` (every `REPLAN_INTERVAL_MINUTES`): prepares re-plan proposals.
+- `learning.ensure_revision_tasks` (hourly): creates "Revise: …" tasks coming due.
+- `insights.prepare_all` (hourly): writes the morning briefing from 06:00 and the weekly review
+  on the evening of the week's last day, in each user's timezone. Needs `ANTHROPIC_API_KEY`.

@@ -801,23 +801,27 @@ come last, once reading is trustworthy.
   `insights`, `knowledge` and the modules' services. Write tools only create
   `assistant_actions`.
 
-**P5.1 — Daily briefing, weekly and monthly reviews**
-- [ ] `insights` facts for a day: top priorities (journal priorities, then due today, then
-  at-risk goal tasks), today's sessions and events, deadlines in 7 days, overdue, goals off
-  track, cards and topics due for revision, habits due, free minutes left today from
-  availability minus busy time.
-- [ ] Weekly facts (SPEC §16): tasks done, goals and milestones reached, deep-work hours and
-  their trend, learning progress, habit and fitness consistency, unfinished and missed
-  sessions, money spent against budget. Monthly facts add projects shipped, topics
-  completed and goal progress over the month.
-- [ ] Claude writes a short narrative over the keyed facts, at effort `low`, with no ids or
-  personal details. It covers what matters, patterns and 2–3 realistic adjustments, and each
-  adjustment can open the planner or a what-if, never apply anything. Without a key you get
-  the facts only.
-- [ ] Dashboard "Today" briefing card, `/reviews` (weekly and monthly with history). Celery
-  beat pre-generates the morning briefing at 06:00 IST and the weekly review on Sunday
-  evening when the worker runs. Otherwise it is generated on first open.
-- [ ] pytest (fact builders against IST day and week edges, cache and regenerate) + Vitest + a11y.
+**P5.1 — Daily briefing, weekly and monthly reviews (done)**
+- [x] `insights` facts for a day: top priorities (picked last night, overdue, due today,
+  scheduled today, then the next tasks of goals that are behind), the agenda, deadlines in 7
+  days, overdue work, goals off track, cards and revisions due, habits left, payments due,
+  free minutes left.
+- [x] Weekly and monthly facts (SPEC §16): tasks done, goals and milestones reached, deep work
+  against the previous period over the same span, planned vs kept blocks and what was missed,
+  study time by subject, topics completed, card reviews, habit adherence, workouts and km
+  against targets, income and spending by category, mood, energy and journal challenges, and
+  goals and overdue work as they stand now.
+- [x] Claude writes a short narrative over the keyed facts, at effort `low`, with no ids. It
+  has a headline, a few bullets and up to 3 adjustments. Each adjustment links to the
+  planner, a what-if, the review queue, a goal or the journal, and never applies anything.
+  Without a key you get the facts only.
+- [x] Dashboard "Today's briefing" (a new full-width widget; the narrative is written on first
+  open each day) and `/reviews` (weekly and monthly tabs, previous and next, written reviews).
+  Celery beat writes the morning briefing from 06:00 and the weekly review on the evening of
+  the week's last day, in your timezone. Reviews are otherwise written when you ask.
+- [x] pytest (periods, ranking, blocks, past-week adherence, keyed context, normalisation,
+  upsert, audit, ownership, the morning job) + Vitest + a11y. See docs/adr/0020. The axe audit
+  now skips Sonner's faded background toasts, which it could catch mid-fade.
 
 **P5.2 — Knowledge index: attachments and semantic search**
 - [ ] Upload PDFs and text files to a note, topic or project (25 MB cap, type sniffed, sha256
