@@ -837,19 +837,25 @@ come last, once reading is trustworthy.
   (chunking, windows, RRF merge, sniffing, PDF pages, skip-unchanged, failure isolation,
   limits, ownership, backfill) with a deterministic hash embedder + Vitest. See docs/adr/0021.
 
-**P5.3 — Assistant (read-only)**
-- [ ] `/assistant` chat plus a slide-over panel on every page (Cmd/Ctrl+J). Conversations are
-  kept, can be renamed and pinned, and replies stream (SSE).
-- [ ] A manual tool loop over Claude (`claude-opus-5-5`, adaptive thinking, effort `medium`,
-  strict tool schemas, a prompt cache on the system prompt and tools). Read tools:
+**P5.3 — Assistant (read-only) (done)**
+- [x] `/assistant` chat plus a slide-over panel on every page (Cmd/Ctrl+J, or the header
+  button). Conversations are kept, can be renamed, pinned and archived, and replies stream
+  (SSE over a POST, on a request-scoped session).
+- [x] A manual tool loop over Claude (`claude-opus-5-5`, adaptive thinking, effort `medium`,
+  strict tool schemas generated from Pydantic argument models, a prompt cache on the system
+  prompt and tools, `fallbacks="default"`). Read tools:
   `get_briefing`, `search_tasks`, `list_goals` (with health), `get_calendar`,
   `search_knowledge`, `learning_progress`, `project_summary`, `focus_trends`,
   `habit_stats`, `fitness_summary`, `finance_summary`, `what_if`. Tool results are keyed
-  and minimal. Every turn is recorded in `ai_runs`.
-- [ ] Answers that use notes or documents cite them as links to the source. The system prompt
-  forbids inventing personal data and says to answer "I don't have that" instead.
-- [ ] Limits per turn: 8 tool calls, a token budget, and a request timeout. pytest with a
-  scripted fake model (tool routing, ownership, limits) + Vitest + a11y.
+  (T3, G1, N4… per conversation; no ids reach the model) and minimal. Every turn is recorded
+  in `ai_runs`.
+- [x] Answers that use notes, documents or journal entries cite them as `[N4]`, shown as
+  links to the source. The system prompt forbids inventing personal data and says to answer
+  "I don't have that" instead.
+- [x] Limits per turn: 8 tool calls, a 200k-token budget, and a 120 s timeout. pytest with a
+  scripted fake model (tool routing, keys, citations, limits, refusal, timeout, replay,
+  ownership) and the Claude adapter against a stubbed SDK stream + Vitest + a11y. See
+  docs/adr/0022.
 
 **P5.4 — Natural-language actions**
 - [ ] Write tools that only *propose*: `create_task`, `update_task`, `create_goal_draft`
