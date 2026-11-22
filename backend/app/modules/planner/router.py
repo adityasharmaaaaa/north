@@ -3,8 +3,16 @@ import uuid
 from fastapi import APIRouter, Query
 
 from app.modules.auth.deps import DB, CurrentUser
-from app.modules.planner import service
-from app.modules.planner.schemas import ItemsPatch, PlanRequest, ProposalOut, ProposalSummary
+from app.modules.planner import changes, service, whatif
+from app.modules.planner.schemas import (
+    ChangeRequest,
+    ItemsPatch,
+    PlanRequest,
+    ProposalOut,
+    ProposalSummary,
+    WhatIfOut,
+    WhatIfRequest,
+)
 
 router = APIRouter(tags=["planner"])
 
@@ -15,6 +23,20 @@ async def propose(data: PlanRequest, user: CurrentUser, db: DB) -> ProposalOut:
     changed until the proposal is approved."""
     p = await service.propose(db, user, data)
     return await service.proposal_out(db, user, p.id)
+
+
+@router.post("/planner/changes", response_model=ProposalOut, status_code=201)
+async def propose_changes(data: ChangeRequest, user: CurrentUser, db: DB) -> ProposalOut:
+    """Turn structured schedule changes (keep days free, move sessions, add time, limit a
+    goal's load, finish a goal earlier) into a pending proposal."""
+    p = await changes.propose_changes(db, user, data)
+    return await service.proposal_out(db, user, p.id)
+
+
+@router.post("/planner/what-if", response_model=WhatIfOut)
+async def what_if(data: WhatIfRequest, user: CurrentUser, db: DB) -> WhatIfOut:
+    """Simulate a hypothetical against today's plan. Nothing is stored."""
+    return await whatif.what_if(db, user, data)
 
 
 @router.get("/planner/proposals", response_model=list[ProposalSummary])

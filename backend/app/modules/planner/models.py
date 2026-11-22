@@ -21,6 +21,7 @@ class ProposalStatus(StrEnum):
 class ItemAction(StrEnum):
     create = "create"  # a new planned session + work block for a task
     mark_missed = "mark_missed"  # a past planned session nobody reviewed
+    move = "move"  # an existing planned session moved to a new slot (start_at/end_at)
 
 
 def _text_enum(cls: type[StrEnum], name: str) -> sa.Enum:
@@ -67,6 +68,11 @@ class ScheduleProposalItem(IdMixin, Base):
         sa.CheckConstraint(
             "action <> 'mark_missed' OR session_id IS NOT NULL", name="missed_has_session"
         ),
+        sa.CheckConstraint(
+            "action <> 'move' OR (session_id IS NOT NULL AND start_at IS NOT NULL"
+            " AND end_at > start_at AND from_start_at IS NOT NULL)",
+            name="move_has_slot",
+        ),
     )
 
     proposal_id: Mapped[uuid.UUID] = mapped_column(
@@ -87,6 +93,10 @@ class ScheduleProposalItem(IdMixin, Base):
     )
     start_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True))
     end_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True))
+    # For `move`: where the session's block was when the proposal was made. Approval refuses
+    # if it has been moved since.
+    from_start_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True))
+    from_end_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True))
     reason: Mapped[str] = mapped_column(sa.Text, nullable=False, server_default="")
     # The user can untick items before approving; only accepted items are applied.
     accepted: Mapped[bool] = mapped_column(sa.Boolean, nullable=False, server_default="true")

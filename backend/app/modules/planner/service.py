@@ -9,6 +9,8 @@ time: asking for a new plan supersedes the old one."""
 import asyncio
 import uuid
 from collections import defaultdict
+from collections.abc import Collection, Sequence
+from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -19,7 +21,8 @@ from app.core.errors import Conflict, NotFound, Unprocessable
 from app.core.time import local_midnight, local_today, utcnow
 from app.modules.activity import service as activity
 from app.modules.calendar import service as calendar
-from app.modules.calendar.expand import free_slots
+from app.modules.calendar.expand import free_slots, merge, subtract
+from app.modules.calendar.schemas import EventPatch
 from app.modules.goals import service as goals
 from app.modules.planner import engine
 from app.modules.planner.models import (
@@ -43,6 +46,7 @@ from app.modules.tasks import service as tasks
 from app.modules.tasks.models import Task, TaskDependency
 from app.modules.tasks.schemas import TaskRef
 from app.modules.users import service as users
+from app.modules.users.models import UserSettings
 from app.shared.enums import ActivityAction, Actor, SessionStatus, TaskStatus
 
 PLANNABLE = (TaskStatus.todo, TaskStatus.in_progress, TaskStatus.backlog)
@@ -97,24 +101,40 @@ async def _session_rows(
     return [(s, lo, hi) for s, lo, hi in rows.all()]
 
 
-async def _free(
-    db: AsyncSession, user: users.User, start: datetime, end: datetime, buffer: int
+async def free_time(
+    db: AsyncSession,
+    user: users.User,
+    start: datetime,
+    end: datetime,
+    buffer: int,
+    ignore_events: Collection[uuid.UUID] = (),
+    exclude: Sequence[engine.Interval] = (),
 ) -> list[engine.Interval]:
-    """Availability minus busy time, with `buffer` minutes kept clear around every busy item."""
+    """Availability minus busy time, with `buffer` minutes kept clear around every busy item.
+    `ignore_events` are treated as free (blocks being moved); `exclude` is never free."""
     windows = await users.get_availability(db, user.id)
     pad = timedelta(minutes=buffer)
     busy = [
         (o.span[0] - pad, o.span[1] + pad)
         for o in await calendar.occurrences(db, user.id, start - pad, end + pad)
-        if o.row.busy
+        if o.row.busy and o.row.id not in ignore_events
     ]
-    return [(s.start, s.end) for s in free_slots(windows, busy, user.timezone, start, end, 15)]
+    slots = [(s.start, s.end) for s in free_slots(windows, busy, user.timezone, start, end, 15)]
+    if not exclude:
+        return slots
+    blocked = merge(exclude)
+    return [piece for slot in slots for piece in subtract(slot, blocked) if piece[1] > piece[0]]
 
 
-async def _planned_by_day(
-    db: AsyncSession, user: users.User, start: datetime, end: datetime
+async def planned_by_day(
+    db: AsyncSession,
+    user: users.User,
+    start: datetime,
+    end: datetime,
+    ignore_events: Collection[uuid.UUID] = (),
 ) -> dict[date, int]:
-    """Minutes of planned work blocks already on the calendar, per local day."""
+    """Minutes of planned work blocks already on the calendar, per local day (blocks in
+    `ignore_events` are being moved, so they don't count)."""
     block = calendar.CalendarEvent
     rows = await db.execute(
         sa.select(block.start_at, block.end_at)
@@ -125,6 +145,7 @@ async def _planned_by_day(
             block.deleted_at.is_(None),
             block.start_at < end,
             block.end_at > start,
+            block.id.not_in(list(ignore_events)) if ignore_events else sa.true(),
         )
     )
     zone = ZoneInfo(user.timezone)
@@ -136,7 +157,7 @@ async def _planned_by_day(
     return dict(out)
 
 
-def _reason(t: Task, tz_name: str) -> str:
+def task_reason(t: Task, tz_name: str) -> str:
     parts = [f"{t.priority.value.capitalize()} priority"]
     if t.due_at is not None:
         parts.append("due " + t.due_at.astimezone(ZoneInfo(tz_name)).strftime("%a %d %b"))
@@ -146,13 +167,24 @@ def _reason(t: Task, tz_name: str) -> str:
 # --- proposing -------------------------------------------------------------------------
 
 
-async def propose(db: AsyncSession, user: users.User, req: PlanRequest) -> ScheduleProposal:
-    settings = await users.get_settings(db, user.id)
-    now = utcnow()
-    window_end = local_midnight(
-        local_today(user.timezone, now) + timedelta(days=req.days), user.timezone
-    )
+@dataclass
+class Workload:
+    """Open work still to place: the remaining minutes of each candidate task, minus what is
+    done or already planned ahead, with dependencies resolved."""
 
+    by_id: dict[uuid.UUID, Task]
+    plan_tasks: list[engine.PlanTask]
+    missed: list[tuple[WorkSession, datetime, datetime]]
+    warnings: list[Warning_]
+
+
+async def workload(
+    db: AsyncSession,
+    user: users.User,
+    req: PlanRequest,
+    settings: UserSettings,
+    now: datetime,
+) -> Workload:
     candidates = await _candidate_tasks(db, user.id, req)
     by_id = {t.id: t for t in candidates}
     warnings: list[Warning_] = []
@@ -220,29 +252,66 @@ async def propose(db: AsyncSession, user: users.User, req: PlanRequest) -> Sched
     plan_tasks = [
         p for p in plan_tasks if all(d in planned_ids or covered[d] > 0 for d in p.depends_on)
     ]
+    return Workload(by_id, plan_tasks, missed, warnings)
 
-    free = await _free(db, user, now, window_end, settings.buffer_minutes)
+
+def engine_settings(
+    user: users.User,
+    settings: UserSettings,
+    planned_by_day: dict[date, int],
+    max_block: int = 90,
+    min_block: int = 30,
+    group_caps: tuple[engine.GroupCap, ...] = (),
+) -> engine.PlanSettings:
+    return engine.PlanSettings(
+        timezone=user.timezone,
+        daily_limit=settings.daily_work_limit_minutes,
+        weekly_limit=settings.weekly_work_limit_minutes,
+        break_minutes=settings.min_break_minutes,
+        max_block=max_block,
+        min_block=min(min_block, max_block),
+        week_starts_on=settings.week_starts_on,
+        planned_by_day=planned_by_day,
+        group_caps=group_caps,
+    )
+
+
+async def solve(
+    plan_tasks: list[engine.PlanTask],
+    free: list[engine.Interval],
+    start: datetime,
+    end: datetime,
+    params: engine.PlanSettings,
+) -> engine.PlanResult:
+    if not plan_tasks:
+        return engine.PlanResult([], {}, {}, True)
+    return await asyncio.to_thread(engine.plan, plan_tasks, free, start, end, params)
+
+
+async def propose(db: AsyncSession, user: users.User, req: PlanRequest) -> ScheduleProposal:
+    settings = await users.get_settings(db, user.id)
+    now = utcnow()
+    window_end = local_midnight(
+        local_today(user.timezone, now) + timedelta(days=req.days), user.timezone
+    )
+    wl = await workload(db, user, req, settings, now)
+    by_id, plan_tasks, missed, warnings = wl.by_id, wl.plan_tasks, wl.missed, wl.warnings
+
+    free = await free_time(db, user, now, window_end, settings.buffer_minutes)
     if not free and plan_tasks:
         raise Unprocessable(
             "There is no free time in your availability for this period. Add availability "
             "windows in Settings.",
             code="no_availability",
         )
-    params = engine.PlanSettings(
-        timezone=user.timezone,
-        daily_limit=settings.daily_work_limit_minutes,
-        weekly_limit=settings.weekly_work_limit_minutes,
-        break_minutes=settings.min_break_minutes,
-        max_block=req.max_block_minutes,
-        min_block=min(req.min_block_minutes, req.max_block_minutes),
-        week_starts_on=settings.week_starts_on,
-        planned_by_day=await _planned_by_day(db, user, now, window_end),
+    params = engine_settings(
+        user,
+        settings,
+        await planned_by_day(db, user, now, window_end),
+        req.max_block_minutes,
+        req.min_block_minutes,
     )
-    result = (
-        await asyncio.to_thread(engine.plan, plan_tasks, free, now, window_end, params)
-        if plan_tasks
-        else engine.PlanResult([], {}, {}, True)
-    )
+    result = await solve(plan_tasks, free, now, window_end, params)
 
     for tid, minutes in result.unplaced.items():
         warnings.append(
@@ -259,21 +328,13 @@ async def propose(db: AsyncSession, user: users.User, req: PlanRequest) -> Sched
         message = (
             f"“{by_id[tid].title}” is already past its deadline; it's planned as soon as possible."
             if overdue
-            else f"“{by_id[tid].title}” finishes about {_human(minutes)} after its deadline."
+            else f"“{by_id[tid].title}” finishes about {human(minutes)} after its deadline."
         )
         warnings.append(
             Warning_(kind="overdue" if overdue else "late", task_id=tid, message=message)
         )
 
-    # Only one pending proposal at a time.
-    await db.execute(
-        sa.update(ScheduleProposal)
-        .where(
-            ScheduleProposal.user_id == user.id,
-            ScheduleProposal.status == ProposalStatus.pending,
-        )
-        .values(status=ProposalStatus.superseded, decided_at=now)
-    )
+    await supersede_pending(db, user.id, now)
     title = f"Plan for the next {req.days} day{'' if req.days == 1 else 's'}"
     if req.goal_id:
         title = f"Plan for “{(await goals.get_goal(db, user.id, req.goal_id)).title}”"
@@ -313,16 +374,28 @@ async def propose(db: AsyncSession, user: users.User, req: PlanRequest) -> Sched
                 task_id=blk.task_id,
                 start_at=blk.start,
                 end_at=blk.end,
-                reason=_reason(by_id[blk.task_id], user.timezone),
+                reason=task_reason(by_id[blk.task_id], user.timezone),
             )
         )
         position += 1
     await db.flush()
-    await _record(db, user.id, proposal, ActivityAction.created, {"status": [None, "pending"]})
+    await record(db, user.id, proposal, ActivityAction.created, {"status": [None, "pending"]})
     return proposal
 
 
-def _human(minutes: int) -> str:
+async def supersede_pending(db: AsyncSession, user_id: uuid.UUID, now: datetime) -> None:
+    """Only one pending proposal at a time: a new one replaces it."""
+    await db.execute(
+        sa.update(ScheduleProposal)
+        .where(
+            ScheduleProposal.user_id == user_id,
+            ScheduleProposal.status == ProposalStatus.pending,
+        )
+        .values(status=ProposalStatus.superseded, decided_at=now)
+    )
+
+
+def human(minutes: int) -> str:
     if minutes < 60:
         return f"{minutes} min"
     if minutes < 24 * 60:
@@ -330,12 +403,13 @@ def _human(minutes: int) -> str:
     return f"{round(minutes / 1440)} days"
 
 
-async def _record(
+async def record(
     db: AsyncSession,
     user_id: uuid.UUID,
     p: ScheduleProposal,
     action: ActivityAction,
     changes: dict[str, list[object]] | None,
+    actor: Actor = Actor.user,
 ) -> None:
     await activity.record(
         db,
@@ -343,7 +417,7 @@ async def _record(
         entity_type="schedule_proposal",
         entity_id=p.id,
         action=action,
-        actor=Actor.user,
+        actor=actor,
         changes=changes,
     )
 
@@ -453,9 +527,7 @@ async def reject(db: AsyncSession, user: users.User, proposal_id: uuid.UUID) -> 
     _require_pending(p)
     p.status, p.decided_at = ProposalStatus.rejected, utcnow()
     await db.flush()
-    await _record(
-        db, user.id, p, ActivityAction.status_changed, {"status": ["pending", "rejected"]}
-    )
+    await record(db, user.id, p, ActivityAction.status_changed, {"status": ["pending", "rejected"]})
 
 
 async def approve(db: AsyncSession, user: users.User, proposal_id: uuid.UUID) -> None:
@@ -466,6 +538,7 @@ async def approve(db: AsyncSession, user: users.User, proposal_id: uuid.UUID) ->
     now = utcnow()
     items = [i for i in await _items(db, p.id) if i.accepted]
     creates = [i for i in items if i.action == ItemAction.create]
+    moves = [i for i in items if i.action == ItemAction.move]
 
     problems: list[str] = []
     blocks = []
@@ -474,15 +547,44 @@ async def approve(db: AsyncSession, user: users.User, proposal_id: uuid.UUID) ->
         if i.start_at < now:
             problems.append(f"The block at {i.start_at.isoformat()} is already in the past.")
         blocks.append(engine.Block(i.task_id, i.start_at, i.end_at))
-    if creates:
+
+    # A move is only safe if the session is still planned exactly where it was proposed from.
+    moving: dict[uuid.UUID, uuid.UUID] = {}  # item id -> calendar event id
+    for i in moves:
+        assert i.session_id and i.start_at and i.end_at
+        s = await db.get(WorkSession, i.session_id)
+        ev = (
+            (await calendar.events_by_ids(db, user.id, {s.calendar_event_id})).get(
+                s.calendar_event_id
+            )
+            if s is not None and s.calendar_event_id
+            else None
+        )
+        if (
+            s is None
+            or ev is None
+            or s.status != SessionStatus.planned
+            or ev.start_at != i.from_start_at
+            or ev.end_at != i.from_end_at
+        ):
+            problems.append("A session in this plan was moved, reviewed or deleted.")
+            continue
+        if i.start_at < now:
+            problems.append(f"The new slot at {i.start_at.isoformat()} is already in the past.")
+        moving[i.id] = ev.id
+        blocks.append(engine.Block(i.session_id, i.start_at, i.end_at))
+
+    if blocks:
         settings = await users.get_settings(db, user.id)
         lo = min(b.start for b in blocks)
         hi = max(b.end for b in blocks)
-        free = await _free(db, user, lo, hi, settings.buffer_minutes)
+        free = await free_time(
+            db, user, lo, hi, settings.buffer_minutes, ignore_events=set(moving.values())
+        )
         problems += engine.validate(blocks, free)
-        open_tasks = await tasks.get_tasks(db, user.id, {b.task_id for b in blocks})
-        for b in blocks:
-            t = open_tasks.get(b.task_id)
+        open_tasks = await tasks.get_tasks(db, user.id, {i.task_id for i in creates if i.task_id})
+        for i in creates:
+            t = open_tasks.get(i.task_id) if i.task_id else None
             if t is None or t.status in (TaskStatus.completed, TaskStatus.archived):
                 problems.append("A task in this plan was completed or deleted.")
                 break
@@ -500,6 +602,14 @@ async def approve(db: AsyncSession, user: users.User, proposal_id: uuid.UUID) ->
                 await sessions.update_session(
                     db, user, s.id, SessionPatch(status=SessionStatus.missed), Actor.user
                 )
+    for i in moves:
+        await calendar.update_event(
+            db,
+            user,
+            moving[i.id],
+            EventPatch(start_at=i.start_at, end_at=i.end_at),
+            actor=Actor.ai,
+        )
     for i in creates:
         assert i.task_id and i.start_at and i.end_at
         s = await sessions.schedule_task(
@@ -512,6 +622,4 @@ async def approve(db: AsyncSession, user: users.User, proposal_id: uuid.UUID) ->
         i.created_session_id = s.id
     p.status, p.decided_at = ProposalStatus.approved, now
     await db.flush()
-    await _record(
-        db, user.id, p, ActivityAction.status_changed, {"status": ["pending", "approved"]}
-    )
+    await record(db, user.id, p, ActivityAction.status_changed, {"status": ["pending", "approved"]})
