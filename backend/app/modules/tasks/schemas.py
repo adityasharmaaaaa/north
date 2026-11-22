@@ -5,9 +5,9 @@ from typing import Literal
 from pydantic import Field, field_validator
 
 from app.core.time import ensure_aware
-from app.modules.goals.schemas import GoalRef
+from app.modules.goals.schemas import GoalRef, ProjectRef
 from app.modules.users.schemas import TagOut
-from app.shared.enums import Energy, Priority, SessionStatus, Source, TaskStatus
+from app.shared.enums import Energy, Priority, SessionStatus, Source, TaskKind, TaskStatus
 from app.shared.schemas import Schema
 
 TaskOrder = Literal["sort", "due", "priority", "created"]
@@ -28,6 +28,8 @@ class TaskCreate(Schema):
     parent_task_id: uuid.UUID | None = None
     area_id: uuid.UUID | None = None
     topic_id: uuid.UUID | None = None
+    project_id: uuid.UUID | None = None
+    kind: TaskKind = TaskKind.task
     due_at: datetime | None = None
     due_all_day: bool = False
     estimated_minutes: int | None = Field(default=None, gt=0, le=100 * 60)
@@ -54,6 +56,8 @@ class TaskPatch(Schema):
     parent_task_id: uuid.UUID | None = None
     area_id: uuid.UUID | None = None
     topic_id: uuid.UUID | None = None
+    project_id: uuid.UUID | None = None
+    kind: TaskKind | None = None
     due_at: datetime | None = None
     due_all_day: bool | None = None
     estimated_minutes: int | None = Field(default=None, gt=0, le=100 * 60)
@@ -109,6 +113,8 @@ class TaskOut(Schema):
     parent_task_id: uuid.UUID | None
     area_id: uuid.UUID | None
     topic_id: uuid.UUID | None
+    project_id: uuid.UUID | None
+    kind: TaskKind
     due_at: datetime | None
     due_all_day: bool
     estimated_minutes: int | None
@@ -126,6 +132,7 @@ class TaskOut(Schema):
     goal: GoalRef | None = None
     milestone_title: str | None = None
     topic: TopicLink | None = None
+    project: ProjectRef | None = None
     # The open topic revision this task is for ("Revise: …"); completing it asks for recall.
     revision_id: uuid.UUID | None = None
     subtask_count: int = 0

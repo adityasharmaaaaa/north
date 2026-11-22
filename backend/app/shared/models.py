@@ -31,6 +31,18 @@ def pg_enum(enum_cls: type[enum.Enum], name: str) -> sa.Enum:
     )
 
 
+def str_enum(enum_cls: type[enum.Enum], name: str) -> sa.Enum:
+    """VARCHAR + CHECK stored by value. Adding a value needs no Postgres type migration."""
+    return sa.Enum(
+        enum_cls,
+        name=name,
+        native_enum=False,
+        create_constraint=True,
+        length=20,
+        values_callable=lambda e: [m.value for m in e],
+    )
+
+
 class IdMixin:
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), primary_key=True, default=uuid7, server_default=sa.text("uuidv7()")

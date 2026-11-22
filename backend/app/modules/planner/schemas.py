@@ -15,6 +15,7 @@ class PlanRequest(Schema):
 
     days: int = Field(default=7, ge=1, le=28)
     goal_id: uuid.UUID | None = None
+    project_id: uuid.UUID | None = None
     task_ids: list[uuid.UUID] | None = Field(default=None, max_length=200)
     # Past planned sessions that were never reviewed: mark them missed and re-plan their time.
     include_missed: bool = True

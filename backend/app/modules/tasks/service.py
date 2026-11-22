@@ -36,7 +36,7 @@ from app.modules.tasks.schemas import (
 from app.modules.users import service as users
 from app.modules.users.schemas import TagOut
 from app.shared import recurrence
-from app.shared.enums import ActivityAction, Actor, TaskStatus
+from app.shared.enums import ActivityAction, Actor, TaskKind, TaskStatus
 from app.shared.graph import reaches
 from app.shared.ordering import key_between
 from app.shared.schemas import decode_cursor, offset_page
@@ -124,6 +124,8 @@ TASK_FIELDS = [
     "milestone_id",
     "parent_task_id",
     "topic_id",
+    "project_id",
+    "kind",
     "due_at",
     "estimated_minutes",
 ]
@@ -202,6 +204,7 @@ async def decorate(db: AsyncSession, user: users.User, tasks: list[Task]) -> lis
         db, user.id, {t.milestone_id for t in tasks if t.milestone_id}
     )
     topics = await topic_links(db, user.id, {t.topic_id for t in tasks if t.topic_id})
+    projects = await goals.project_refs(db, user.id, {t.project_id for t in tasks if t.project_id})
     revisions: dict[uuid.UUID, uuid.UUID] = {}
     topical = [t.id for t in tasks if t.topic_id]
     if topical and ref_hooks.open_revisions:
@@ -217,6 +220,7 @@ async def decorate(db: AsyncSession, user: users.User, tasks: list[Task]) -> lis
         item.goal = goal_refs.get(t.goal_id) if t.goal_id else None
         item.milestone_title = ms_titles.get(t.milestone_id) if t.milestone_id else None
         item.topic = topics.get(t.topic_id) if t.topic_id else None
+        item.project = projects.get(t.project_id) if t.project_id else None
         item.revision_id = revisions.get(t.id)
         item.subtask_count, item.subtasks_completed = subs.get(t.id, (0, 0))
         item.planned_minutes, item.actual_minutes = minutes.get(t.id, (0, 0))
@@ -235,6 +239,8 @@ async def list_tasks(
     milestone_id: uuid.UUID | None = None,
     area_id: uuid.UUID | None = None,
     topic_id: uuid.UUID | None = None,
+    project_id: uuid.UUID | None = None,
+    kind: TaskKind | None = None,
     tag_id: uuid.UUID | None = None,
     parent_id: uuid.UUID | None = None,
     top_level: bool = False,
@@ -264,6 +270,10 @@ async def list_tasks(
         stmt = stmt.where(Task.area_id == area_id)
     if topic_id:
         stmt = stmt.where(Task.topic_id == topic_id)
+    if project_id:
+        stmt = stmt.where(Task.project_id == project_id)
+    if kind:
+        stmt = stmt.where(Task.kind == kind)
     if tag_id:
         stmt = stmt.where(Task.id.in_(sa.select(TaskTag.task_id).where(TaskTag.tag_id == tag_id)))
     if parent_id:
@@ -467,6 +477,7 @@ async def create_task(
     await _check_parent(db, user.id, None, data.parent_task_id)
     await users.ensure_area(db, user.id, data.area_id)
     await check_topic(db, user.id, data.topic_id)
+    await goals.check_project(db, user.id, data.project_id)
     due_at = _normalize_due(data.due_at, data.due_all_day, user.timezone)
     rule = _check_rule(data.recurrence_rule, due_at, user.timezone)
 
@@ -510,7 +521,7 @@ async def update_task(
 ) -> Task:
     task = await get_task(db, user.id, task_id)
     data = patch.model_dump(exclude_unset=True, exclude={"cancel_future_sessions"})
-    for required in ("title", "status", "priority", "due_all_day"):
+    for required in ("title", "status", "priority", "due_all_day", "kind"):
         if required in data and data[required] is None:
             raise Unprocessable(f"{required} cannot be null.", code="null_not_allowed")
 
@@ -531,6 +542,8 @@ async def update_task(
         await users.ensure_area(db, user.id, data["area_id"])
     if "topic_id" in data:
         await check_topic(db, user.id, data["topic_id"])
+    if "project_id" in data:
+        await goals.check_project(db, user.id, data["project_id"])
     if "due_at" in data or "due_all_day" in data:
         data["due_at"] = _normalize_due(
             data.get("due_at", task.due_at),
@@ -622,6 +635,8 @@ async def _spawn_next_instance(
         milestone_id=task.milestone_id,
         parent_task_id=task.parent_task_id,
         area_id=task.area_id,
+        project_id=task.project_id,
+        kind=task.kind,
         due_at=nxt.astimezone(UTC),
         due_all_day=task.due_all_day,
         estimated_minutes=task.estimated_minutes,

@@ -32,6 +32,7 @@ from app.modules.goals.schemas import (
     MilestoneCreate,
     MilestoneOut,
     MilestonePatch,
+    ProjectRef,
     TaskCounts,
 )
 from app.modules.users import service as users
@@ -45,6 +46,7 @@ __all__ = [
     "add_listener",
     "goal_deleted_listeners",
     "milestone_deleted_listeners",
+    "ref_hooks",
     "stats_hooks",
 ]
 
@@ -82,6 +84,34 @@ class StatsHooks:
 
 stats_hooks = StatsHooks()
 
+ProjectRefs = Callable[
+    [AsyncSession, uuid.UUID, set[uuid.UUID]], Awaitable[dict[uuid.UUID, ProjectRef]]
+]
+
+
+@dataclass
+class RefHooks:
+    # The user's projects by id, registered by the projects module (it sits above goals).
+    project_refs: ProjectRefs | None = None
+
+
+ref_hooks = RefHooks()
+
+
+async def project_refs(
+    db: AsyncSession, user_id: uuid.UUID, ids: set[uuid.UUID]
+) -> dict[uuid.UUID, ProjectRef]:
+    if not ids or ref_hooks.project_refs is None:
+        return {}
+    return await ref_hooks.project_refs(db, user_id, ids)
+
+
+async def check_project(db: AsyncSession, user_id: uuid.UUID, project_id: uuid.UUID | None) -> None:
+    """A project reference must be one of the user's projects (used by goals and tasks)."""
+    if project_id is not None and project_id not in await project_refs(db, user_id, {project_id}):
+        raise NotFound("Project not found.", code="project_not_found")
+
+
 # Called after a goal / milestone is soft-deleted, so higher modules (tasks) can unlink
 # their rows without goals importing them. Signature: (db, user_id, deleted_id).
 DeleteListener = Callable[[AsyncSession, uuid.UUID, uuid.UUID], Awaitable[None]]
@@ -100,6 +130,7 @@ GOAL_FIELDS = [
     "status",
     "priority",
     "parent_goal_id",
+    "project_id",
     "start_date",
     "target_date",
     "progress_mode",
@@ -169,6 +200,7 @@ async def _decorate(
     if stats_hooks.weights_by_goal:
         weights = await stats_hooks.weights_by_goal(db, user.id, settings.default_task_minutes)
     progress = compute_progress(goals, weights)  # type: ignore[arg-type]
+    projects = await project_refs(db, user.id, {g.project_id for g in goals if g.project_id})
     habits: dict[uuid.UUID, float] = {}
     if stats_hooks.habit_adherence_by_goal:
         habits = await stats_hooks.habit_adherence_by_goal(db, user.id, user.timezone, today)
@@ -180,6 +212,7 @@ async def _decorate(
         item.progress = round(p, 4)
         item.health = combine_health(health.status if health else None, habits.get(g.id), g.status)
         item.habit_adherence = round(habits[g.id], 4) if g.id in habits else None
+        item.project = projects.get(g.project_id) if g.project_id else None
         item.expected_progress = round(health.expected, 4) if health else None
         item.forecast_date = (
             forecast_completion(p, g.start_date, today)
@@ -199,6 +232,7 @@ async def list_goals(
     parent_id: uuid.UUID | None = None,
     top_level: bool = False,
     area_id: uuid.UUID | None = None,
+    project_id: uuid.UUID | None = None,
 ) -> list[GoalOut]:
     goals = await _all_goals(db, user.id)
     decorated = await _decorate(db, user, goals, local_today(user.timezone))
@@ -213,6 +247,8 @@ async def list_goals(
         if top_level and g.parent_goal_id is not None:
             continue
         if area_id and g.area_id != area_id:
+            continue
+        if project_id and g.project_id != project_id:
             continue
         result.append(decorated[g.id])
     return result
@@ -285,6 +321,7 @@ async def create_goal(
 ) -> Goal:
     await _check_parent(db, user.id, None, data.parent_goal_id)
     await users.ensure_area(db, user.id, data.area_id)
+    await check_project(db, user.id, data.project_id)
     values = data.model_dump(exclude={"status", "start_date"})
     start = data.start_date or local_today(user.timezone)
     if data.target_date and data.target_date < start:
@@ -321,6 +358,8 @@ async def update_goal(
         await _check_parent(db, user.id, goal.id, data["parent_goal_id"])
     if "area_id" in data:
         await users.ensure_area(db, user.id, data["area_id"])
+    if "project_id" in data:
+        await check_project(db, user.id, data["project_id"])
 
     changes = activity.diff(goal, data)
     status = data.pop("status", None)

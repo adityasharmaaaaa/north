@@ -10,9 +10,20 @@ from app.shared.enums import (
     MilestoneStatus,
     Priority,
     ProgressMode,
+    ProjectStatus,
     Source,
 )
 from app.shared.schemas import Schema
+
+
+class ProjectRef(Schema):
+    """The project a goal or task belongs to. Filled in through `ref_hooks`, since the
+    projects module sits above goals and tasks."""
+
+    id: uuid.UUID
+    name: str
+    status: ProjectStatus
+    color: str
 
 
 class GoalBase(Schema):
@@ -24,6 +35,7 @@ class GoalBase(Schema):
     priority: Priority = Priority.medium
     parent_goal_id: uuid.UUID | None = None
     area_id: uuid.UUID | None = None
+    project_id: uuid.UUID | None = None
     start_date: date | None = None
     target_date: date | None = None
     progress_mode: ProgressMode = ProgressMode.tasks
@@ -57,6 +69,7 @@ class GoalPatch(Schema):
     priority: Priority | None = None
     parent_goal_id: uuid.UUID | None = None
     area_id: uuid.UUID | None = None
+    project_id: uuid.UUID | None = None
     start_date: date | None = None
     target_date: date | None = None
     progress_mode: ProgressMode | None = None
@@ -83,6 +96,7 @@ class GoalOut(Schema):
     priority: Priority
     parent_goal_id: uuid.UUID | None
     area_id: uuid.UUID | None
+    project_id: uuid.UUID | None
     start_date: date
     target_date: date | None
     progress_mode: ProgressMode
@@ -102,6 +116,7 @@ class GoalOut(Schema):
     forecast_date: date | None = None
     # Mean 30-day adherence of linked habits; counts toward `health`.
     habit_adherence: float | None = None
+    project: ProjectRef | None = None
 
 
 class MilestoneCreate(Schema):

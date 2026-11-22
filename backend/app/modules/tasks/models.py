@@ -6,8 +6,15 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
-from app.shared.enums import Energy, Priority, Source, TaskStatus
-from app.shared.models import IdMixin, SoftDeleteMixin, TimestampMixin, UserOwnedMixin, pg_enum
+from app.shared.enums import Energy, Priority, Source, TaskKind, TaskStatus
+from app.shared.models import (
+    IdMixin,
+    SoftDeleteMixin,
+    TimestampMixin,
+    UserOwnedMixin,
+    pg_enum,
+    str_enum,
+)
 
 
 class Task(IdMixin, UserOwnedMixin, TimestampMixin, SoftDeleteMixin, Base):
@@ -50,6 +57,13 @@ class Task(IdMixin, UserOwnedMixin, TimestampMixin, SoftDeleteMixin, Base):
     # Study work: the Learning OS topic this task is for (Phase 3).
     topic_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), sa.ForeignKey("topics.id", ondelete="SET NULL"), index=True
+    )
+    # The project this task (or bug) belongs to (Phase 4).
+    project_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), sa.ForeignKey("projects.id", ondelete="SET NULL"), index=True
+    )
+    kind: Mapped[TaskKind] = mapped_column(
+        str_enum(TaskKind, "task_kind"), nullable=False, server_default=TaskKind.task.value
     )
     title: Mapped[str] = mapped_column(sa.Text, nullable=False)
     description: Mapped[str | None] = mapped_column(sa.Text)

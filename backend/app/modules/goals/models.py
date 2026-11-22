@@ -49,6 +49,10 @@ class Goal(IdMixin, UserOwnedMixin, TimestampMixin, SoftDeleteMixin, Base):
     area_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), sa.ForeignKey("areas.id", ondelete="SET NULL")
     )
+    # The project this goal belongs to (Phase 4); its milestones are the project's.
+    project_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), sa.ForeignKey("projects.id", ondelete="SET NULL"), index=True
+    )
     title: Mapped[str] = mapped_column(sa.Text, nullable=False)
     description: Mapped[str | None] = mapped_column(sa.Text)
     completion_criteria: Mapped[str | None] = mapped_column(sa.Text)

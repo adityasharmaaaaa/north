@@ -65,6 +65,19 @@ class TaskStatus(StrEnum):
     archived = "archived"
 
 
+class TaskKind(StrEnum):
+    task = "task"
+    bug = "bug"
+
+
+class ProjectStatus(StrEnum):
+    idea = "idea"
+    active = "active"
+    paused = "paused"
+    shipped = "shipped"
+    archived = "archived"
+
+
 class Energy(StrEnum):
     low = "low"
     medium = "medium"

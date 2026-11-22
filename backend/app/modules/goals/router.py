@@ -29,6 +29,7 @@ async def list_goals(
     parent_id: uuid.UUID | None = None,
     top_level: bool = False,
     area_id: uuid.UUID | None = None,
+    project_id: uuid.UUID | None = None,
 ) -> list[GoalOut]:
     return await service.list_goals(
         db,
@@ -38,6 +39,7 @@ async def list_goals(
         parent_id=parent_id,
         top_level=top_level,
         area_id=area_id,
+        project_id=project_id,
     )
 
 

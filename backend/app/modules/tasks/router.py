@@ -14,7 +14,7 @@ from app.modules.tasks.schemas import (
     TaskOut,
     TaskPatch,
 )
-from app.shared.enums import Priority, TaskStatus
+from app.shared.enums import Priority, TaskKind, TaskStatus
 from app.shared.schemas import Page
 
 router = APIRouter(prefix="/tasks", tags=["tasks"])
@@ -30,6 +30,8 @@ async def list_tasks(
     milestone_id: uuid.UUID | None = None,
     area_id: uuid.UUID | None = None,
     topic_id: uuid.UUID | None = None,
+    project_id: uuid.UUID | None = None,
+    kind: TaskKind | None = None,
     tag: uuid.UUID | None = Query(None, description="Tag id"),
     parent_id: uuid.UUID | None = None,
     top_level: bool = False,
@@ -51,6 +53,8 @@ async def list_tasks(
         milestone_id=milestone_id,
         area_id=area_id,
         topic_id=topic_id,
+        project_id=project_id,
+        kind=kind,
         tag_id=tag,
         parent_id=parent_id,
         top_level=top_level,

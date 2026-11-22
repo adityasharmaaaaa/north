@@ -40,6 +40,7 @@ from app.modules.planner.schemas import (
     ProposalSummary,
     Warning_,
 )
+from app.modules.projects import service as projects
 from app.modules.sessions import service as sessions
 from app.modules.sessions.models import WorkSession
 from app.modules.sessions.schemas import ScheduleIn, SessionPatch
@@ -66,6 +67,9 @@ async def _candidate_tasks(db: AsyncSession, user_id: uuid.UUID, req: PlanReques
     elif req.goal_id:
         await goals.get_goal(db, user_id, req.goal_id)
         stmt = stmt.where(Task.goal_id == req.goal_id)
+    elif req.project_id:
+        project = await projects.get_project(db, user_id, req.project_id)
+        stmt = stmt.where(Task.project_id == project.id)
     else:
         # A general plan covers committed work; backlog only when asked for explicitly.
         stmt = stmt.where(Task.status != TaskStatus.backlog)
@@ -339,6 +343,8 @@ async def propose(db: AsyncSession, user: users.User, req: PlanRequest) -> Sched
     title = f"Plan for the next {req.days} day{'' if req.days == 1 else 's'}"
     if req.goal_id:
         title = f"Plan for “{(await goals.get_goal(db, user.id, req.goal_id)).title}”"
+    elif req.project_id:
+        title = f"Plan for “{(await projects.get_project(db, user.id, req.project_id)).name}”"
     proposal = ScheduleProposal(
         user_id=user.id,
         title=title,
