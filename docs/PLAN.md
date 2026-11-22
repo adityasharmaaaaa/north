@@ -755,3 +755,116 @@ analytics milestone.
    transactions are only ever created by an explicit user action.
 4. **The journal owns mood and energy.** Fitness owns sleep, body weight and measurements.
    Nothing is stored twice.
+
+---
+
+# Phase 5 — AI and Intelligence
+
+SPEC §3 (daily briefing), §13 (semantic search, attachments), §14 (assistant), §16 (weekly
+and monthly reviews), trimmed for daily personal use. The rules from Phases 2–4 still hold:
+the facts come from deterministic code and are useful without an API key, the LLM only
+writes prose and proposes, and every write it suggests goes through a preview and your
+approval. Every model call is audited in `ai_runs`.
+
+**Order and why:** briefings and reviews come first, because you'd read them every day and
+they need no new infrastructure. They also build the read-only "facts" layer that the
+assistant reuses. Next comes the knowledge index (attachments, embeddings, hybrid search),
+which the assistant needs to answer from your notes. Then the read-only assistant. Actions
+come last, once reading is trustworthy.
+
+### Data model additions (all with Alembic migrations)
+- `briefings` (user, `kind` daily/weekly/monthly, local `period_start`, `facts jsonb`,
+  `narrative` markdown NULL, `ai_run_id` NULL, generated_at; unique per user+kind+period).
+  Facts are recomputed on request. The narrative is cached until you regenerate it.
+- `documents` (user, title, `kind` pdf/text/markdown, mime type, byte size, sha256, storage
+  path, extracted text, page count, `note_id NULL`, `topic_id NULL`, `project_id NULL`,
+  `status` pending/indexed/failed). Files live on disk under `DATA_DIR/documents/`, not in
+  Postgres (decision 2).
+- `embeddings` (user, `source_kind` note/document/journal, `source_id`, `chunk_index`, text
+  span, `content_hash`, `embedding vector(N)`, model; HNSW index on the cosine distance).
+  Rows are rebuilt from the source, so they never hold anything that isn't stored elsewhere.
+  `CREATE EXTENSION vector` arrives in this migration.
+- `assistant_conversations` (title, pinned, archived) → `assistant_messages` (role, content
+  blocks `jsonb`, tool calls and results, `ai_run_id`). `assistant_actions` (message, `kind`,
+  validated payload `jsonb`, `status` proposed/approved/rejected/failed/stale, result ids,
+  decided_at). An action is the preview the user approves (decision 3).
+
+### Module layering (import-linter)
+`assistant → insights → dashboard → goalpilot → planner → …` and `knowledge` beside `notes`.
+- `insights` (new): pure fact builders for the day, week and month (priorities, overdue,
+  deadlines, goals at risk, reviews due, free time, focus, habits, fitness, spending), plus
+  the narrative call. It reads every module through their `service.py`.
+- `knowledge` (new): documents, chunking, the embedder interface and hybrid search (FTS rank
+  merged with vector similarity by reciprocal rank fusion). Notes and the journal re-index
+  through a `notes.save_hooks` hook (the ADR 0001 pattern), so `notes` never imports it.
+- `assistant` (new, top): conversations, the tool registry and the tool loop. Read tools call
+  `insights`, `knowledge` and the modules' services. Write tools only create
+  `assistant_actions`.
+
+**P5.1 — Daily briefing, weekly and monthly reviews**
+- [ ] `insights` facts for a day: top priorities (journal priorities, then due today, then
+  at-risk goal tasks), today's sessions and events, deadlines in 7 days, overdue, goals off
+  track, cards and topics due for revision, habits due, free minutes left today from
+  availability minus busy time.
+- [ ] Weekly facts (SPEC §16): tasks done, goals and milestones reached, deep-work hours and
+  their trend, learning progress, habit and fitness consistency, unfinished and missed
+  sessions, money spent against budget. Monthly facts add projects shipped, topics
+  completed and goal progress over the month.
+- [ ] Claude writes a short narrative over the keyed facts, at effort `low`, with no ids or
+  personal details. It covers what matters, patterns and 2–3 realistic adjustments, and each
+  adjustment can open the planner or a what-if, never apply anything. Without a key you get
+  the facts only.
+- [ ] Dashboard "Today" briefing card, `/reviews` (weekly and monthly with history). Celery
+  beat pre-generates the morning briefing at 06:00 IST and the weekly review on Sunday
+  evening when the worker runs. Otherwise it is generated on first open.
+- [ ] pytest (fact builders against IST day and week edges, cache and regenerate) + Vitest + a11y.
+
+**P5.2 — Knowledge index: attachments and semantic search**
+- [ ] Upload PDFs and text files to a note, topic or project (25 MB cap, type sniffed, sha256
+  de-duplicated). Text is extracted with `pypdf` in a Celery task (inline when no worker runs).
+- [ ] Chunking (~800 tokens, overlap, headings kept), an embedder behind a Protocol (decision
+  1), and a re-index on save that skips chunks whose hash didn't change.
+- [ ] Hybrid search `GET /knowledge/search` over notes, documents and journal entries, with
+  the source, a snippet and a page number for PDFs. The notes search box gains a "semantic"
+  toggle, and "related notes" also uses vector neighbours.
+- [ ] `make reindex` backfill command. pytest (chunking, RRF merge, ownership) with a
+  deterministic fake embedder + Vitest + a11y.
+
+**P5.3 — Assistant (read-only)**
+- [ ] `/assistant` chat plus a slide-over panel on every page (Cmd/Ctrl+J). Conversations are
+  kept, can be renamed and pinned, and replies stream (SSE).
+- [ ] A manual tool loop over Claude (`claude-opus-5-5`, adaptive thinking, effort `medium`,
+  strict tool schemas, a prompt cache on the system prompt and tools). Read tools:
+  `get_briefing`, `search_tasks`, `list_goals` (with health), `get_calendar`,
+  `search_knowledge`, `learning_progress`, `project_summary`, `focus_trends`,
+  `habit_stats`, `fitness_summary`, `finance_summary`, `what_if`. Tool results are keyed
+  and minimal. Every turn is recorded in `ai_runs`.
+- [ ] Answers that use notes or documents cite them as links to the source. The system prompt
+  forbids inventing personal data and says to answer "I don't have that" instead.
+- [ ] Limits per turn: 8 tool calls, a token budget, and a request timeout. pytest with a
+  scripted fake model (tool routing, ownership, limits) + Vitest + a11y.
+
+**P5.4 — Natural-language actions**
+- [ ] Write tools that only *propose*: `create_task`, `update_task`, `create_goal_draft`
+  (GoalPilot), `schedule_change` (the planner's structured changes), `create_note`,
+  `log_expense`, `log_workout`, `add_event`, `add_habit`. Each is validated by the owning
+  module's schema and shown as an action card (a diff for updates). Nothing changes until you
+  press Approve.
+- [ ] Approval runs the module's normal service with actor `ai`, so it gets an activity log
+  row and a link to what it created. It refuses with `action_stale` if the target changed.
+  Planner and GoalPilot actions hand off to their own proposal and draft screens.
+- [ ] "Ask the assistant" from the dashboard's quick add. The assistant can answer "add
+  swimming twice a week" with free slots from the planner and an `add_habit` + schedule-change
+  pair. pytest (validation, approval, stale, no write without approval) + Vitest + a11y + an
+  e2e journey.
+
+### Decisions (confirmed 2026-11-23)
+1. **Embeddings run locally** with fastembed (`bge-small-en-v1.5`, 384 dimensions, ~70 MB,
+   CPU, no key, nothing leaves the machine). The model sits behind a Protocol, so Voyage AI
+   can be swapped in later.
+2. **Attachments on local disk** (`DATA_DIR`, backed up beside `pg_dump`) rather than as
+   `bytea` in Postgres.
+3. **The assistant never writes directly.** Every write is an action card you approve, even
+   small ones like "log ₹200 coffee".
+4. **The assistant loop runs on the Messages API, which we host**, rather than Managed Agents,
+   because its tools are in-process calls to our services and the data stays on our server.
