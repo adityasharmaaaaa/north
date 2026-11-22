@@ -1,0 +1,26 @@
+import type { S } from "@/lib/api/client";
+
+export type WidgetId = S["Widget-Output"]["id"];
+
+export const WIDGET_META: Record<WidgetId, { label: string; kind: "stat" | "panel" }> = {
+  progress: { label: "Today's progress", kind: "stat" },
+  free_time: { label: "Free time left", kind: "stat" },
+  focus: { label: "Focused time", kind: "stat" },
+  agenda: { label: "Today's agenda", kind: "panel" },
+  needs_review: { label: "Sessions to review", kind: "panel" },
+  overdue: { label: "Overdue", kind: "panel" },
+  upcoming: { label: "Upcoming deadlines", kind: "panel" },
+  goals: { label: "Active goals", kind: "panel" },
+};
+
+export function visibleWidgets(layout: S["Layout-Output"], kind: "stat" | "panel"): WidgetId[] {
+  return layout.widgets.filter((w) => w.visible && WIDGET_META[w.id].kind === kind).map((w) => w.id);
+}
+
+export function moveWidget(widgets: S["Widget-Output"][], index: number, delta: -1 | 1): S["Widget-Output"][] {
+  const to = index + delta;
+  if (to < 0 || to >= widgets.length) return widgets;
+  const next = [...widgets];
+  [next[index], next[to]] = [next[to]!, next[index]!];
+  return next;
+}

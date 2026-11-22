@@ -1,0 +1,402 @@
+"use client";
+
+import { TZDate } from "@date-fns/tz";
+import {
+  ArrowDown,
+  ArrowUp,
+  CalendarClock,
+  CircleCheck,
+  Clock,
+  Hourglass,
+  SlidersHorizontal,
+  Target,
+} from "lucide-react";
+import Link from "next/link";
+import { useState, type ReactNode } from "react";
+
+import { useQuickAdd } from "@/components/shell/quick-add";
+import { Button } from "@/components/ui/button";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Dialog } from "@/components/ui/dialog";
+import { EmptyState, ErrorNote, Skeleton } from "@/components/ui/feedback";
+import { ProgressBar } from "@/components/ui/progress";
+import { GoalCard } from "@/features/goals/goal-bits";
+import { useCompleteTask } from "@/features/tasks/complete";
+import { SessionLine } from "@/features/tasks/session-list";
+import { TaskRow } from "@/features/tasks/task-row";
+import { TaskSheet } from "@/features/tasks/task-sheet";
+import { errorMessage, type S } from "@/lib/api/client";
+import { fmtTime, greeting } from "@/lib/time";
+import { cn, minutesLabel } from "@/lib/utils";
+
+import { useSaveLayout, useToday } from "./api";
+import { moveWidget, visibleWidgets, WIDGET_META, type WidgetId } from "./widgets";
+
+export function Dashboard() {
+  const { data, isLoading, error } = useToday();
+  const [taskId, setTaskId] = useState<string | null>(null);
+  const [customizing, setCustomizing] = useState(false);
+  const add = useQuickAdd();
+  const { complete, dialog } = useCompleteTask();
+
+  if (error) return <ErrorNote message={errorMessage(error)} />;
+  if (isLoading || !data) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-10 w-72" />
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Skeleton className="h-28" />
+          <Skeleton className="h-28" />
+          <Skeleton className="h-28" />
+        </div>
+        <Skeleton className="h-64" />
+      </div>
+    );
+  }
+
+  const hour = new TZDate(new Date(data.now), data.timezone).getHours();
+  const onComplete = (id: string) => complete(id);
+  const panels: Record<WidgetId, ReactNode> = {
+    progress: <ProgressStat today={data} />,
+    free_time: (
+      <Stat
+        icon={<Hourglass className="size-4" />}
+        label="Free time left today"
+        value={minutesLabel(data.free_minutes_left)}
+        hint="Availability minus busy time"
+      />
+    ),
+    focus: (
+      <Stat
+        icon={<Clock className="size-4" />}
+        label="Focused today"
+        value={minutesLabel(data.focused_minutes)}
+        hint={`${minutesLabel(data.planned_minutes)} planned in work blocks`}
+      />
+    ),
+    agenda: <Agenda today={data} onOpenTask={setTaskId} />,
+    needs_review: data.needs_review.length ? (
+      <Panel title="Sessions to review" description="These blocks have ended. How did they go?">
+        <ul className="divide-y divide-border">
+          {data.needs_review.map((s) => (
+            <SessionLine key={s.id} session={s} title={s.task?.title} />
+          ))}
+        </ul>
+      </Panel>
+    ) : null,
+    overdue: data.overdue.length ? (
+      <Panel
+        title="Overdue"
+        description={`${data.overdue.length} task${data.overdue.length === 1 ? "" : "s"} past due`}
+        flush
+      >
+        <ul className="divide-y divide-border">
+          {data.overdue.map((t) => (
+            <TaskRow key={t.id} task={t} onOpen={setTaskId} onComplete={onComplete} />
+          ))}
+        </ul>
+      </Panel>
+    ) : null,
+    upcoming: (
+      <Panel title="Upcoming deadlines" description="Next 7 days" flush>
+        {data.upcoming.length ? (
+          <ul className="divide-y divide-border">
+            {data.upcoming.map((t) => (
+              <TaskRow key={t.id} task={t} onOpen={setTaskId} onComplete={onComplete} />
+            ))}
+          </ul>
+        ) : (
+          <p className="px-4 pb-4 text-xs text-muted">Nothing due this week.</p>
+        )}
+      </Panel>
+    ),
+    goals: (
+      <Panel
+        title="Active goals"
+        action={
+          <Link href="/goals" className="text-xs text-accent hover:underline">
+            All goals
+          </Link>
+        }
+      >
+        {data.active_goals.length ? (
+          <div className="grid gap-2">
+            {data.active_goals.slice(0, 6).map((g) => (
+              <GoalCard key={g.id} goal={g} />
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            icon={<Target className="size-5" />}
+            title="No active goals"
+            action={
+              <Button size="sm" onClick={() => add.goal()}>
+                Create a goal
+              </Button>
+            }
+          />
+        )}
+      </Panel>
+    ),
+  };
+
+  const stats = visibleWidgets(data.layout, "stat");
+  const lists = visibleWidgets(data.layout, "panel").filter((id) => panels[id]);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-3xl font-medium tracking-tight">
+            {greeting(hour)}
+            {data.display_name ? `, ${data.display_name}` : ""}
+          </h1>
+          <p className="mt-1 text-sm text-muted">Here is what today looks like.</p>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="secondary" size="sm" onClick={() => add.task()}>
+            New task
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => add.event()}>
+            New event
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => setCustomizing(true)} aria-label="Customize dashboard">
+            <SlidersHorizontal className="size-4" />
+            <span className="hidden sm:inline">Customize</span>
+          </Button>
+        </div>
+      </div>
+
+      {stats.length ? (
+        <div className="grid gap-4 sm:grid-cols-3">
+          {stats.map((id) => (
+            <div key={id} className="min-w-0">
+              {panels[id]}
+            </div>
+          ))}
+        </div>
+      ) : null}
+
+      {/* Masonry columns: panels of different heights pack without gaps, in layout order. */}
+      <div className="gap-4 lg:columns-2">
+        {lists.map((id) => (
+          <div key={id} className="mb-4 min-w-0 break-inside-avoid">
+            {panels[id]}
+          </div>
+        ))}
+      </div>
+
+      <TaskSheet taskId={taskId} onClose={() => setTaskId(null)} onOpen={setTaskId} />
+      <CustomizeDialog open={customizing} onOpenChange={setCustomizing} layout={data.layout} />
+      {dialog}
+    </div>
+  );
+}
+
+function Panel({
+  title,
+  description,
+  action,
+  children,
+  flush,
+}: {
+  title: string;
+  description?: string;
+  action?: ReactNode;
+  children: ReactNode;
+  flush?: boolean;
+}) {
+  return (
+    <Card>
+      <CardHeader title={title} description={description} action={action} />
+      <CardBody className={flush ? "px-0 pb-1" : undefined}>{children}</CardBody>
+    </Card>
+  );
+}
+
+function Stat({
+  icon,
+  label,
+  value,
+  hint,
+  children,
+}: {
+  icon: ReactNode;
+  label: string;
+  value: string;
+  hint?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <Card className="h-full p-4">
+      <div className="flex items-center gap-2 text-xs text-muted">
+        {icon}
+        {label}
+      </div>
+      <p className="mt-2 text-2xl font-semibold tabular-nums">{value}</p>
+      {children}
+      {hint ? <p className="mt-1 text-xs text-muted">{hint}</p> : null}
+    </Card>
+  );
+}
+
+function ProgressStat({ today }: { today: S["TodayOut"] }) {
+  const { completed, total } = today.progress;
+  return (
+    <Stat
+      icon={<CircleCheck className="size-4" />}
+      label="Today's tasks"
+      value={total ? `${completed} / ${total}` : "—"}
+      hint={total ? "Due or scheduled today" : "Nothing due or scheduled today"}
+    >
+      {total ? (
+        <ProgressBar className="mt-2" value={completed / total} label="Tasks completed today" tone="success" />
+      ) : null}
+    </Stat>
+  );
+}
+
+function Agenda({ today, onOpenTask }: { today: S["TodayOut"]; onOpenTask: (id: string) => void }) {
+  const tz = today.timezone;
+  const now = Date.parse(today.now);
+  return (
+    <Panel
+      title="Today's agenda"
+      action={
+        <Link href="/calendar" className="text-xs text-accent hover:underline">
+          Calendar
+        </Link>
+      }
+    >
+      {today.agenda.length ? (
+        <ol className="space-y-1">
+          {today.agenda.map((item) => {
+            const past = item.end_at ? new Date(item.end_at).getTime() < now : false;
+            const color =
+              item.type === "work_block"
+                ? "bg-success"
+                : item.type === "due"
+                  ? item.overdue
+                    ? "bg-danger"
+                    : "bg-warning"
+                  : "bg-accent";
+            return (
+              <li key={item.id}>
+                <button
+                  disabled={!item.task_id}
+                  onClick={() => item.task_id && onOpenTask(item.task_id)}
+                  className={cn(
+                    "flex w-full items-center gap-3 rounded-md px-2 py-2 text-left enabled:hover:bg-surface-2",
+                    past && "opacity-55",
+                  )}
+                >
+                  <span className="w-20 shrink-0 text-xs text-muted tabular-nums">
+                    {item.all_day
+                      ? "All day"
+                      : item.type === "due"
+                        ? `Due ${fmtTime(item.start_at!, tz)}`
+                        : `${fmtTime(item.start_at!, tz)}–${fmtTime(item.end_at!, tz)}`}
+                  </span>
+                  <span className={cn("h-8 w-1 shrink-0 rounded-full", color)} aria-hidden />
+                  <span className="min-w-0 flex-1">
+                    <span className={cn("block truncate text-sm", item.task_status === "completed" && "line-through")}>
+                      {item.title}
+                    </span>
+                    <span className="block truncate text-xs text-muted">
+                      {item.type === "work_block"
+                        ? `Work block${item.goal ? ` · ${item.goal.title}` : ""}`
+                        : item.type === "due"
+                          ? "Deadline"
+                          : item.location || (item.flexibility === "fixed" ? "Fixed" : "Flexible")}
+                      {item.needs_review ? " · needs review" : ""}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      ) : (
+        <EmptyState
+          icon={<CalendarClock className="size-5" />}
+          title="A clear day"
+          description="Nothing on the calendar today. Drag a task onto the calendar to plan a work block."
+        />
+      )}
+    </Panel>
+  );
+}
+
+function CustomizeDialog({
+  open,
+  onOpenChange,
+  layout,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  layout: S["Layout-Output"];
+}) {
+  const [widgets, setWidgets] = useState(layout.widgets);
+  const save = useSaveLayout();
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(o) => {
+        if (o) setWidgets(layout.widgets);
+        onOpenChange(o);
+      }}
+      title="Customize dashboard"
+      description="Choose which widgets appear, and in what order."
+      footer={
+        <>
+          <Button variant="secondary" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button
+            loading={save.isPending}
+            onClick={async () => {
+              await save.mutateAsync({ widgets });
+              onOpenChange(false);
+            }}
+          >
+            Save layout
+          </Button>
+        </>
+      }
+    >
+      <ul className="divide-y divide-border">
+        {widgets.map((w, i) => (
+          <li key={w.id} className="flex items-center gap-3 py-2">
+            <input
+              id={`w-${w.id}`}
+              type="checkbox"
+              checked={w.visible}
+              onChange={() => setWidgets(widgets.map((x) => (x.id === w.id ? { ...x, visible: !x.visible } : x)))}
+            />
+            <label htmlFor={`w-${w.id}`} className="flex-1 text-sm">
+              {WIDGET_META[w.id].label}
+            </label>
+            <Button
+              size="sm"
+              variant="ghost"
+              aria-label={`Move ${WIDGET_META[w.id].label} up`}
+              disabled={i === 0}
+              onClick={() => setWidgets(moveWidget(widgets, i, -1))}
+            >
+              <ArrowUp className="size-3.5" />
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              aria-label={`Move ${WIDGET_META[w.id].label} down`}
+              disabled={i === widgets.length - 1}
+              onClick={() => setWidgets(moveWidget(widgets, i, 1))}
+            >
+              <ArrowDown className="size-3.5" />
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </Dialog>
+  );
+}
