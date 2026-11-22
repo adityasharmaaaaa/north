@@ -811,6 +811,15 @@
         "title": "BodyOut",
         "type": "object"
       },
+      "BriefingKind": {
+        "enum": [
+          "daily",
+          "weekly",
+          "monthly"
+        ],
+        "title": "BriefingKind",
+        "type": "string"
+      },
       "BudgetLine": {
         "properties": {
           "budget_paise": {
@@ -1412,6 +1421,159 @@
           "topics"
         ],
         "title": "ConfidenceBucket",
+        "type": "object"
+      },
+      "DailyBriefing": {
+        "properties": {
+          "ai_available": {
+            "title": "Ai Available",
+            "type": "boolean"
+          },
+          "facts": {
+            "$ref": "#/components/schemas/DailyFacts"
+          },
+          "narrative": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Narrative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "facts",
+          "narrative",
+          "ai_available"
+        ],
+        "title": "DailyBriefing",
+        "type": "object"
+      },
+      "DailyFacts": {
+        "properties": {
+          "agenda": {
+            "items": {
+              "$ref": "#/components/schemas/FactEvent"
+            },
+            "title": "Agenda",
+            "type": "array"
+          },
+          "cards_due": {
+            "title": "Cards Due",
+            "type": "integer"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "deadlines": {
+            "items": {
+              "$ref": "#/components/schemas/FactTask"
+            },
+            "title": "Deadlines",
+            "type": "array"
+          },
+          "focus_target_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focus Target Minutes"
+          },
+          "focused_minutes": {
+            "title": "Focused Minutes",
+            "type": "integer"
+          },
+          "free_minutes_left": {
+            "title": "Free Minutes Left",
+            "type": "integer"
+          },
+          "goals_attention": {
+            "items": {
+              "$ref": "#/components/schemas/FactGoal"
+            },
+            "title": "Goals Attention",
+            "type": "array"
+          },
+          "habits_left": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Habits Left",
+            "type": "array"
+          },
+          "overdue": {
+            "items": {
+              "$ref": "#/components/schemas/FactTask"
+            },
+            "title": "Overdue",
+            "type": "array"
+          },
+          "overdue_count": {
+            "title": "Overdue Count",
+            "type": "integer"
+          },
+          "payments_due": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Payments Due",
+            "type": "array"
+          },
+          "plan_waiting": {
+            "title": "Plan Waiting",
+            "type": "boolean"
+          },
+          "planned_minutes": {
+            "title": "Planned Minutes",
+            "type": "integer"
+          },
+          "priorities": {
+            "items": {
+              "$ref": "#/components/schemas/FactTask"
+            },
+            "title": "Priorities",
+            "type": "array"
+          },
+          "revisions_due": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Revisions Due",
+            "type": "array"
+          },
+          "sessions_to_review": {
+            "title": "Sessions To Review",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "priorities",
+          "agenda",
+          "deadlines",
+          "overdue",
+          "overdue_count",
+          "goals_attention",
+          "cards_due",
+          "revisions_due",
+          "habits_left",
+          "payments_due",
+          "free_minutes_left",
+          "planned_minutes",
+          "focused_minutes",
+          "focus_target_minutes",
+          "sessions_to_review",
+          "plan_waiting"
+        ],
+        "title": "DailyFacts",
         "type": "object"
       },
       "DayProgress": {
@@ -3028,6 +3190,215 @@
           "minutes_per_week"
         ],
         "title": "ExtraWork",
+        "type": "object"
+      },
+      "FactEvent": {
+        "properties": {
+          "all_day": {
+            "title": "All Day",
+            "type": "boolean"
+          },
+          "end_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End At"
+          },
+          "start_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start At"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "type",
+          "all_day",
+          "start_at",
+          "end_at"
+        ],
+        "title": "FactEvent",
+        "type": "object"
+      },
+      "FactGoal": {
+        "properties": {
+          "expected_progress": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Progress"
+          },
+          "forecast_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forecast Date"
+          },
+          "health": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Health"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "progress": {
+            "title": "Progress",
+            "type": "number"
+          },
+          "target_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Date"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "health",
+          "progress",
+          "expected_progress",
+          "target_date",
+          "forecast_date"
+        ],
+        "title": "FactGoal",
+        "type": "object"
+      },
+      "FactTask": {
+        "properties": {
+          "due_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "estimated_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Minutes"
+          },
+          "goal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal"
+          },
+          "goal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority"
+          },
+          "reason": {
+            "enum": [
+              "picked",
+              "overdue",
+              "due_today",
+              "scheduled",
+              "goal_at_risk",
+              "due_soon"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "priority",
+          "due_date",
+          "goal_id",
+          "goal",
+          "estimated_minutes",
+          "reason"
+        ],
+        "title": "FactTask",
         "type": "object"
       },
       "FeedItem": {
@@ -5539,6 +5910,24 @@
         "title": "HabitDay",
         "type": "object"
       },
+      "HabitFact": {
+        "properties": {
+          "adherence": {
+            "title": "Adherence",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "adherence"
+        ],
+        "title": "HabitFact",
+        "type": "object"
+      },
       "HabitMove": {
         "properties": {
           "after_id": {
@@ -6549,7 +6938,7 @@
             "items": {
               "$ref": "#/components/schemas/Widget-Input"
             },
-            "maxItems": 16,
+            "maxItems": 17,
             "title": "Widgets",
             "type": "array"
           }
@@ -6566,7 +6955,7 @@
             "items": {
               "$ref": "#/components/schemas/Widget-Output"
             },
-            "maxItems": 16,
+            "maxItems": 17,
             "title": "Widgets",
             "type": "array"
           }
@@ -7515,6 +7904,87 @@
         "title": "MuscleGroup",
         "type": "string"
       },
+      "NameAmount": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "paise": {
+            "title": "Paise",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "paise"
+        ],
+        "title": "NameAmount",
+        "type": "object"
+      },
+      "NameMinutes": {
+        "properties": {
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "minutes"
+        ],
+        "title": "NameMinutes",
+        "type": "object"
+      },
+      "Narrative": {
+        "properties": {
+          "ai_run_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Run Id"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "headline": {
+            "title": "Headline",
+            "type": "string"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/Suggestion"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "headline",
+          "body",
+          "suggestions",
+          "generated_at",
+          "ai_run_id"
+        ],
+        "title": "Narrative",
+        "type": "object"
+      },
       "NextDue": {
         "description": "When the card comes back for each rating.",
         "properties": {
@@ -8304,6 +8774,258 @@
           "created_at"
         ],
         "title": "PendingPlan",
+        "type": "object"
+      },
+      "PeriodFacts": {
+        "properties": {
+          "avg_energy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Energy"
+          },
+          "avg_focus_rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Focus Rating"
+          },
+          "avg_mood": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Mood"
+          },
+          "blocks_kept": {
+            "title": "Blocks Kept",
+            "type": "integer"
+          },
+          "blocks_missed": {
+            "title": "Blocks Missed",
+            "type": "integer"
+          },
+          "card_reviews": {
+            "title": "Card Reviews",
+            "type": "integer"
+          },
+          "challenges": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Challenges",
+            "type": "array"
+          },
+          "completed_highlights": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Completed Highlights",
+            "type": "array"
+          },
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "expense_paise": {
+            "title": "Expense Paise",
+            "type": "integer"
+          },
+          "focus_minutes": {
+            "title": "Focus Minutes",
+            "type": "integer"
+          },
+          "focus_minutes_previous": {
+            "title": "Focus Minutes Previous",
+            "type": "integer"
+          },
+          "focus_sessions": {
+            "title": "Focus Sessions",
+            "type": "integer"
+          },
+          "goals": {
+            "items": {
+              "$ref": "#/components/schemas/FactGoal"
+            },
+            "title": "Goals",
+            "type": "array"
+          },
+          "goals_completed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Goals Completed",
+            "type": "array"
+          },
+          "habits": {
+            "items": {
+              "$ref": "#/components/schemas/HabitFact"
+            },
+            "title": "Habits",
+            "type": "array"
+          },
+          "in_progress": {
+            "title": "In Progress",
+            "type": "boolean"
+          },
+          "income_paise": {
+            "title": "Income Paise",
+            "type": "integer"
+          },
+          "journal_entries": {
+            "title": "Journal Entries",
+            "type": "integer"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/BriefingKind"
+          },
+          "learning_by_subject": {
+            "items": {
+              "$ref": "#/components/schemas/NameMinutes"
+            },
+            "title": "Learning By Subject",
+            "type": "array"
+          },
+          "learning_minutes": {
+            "title": "Learning Minutes",
+            "type": "integer"
+          },
+          "milestones_completed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Milestones Completed",
+            "type": "array"
+          },
+          "missed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missed",
+            "type": "array"
+          },
+          "overdue": {
+            "items": {
+              "$ref": "#/components/schemas/FactTask"
+            },
+            "title": "Overdue",
+            "type": "array"
+          },
+          "overdue_count": {
+            "title": "Overdue Count",
+            "type": "integer"
+          },
+          "planned_minutes": {
+            "title": "Planned Minutes",
+            "type": "integer"
+          },
+          "run_km": {
+            "title": "Run Km",
+            "type": "number"
+          },
+          "run_km_target": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Km Target"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          },
+          "tasks_completed": {
+            "title": "Tasks Completed",
+            "type": "integer"
+          },
+          "top_spending": {
+            "items": {
+              "$ref": "#/components/schemas/NameAmount"
+            },
+            "title": "Top Spending",
+            "type": "array"
+          },
+          "topics_completed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Topics Completed",
+            "type": "array"
+          },
+          "workout_target": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workout Target"
+          },
+          "workouts": {
+            "title": "Workouts",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "start",
+          "end",
+          "in_progress",
+          "tasks_completed",
+          "completed_highlights",
+          "goals_completed",
+          "milestones_completed",
+          "focus_minutes",
+          "focus_minutes_previous",
+          "focus_sessions",
+          "avg_focus_rating",
+          "planned_minutes",
+          "blocks_kept",
+          "blocks_missed",
+          "missed",
+          "learning_minutes",
+          "learning_by_subject",
+          "topics_completed",
+          "card_reviews",
+          "habits",
+          "workouts",
+          "workout_target",
+          "run_km",
+          "run_km_target",
+          "income_paise",
+          "expense_paise",
+          "top_spending",
+          "journal_entries",
+          "avg_mood",
+          "avg_energy",
+          "challenges",
+          "overdue",
+          "overdue_count",
+          "goals"
+        ],
+        "title": "PeriodFacts",
         "type": "object"
       },
       "PlanRequest": {
@@ -10410,6 +11132,53 @@
         "title": "ResourceStatus",
         "type": "string"
       },
+      "Review": {
+        "properties": {
+          "ai_available": {
+            "title": "Ai Available",
+            "type": "boolean"
+          },
+          "facts": {
+            "$ref": "#/components/schemas/PeriodFacts"
+          },
+          "narrative": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Narrative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Start"
+          },
+          "previous_start": {
+            "format": "date",
+            "title": "Previous Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "facts",
+          "narrative",
+          "ai_available",
+          "previous_start",
+          "next_start"
+        ],
+        "title": "Review",
+        "type": "object"
+      },
       "ReviewIn": {
         "properties": {
           "rating": {
@@ -10424,6 +11193,41 @@
           "rating"
         ],
         "title": "ReviewIn",
+        "type": "object"
+      },
+      "ReviewListItem": {
+        "properties": {
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "headline": {
+            "title": "Headline",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/BriefingKind"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "start",
+          "end",
+          "headline",
+          "generated_at"
+        ],
+        "title": "ReviewListItem",
         "type": "object"
       },
       "ReviewQueue": {
@@ -10446,6 +11250,36 @@
           "until"
         ],
         "title": "ReviewQueue",
+        "type": "object"
+      },
+      "ReviewRequest": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "weekly",
+              "monthly"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Any day in the period; default: the latest finished one",
+            "title": "Start"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "ReviewRequest",
         "type": "object"
       },
       "ReviewSummary": {
@@ -12864,6 +13698,45 @@
           "color"
         ],
         "title": "SubjectRef",
+        "type": "object"
+      },
+      "Suggestion": {
+        "properties": {
+          "action": {
+            "enum": [
+              "none",
+              "plan",
+              "what_if",
+              "review_cards",
+              "goal",
+              "journal"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "goal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal Id"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "action",
+          "goal_id"
+        ],
+        "title": "Suggestion",
         "type": "object"
       },
       "TagIn": {
@@ -16045,6 +16918,7 @@
         "properties": {
           "id": {
             "enum": [
+              "briefing",
               "progress",
               "agenda",
               "overdue",
@@ -16081,6 +16955,7 @@
         "properties": {
           "id": {
             "enum": [
+              "briefing",
               "progress",
               "agenda",
               "overdue",
@@ -22298,6 +23173,229 @@
         "summary": "Healthz",
         "tags": [
           "system"
+        ]
+      }
+    },
+    "/api/v1/insights/daily": {
+      "get": {
+        "description": "Today's facts, and the narrative if it has been written.",
+        "operationId": "daily_api_v1_insights_daily_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyBriefing"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Daily",
+        "tags": [
+          "insights"
+        ]
+      }
+    },
+    "/api/v1/insights/daily/narrative": {
+      "post": {
+        "description": "Write (or rewrite) today's narrative with AI. Changes nothing else.",
+        "operationId": "write_daily_api_v1_insights_daily_narrative_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyBriefing"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Write Daily",
+        "tags": [
+          "insights"
+        ]
+      }
+    },
+    "/api/v1/insights/review": {
+      "get": {
+        "description": "A week's or month's facts (default: the latest finished one) and its narrative.",
+        "operationId": "review_api_v1_insights_review_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "default": "weekly",
+              "enum": [
+                "weekly",
+                "monthly"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Any day in the period",
+            "in": "query",
+            "name": "day",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Any day in the period",
+              "title": "Day"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Review"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Review",
+        "tags": [
+          "insights"
+        ]
+      }
+    },
+    "/api/v1/insights/review/narrative": {
+      "post": {
+        "description": "Write (or rewrite) a review's narrative with AI. Changes nothing else.",
+        "operationId": "write_review_api_v1_insights_review_narrative_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Review"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Write Review",
+        "tags": [
+          "insights"
+        ]
+      }
+    },
+    "/api/v1/insights/reviews": {
+      "get": {
+        "description": "Reviews written so far, newest first.",
+        "operationId": "list_reviews_api_v1_insights_reviews_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "weekly",
+                    "monthly"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 52,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReviewListItem"
+                  },
+                  "title": "Response List Reviews Api V1 Insights Reviews Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Reviews",
+        "tags": [
+          "insights"
         ]
       }
     },

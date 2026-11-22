@@ -1491,6 +1491,106 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/insights/daily": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Daily
+         * @description Today's facts, and the narrative if it has been written.
+         */
+        get: operations["daily_api_v1_insights_daily_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/insights/daily/narrative": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Write Daily
+         * @description Write (or rewrite) today's narrative with AI. Changes nothing else.
+         */
+        post: operations["write_daily_api_v1_insights_daily_narrative_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/insights/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Review
+         * @description A week's or month's facts (default: the latest finished one) and its narrative.
+         */
+        get: operations["review_api_v1_insights_review_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/insights/review/narrative": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Write Review
+         * @description Write (or rewrite) a review's narrative with AI. Changes nothing else.
+         */
+        post: operations["write_review_api_v1_insights_review_narrative_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/insights/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Reviews
+         * @description Reviews written so far, newest first.
+         */
+        get: operations["list_reviews_api_v1_insights_reviews_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/journal": {
         parameters: {
             query?: never;
@@ -2750,6 +2850,11 @@ export interface components {
             /** Weight Kg */
             weight_kg: number | null;
         };
+        /**
+         * BriefingKind
+         * @enum {string}
+         */
+        BriefingKind: "daily" | "weekly" | "monthly";
         /** BudgetLine */
         BudgetLine: {
             /** Budget Paise */
@@ -2977,6 +3082,53 @@ export interface components {
             confidence: number | null;
             /** Topics */
             topics: number;
+        };
+        /** DailyBriefing */
+        DailyBriefing: {
+            /** Ai Available */
+            ai_available: boolean;
+            facts: components["schemas"]["DailyFacts"];
+            narrative: components["schemas"]["Narrative"] | null;
+        };
+        /** DailyFacts */
+        DailyFacts: {
+            /** Agenda */
+            agenda: components["schemas"]["FactEvent"][];
+            /** Cards Due */
+            cards_due: number;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Deadlines */
+            deadlines: components["schemas"]["FactTask"][];
+            /** Focus Target Minutes */
+            focus_target_minutes: number | null;
+            /** Focused Minutes */
+            focused_minutes: number;
+            /** Free Minutes Left */
+            free_minutes_left: number;
+            /** Goals Attention */
+            goals_attention: components["schemas"]["FactGoal"][];
+            /** Habits Left */
+            habits_left: string[];
+            /** Overdue */
+            overdue: components["schemas"]["FactTask"][];
+            /** Overdue Count */
+            overdue_count: number;
+            /** Payments Due */
+            payments_due: string[];
+            /** Plan Waiting */
+            plan_waiting: boolean;
+            /** Planned Minutes */
+            planned_minutes: number;
+            /** Priorities */
+            priorities: components["schemas"]["FactTask"][];
+            /** Revisions Due */
+            revisions_due: string[];
+            /** Sessions To Review */
+            sessions_to_review: number;
         };
         /** DayProgress */
         DayProgress: {
@@ -3444,6 +3596,63 @@ export interface components {
             label: string;
             /** Minutes Per Week */
             minutes_per_week: number;
+        };
+        /** FactEvent */
+        FactEvent: {
+            /** All Day */
+            all_day: boolean;
+            /** End At */
+            end_at: string | null;
+            /** Start At */
+            start_at: string | null;
+            /** Title */
+            title: string;
+            /** Type */
+            type: string;
+        };
+        /** FactGoal */
+        FactGoal: {
+            /** Expected Progress */
+            expected_progress: number | null;
+            /** Forecast Date */
+            forecast_date: string | null;
+            /** Health */
+            health: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Progress */
+            progress: number;
+            /** Target Date */
+            target_date: string | null;
+            /** Title */
+            title: string;
+        };
+        /** FactTask */
+        FactTask: {
+            /** Due Date */
+            due_date: string | null;
+            /** Estimated Minutes */
+            estimated_minutes: number | null;
+            /** Goal */
+            goal: string | null;
+            /** Goal Id */
+            goal_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            priority: components["schemas"]["Priority"];
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "picked" | "overdue" | "due_today" | "scheduled" | "goal_at_risk" | "due_soon";
+            /** Title */
+            title: string;
         };
         /**
          * FeedItem
@@ -4232,6 +4441,13 @@ export interface components {
              */
             day: string;
         };
+        /** HabitFact */
+        HabitFact: {
+            /** Adherence */
+            adherence: number;
+            /** Name */
+            name: string;
+        };
         /** HabitMove */
         HabitMove: {
             /** After Id */
@@ -4918,6 +5134,36 @@ export interface components {
          * @enum {string}
          */
         MuscleGroup: "chest" | "back" | "shoulders" | "arms" | "legs" | "core" | "full_body" | "cardio";
+        /** NameAmount */
+        NameAmount: {
+            /** Name */
+            name: string;
+            /** Paise */
+            paise: number;
+        };
+        /** NameMinutes */
+        NameMinutes: {
+            /** Minutes */
+            minutes: number;
+            /** Name */
+            name: string;
+        };
+        /** Narrative */
+        Narrative: {
+            /** Ai Run Id */
+            ai_run_id: string | null;
+            /** Body */
+            body: string;
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /** Headline */
+            headline: string;
+            /** Suggestions */
+            suggestions: components["schemas"]["Suggestion"][];
+        };
         /**
          * NextDue
          * @description When the card comes back for each rating.
@@ -5206,6 +5452,84 @@ export interface components {
             item_count: number;
             /** Title */
             title: string;
+        };
+        /** PeriodFacts */
+        PeriodFacts: {
+            /** Avg Energy */
+            avg_energy: number | null;
+            /** Avg Focus Rating */
+            avg_focus_rating: number | null;
+            /** Avg Mood */
+            avg_mood: number | null;
+            /** Blocks Kept */
+            blocks_kept: number;
+            /** Blocks Missed */
+            blocks_missed: number;
+            /** Card Reviews */
+            card_reviews: number;
+            /** Challenges */
+            challenges: string[];
+            /** Completed Highlights */
+            completed_highlights: string[];
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /** Expense Paise */
+            expense_paise: number;
+            /** Focus Minutes */
+            focus_minutes: number;
+            /** Focus Minutes Previous */
+            focus_minutes_previous: number;
+            /** Focus Sessions */
+            focus_sessions: number;
+            /** Goals */
+            goals: components["schemas"]["FactGoal"][];
+            /** Goals Completed */
+            goals_completed: string[];
+            /** Habits */
+            habits: components["schemas"]["HabitFact"][];
+            /** In Progress */
+            in_progress: boolean;
+            /** Income Paise */
+            income_paise: number;
+            /** Journal Entries */
+            journal_entries: number;
+            kind: components["schemas"]["BriefingKind"];
+            /** Learning By Subject */
+            learning_by_subject: components["schemas"]["NameMinutes"][];
+            /** Learning Minutes */
+            learning_minutes: number;
+            /** Milestones Completed */
+            milestones_completed: string[];
+            /** Missed */
+            missed: string[];
+            /** Overdue */
+            overdue: components["schemas"]["FactTask"][];
+            /** Overdue Count */
+            overdue_count: number;
+            /** Planned Minutes */
+            planned_minutes: number;
+            /** Run Km */
+            run_km: number;
+            /** Run Km Target */
+            run_km_target: number | null;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /** Tasks Completed */
+            tasks_completed: number;
+            /** Top Spending */
+            top_spending: components["schemas"]["NameAmount"][];
+            /** Topics Completed */
+            topics_completed: string[];
+            /** Workout Target */
+            workout_target: number | null;
+            /** Workouts */
+            workouts: number;
         };
         /**
          * PlanRequest
@@ -5956,6 +6280,20 @@ export interface components {
          * @enum {string}
          */
         ResourceStatus: "not_started" | "in_progress" | "completed";
+        /** Review */
+        Review: {
+            /** Ai Available */
+            ai_available: boolean;
+            facts: components["schemas"]["PeriodFacts"];
+            narrative: components["schemas"]["Narrative"] | null;
+            /** Next Start */
+            next_start: string | null;
+            /**
+             * Previous Start
+             * Format: date
+             */
+            previous_start: string;
+        };
         /** ReviewIn */
         ReviewIn: {
             /**
@@ -5963,6 +6301,27 @@ export interface components {
              * @description 1 Again · 2 Hard · 3 Good · 4 Easy
              */
             rating: number;
+        };
+        /** ReviewListItem */
+        ReviewListItem: {
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /** Headline */
+            headline: string;
+            kind: components["schemas"]["BriefingKind"];
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
         };
         /** ReviewQueue */
         ReviewQueue: {
@@ -5973,6 +6332,19 @@ export interface components {
              * Format: date-time
              */
             until: string;
+        };
+        /** ReviewRequest */
+        ReviewRequest: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "weekly" | "monthly";
+            /**
+             * Start
+             * @description Any day in the period; default: the latest finished one
+             */
+            start?: string | null;
         };
         /** ReviewSummary */
         ReviewSummary: {
@@ -6705,6 +7077,18 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+        };
+        /** Suggestion */
+        Suggestion: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "none" | "plan" | "what_if" | "review_cards" | "goal" | "journal";
+            /** Goal Id */
+            goal_id: string | null;
+            /** Text */
+            text: string;
         };
         /** TagIn */
         TagIn: {
@@ -7783,7 +8167,7 @@ export interface components {
              * Id
              * @enum {string}
              */
-            id: "progress" | "agenda" | "overdue" | "upcoming" | "free_time" | "focus" | "learning" | "goals" | "needs_review" | "review" | "habits" | "projects" | "journal" | "notes" | "fitness" | "finance";
+            id: "briefing" | "progress" | "agenda" | "overdue" | "upcoming" | "free_time" | "focus" | "learning" | "goals" | "needs_review" | "review" | "habits" | "projects" | "journal" | "notes" | "fitness" | "finance";
             /**
              * Visible
              * @default true
@@ -7796,7 +8180,7 @@ export interface components {
              * Id
              * @enum {string}
              */
-            id: "progress" | "agenda" | "overdue" | "upcoming" | "free_time" | "focus" | "learning" | "goals" | "needs_review" | "review" | "habits" | "projects" | "journal" | "notes" | "fitness" | "finance";
+            id: "briefing" | "progress" | "agenda" | "overdue" | "upcoming" | "free_time" | "focus" | "learning" | "goals" | "needs_review" | "review" | "habits" | "projects" | "journal" | "notes" | "fitness" | "finance";
             /**
              * Visible
              * @default true
@@ -11860,6 +12244,144 @@ export interface operations {
                     "application/json": {
                         [key: string]: string;
                     };
+                };
+            };
+        };
+    };
+    daily_api_v1_insights_daily_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyBriefing"];
+                };
+            };
+        };
+    };
+    write_daily_api_v1_insights_daily_narrative_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyBriefing"];
+                };
+            };
+        };
+    };
+    review_api_v1_insights_review_get: {
+        parameters: {
+            query?: {
+                kind?: "weekly" | "monthly";
+                /** @description Any day in the period */
+                day?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Review"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    write_review_api_v1_insights_review_narrative_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Review"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_reviews_api_v1_insights_reviews_get: {
+        parameters: {
+            query?: {
+                kind?: ("weekly" | "monthly") | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewListItem"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
