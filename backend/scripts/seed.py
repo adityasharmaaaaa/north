@@ -19,6 +19,10 @@ from app.core.security import hash_password
 from app.models import load_all_models
 from app.modules.calendar import service as calendar
 from app.modules.calendar.schemas import EventCreate
+from app.modules.finance import money
+from app.modules.finance import service as finance
+from app.modules.finance.models import AccountKind, TxnKind
+from app.modules.finance.schemas import AccountCreate, RecurringCreate, SavingsCreate, TxnCreate
 from app.modules.fitness import service as fitness
 from app.modules.fitness.schemas import (
     BodyIn,
@@ -516,6 +520,131 @@ async def seed(reset: bool) -> None:
                 carbs_g=62,
                 fat_g=11,
                 save=True,
+            ),
+        )
+
+        # Finance: accounts, two months of salary and spending, a card bill, a SIP into an
+        # index fund with a valuation, budgets, rent (overdue, to Record) and a subscription,
+        # and a savings goal.
+        def rupees(r: float) -> int:
+            return round(r * 100)
+
+        acc = {}
+        for name, kind, opening in (
+            ("HDFC", AccountKind.bank, 85_000),
+            ("Cash", AccountKind.cash, 3_000),
+            ("Credit card", AccountKind.card, 0),
+            ("Savings pot", AccountKind.bank, 45_000),
+            ("Index fund", AccountKind.investment, 60_000),
+        ):
+            a = await finance.create_account(
+                db, user, AccountCreate(name=name, kind=kind, opening_balance_paise=rupees(opening))
+            )
+            acc[name] = a.id
+        cat = {c.name: c.id for c in await finance.list_categories(db, user)}
+        for name, amount in (("Groceries", 8_000), ("Eating out", 4_000), ("Shopping", 5_000)):
+            await finance.set_budget(db, user, cat[name], rupees(amount))
+
+        async def txn(
+            days_ago: int, amount: float, category: str | None = None, **kw: object
+        ) -> None:
+            day = today - timedelta(days=days_ago)
+            if day > today:
+                return
+            await finance.create_transaction(
+                db,
+                user,
+                TxnCreate(
+                    day=day,
+                    amount_paise=rupees(amount),
+                    category_id=cat[category] if category else None,
+                    **kw,  # type: ignore[arg-type]
+                ),
+            )
+
+        this_month = money.month_start(today)
+        for first in (money.add_months(this_month, -1), this_month):  # salary on the 1st
+            await txn(
+                (today - first).days, 120_000, "Salary", account_id=acc["HDFC"], kind=TxnKind.income
+            )
+        spending = [
+            (2, 1_840, "Groceries", "Credit card", "Weekly shop"),
+            (3, 640, "Eating out", "Credit card", "Dinner with friends"),
+            (5, 220, "Transport", "Cash", "Auto"),
+            (6, 2_499, "Shopping", "Credit card", "Running shoes"),
+            (9, 1_560, "Groceries", "Credit card", "Weekly shop"),
+            (12, 1_200, "Fitness", "HDFC", "Gym membership"),
+            (16, 1_930, "Groceries", "Credit card", "Weekly shop"),
+            (20, 850, "Eating out", "Cash", "Lunch"),
+            (24, 3_400, "Rent and utilities", "HDFC", "Electricity"),
+            (33, 2_100, "Groceries", "Credit card", "Weekly shop"),
+            (38, 1_150, "Entertainment", "Credit card", "Concert"),
+            (45, 7_800, "Travel", "Credit card", "Train to Jaipur"),
+        ]
+        for days_ago, amount, category, account, note in spending:
+            await txn(days_ago, amount, category, account_id=acc[account], note=note)
+        await txn(
+            10,
+            15_000,
+            account_id=acc["HDFC"],
+            kind=TxnKind.transfer,
+            to_account_id=acc["Credit card"],
+            note="Card bill",
+        )
+        await txn(
+            15,
+            10_000,
+            account_id=acc["HDFC"],
+            kind=TxnKind.transfer,
+            to_account_id=acc["Index fund"],
+            note="SIP",
+        )
+        await finance.set_valuation(
+            db, user, acc["Index fund"], today - timedelta(days=7), rupees(73_400)
+        )
+        await finance.create_recurring(
+            db,
+            user,
+            RecurringCreate(
+                name="Rent",
+                amount_paise=rupees(22_000),
+                next_due=today - timedelta(days=1),
+                account_id=acc["HDFC"],
+                category_id=cat["Rent and utilities"],
+            ),
+        )
+        await finance.create_recurring(
+            db,
+            user,
+            RecurringCreate(
+                name="Netflix",
+                amount_paise=rupees(649),
+                next_due=today + timedelta(days=4),
+                is_subscription=True,
+                account_id=acc["Credit card"],
+                category_id=cat["Subscriptions"],
+            ),
+        )
+        await finance.create_recurring(
+            db,
+            user,
+            RecurringCreate(
+                name="Spotify",
+                amount_paise=rupees(119),
+                next_due=today + timedelta(days=18),
+                is_subscription=True,
+                account_id=acc["Credit card"],
+                category_id=cat["Subscriptions"],
+            ),
+        )
+        await finance.create_savings(
+            db,
+            user,
+            SavingsCreate(
+                name="New laptop",
+                target_paise=rupees(1_20_000),
+                target_date=today + timedelta(days=150),
+                account_id=acc["Savings pot"],
             ),
         )
 
