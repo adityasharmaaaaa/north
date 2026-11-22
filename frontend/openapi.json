@@ -4783,7 +4783,7 @@
             "items": {
               "$ref": "#/components/schemas/Widget-Input"
             },
-            "maxItems": 11,
+            "maxItems": 12,
             "title": "Widgets",
             "type": "array"
           }
@@ -4800,7 +4800,7 @@
             "items": {
               "$ref": "#/components/schemas/Widget-Output"
             },
-            "maxItems": 11,
+            "maxItems": 12,
             "title": "Widgets",
             "type": "array"
           }
@@ -10263,6 +10263,14 @@
           "progress": {
             "$ref": "#/components/schemas/DayProgress"
           },
+          "projects": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ProjectOut"
+            },
+            "title": "Projects",
+            "type": "array"
+          },
           "review": {
             "$ref": "#/components/schemas/ReviewSummary"
           },
@@ -10297,6 +10305,7 @@
           "pending_plan",
           "review",
           "habits",
+          "projects",
           "layout"
         ],
         "title": "TodayOut",
@@ -11235,7 +11244,8 @@
               "goals",
               "needs_review",
               "review",
-              "habits"
+              "habits",
+              "projects"
             ],
             "title": "Id",
             "type": "string"
@@ -11266,7 +11276,8 @@
               "goals",
               "needs_review",
               "review",
-              "habits"
+              "habits",
+              "projects"
             ],
             "title": "Id",
             "type": "string"

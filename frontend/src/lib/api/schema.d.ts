@@ -4854,6 +4854,11 @@ export interface components {
             /** Planned Minutes */
             planned_minutes: number;
             progress: components["schemas"]["DayProgress"];
+            /**
+             * Projects
+             * @default []
+             */
+            projects: components["schemas"]["ProjectOut"][];
             review: components["schemas"]["ReviewSummary"];
             /** Timezone */
             timezone: string;
@@ -5255,7 +5260,7 @@ export interface components {
              * Id
              * @enum {string}
              */
-            id: "progress" | "agenda" | "overdue" | "upcoming" | "free_time" | "focus" | "learning" | "goals" | "needs_review" | "review" | "habits";
+            id: "progress" | "agenda" | "overdue" | "upcoming" | "free_time" | "focus" | "learning" | "goals" | "needs_review" | "review" | "habits" | "projects";
             /**
              * Visible
              * @default true
@@ -5268,7 +5273,7 @@ export interface components {
              * Id
              * @enum {string}
              */
-            id: "progress" | "agenda" | "overdue" | "upcoming" | "free_time" | "focus" | "learning" | "goals" | "needs_review" | "review" | "habits";
+            id: "progress" | "agenda" | "overdue" | "upcoming" | "free_time" | "focus" | "learning" | "goals" | "needs_review" | "review" | "habits" | "projects";
             /**
              * Visible
              * @default true
