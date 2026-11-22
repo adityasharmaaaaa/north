@@ -13,7 +13,8 @@ standalone production build it must be set at **build** time (rewrites are compi
 
 `scripts/backup.sh` writes a compressed `pg_dump` (custom format) to `backups/` (or
 `BACKUP_DIR`), verifies the archive is readable, and deletes dumps older than `KEEP_DAYS`
-(default 14).
+(default 14). Uploaded documents live on disk under `DATA_DIR` (default `backend/data`), not
+in Postgres, so the script also writes `command_center-files-<stamp>.tar.gz` beside the dump.
 
 ```bash
 DATABASE_URL=postgresql://localhost:5432/command_center scripts/backup.sh
@@ -37,6 +38,10 @@ psql command_center_restore -c "select count(*) from tasks"      # sanity check
 cd backend && DATABASE_URL=... uv run alembic upgrade head       # if the code is newer than the dump
 ```
 
+Restore uploaded files by extracting the matching `command_center-files-<stamp>.tar.gz` into
+`DATA_DIR` (`tar -xzf … -C backend/data`). The search index is derived data: after a restore
+run `make reindex` to rebuild anything missing.
+
 Practise this restore on a copy now and then; an untested backup is a hope, not a backup.
 
 ## Migrations
@@ -49,6 +54,15 @@ Before migrating production, take a backup and run the migration against a resto
 
 Goals, milestones, tasks and events are soft-deleted (`deleted_at`) and hidden everywhere.
 Deleting a user cascades to all of their rows.
+
+## Knowledge index
+
+Notes, journal entries and uploaded documents (PDF, markdown, text; up to `MAX_UPLOAD_MB`)
+are chunked and embedded locally with fastembed (`bge-small-en-v1.5`, downloaded once into
+fastembed's cache, ~70 MB). Postgres needs the `vector` extension: the Docker image has it;
+on Homebrew run `brew install pgvector`. `make reindex` rebuilds the index (unchanged chunks
+are kept); run it after changing `EMBEDDER` or `EMBEDDING_MODEL`. `EMBEDDER=hash` swaps in a
+lexical stand-in that needs no download (tests use it).
 
 ## Background jobs
 

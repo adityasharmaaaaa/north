@@ -14,7 +14,7 @@ Next.js + TypeScript + Tailwind | FastAPI + Pydantic + SQLAlchemy | PostgreSQL |
 - Alembic migration for every schema change. No secrets in frontend code
 
 ## Commands (see Makefile)
-- `make dev` — API :8000 + web :3000 (local Postgres `command_center`); `make seed` for demo data
+- `make dev` — API :8000 + web :3000 (local Postgres `command_center`, needs the pgvector extension); `make seed` for demo data, `make reindex` to rebuild the search index
 - `make redis` + `make worker` — Celery worker + beat for background re-planning (optional for dev)
 - `make test` — `pytest` (real Postgres `command_center_test`) + `npm test` (Vitest)
 - `make e2e` — Playwright journey + axe a11y audit (own DB `command_center_e2e`, ports 8010/3010; stop `next dev` first, Next allows one dev server per project)
@@ -28,4 +28,4 @@ Next.js + TypeScript + Tailwind | FastAPI + Pydantic + SQLAlchemy | PostgreSQL |
 - Frontend: features in `src/features/*`, primitives in `src/components/ui`, colours only via tokens in `globals.css`; render dates with `src/lib/time.ts` in the user's timezone
 
 ## Current phase
-Phase 2 done (docs/PLAN.md, "Phase 2"): planner + proposals, GoalPilot AI drafts, natural-language scheduling + what-if, background re-planning (`make redis` + `make worker`). Phase 3 done (docs/PLAN.md, "Phase 3"): P3.1 focus timer, P3.2 Learning OS core, P3.3 spaced repetition (`/learning/review`), P3.4 habits (`/habits`) and P3.5 analytics (`/focus/insights`, `/learning/insights`) done. Phase 4 done (docs/PLAN.md, "Phase 4"): P4.1 projects (`/projects`), P4.2 notes (`/notes`) and journal (`/journal`), P4.3 fitness (`/fitness`) and P4.4 finance (`/finance`). Phase 5 (docs/PLAN.md, "Phase 5") in progress: P5.1 briefings and reviews (`/reviews`, dashboard "Today's briefing") done; next P5.2 knowledge index (local fastembed embeddings, attachments on disk). Built for personal daily use: stay pragmatic
+Phase 2 done (docs/PLAN.md, "Phase 2"): planner + proposals, GoalPilot AI drafts, natural-language scheduling + what-if, background re-planning (`make redis` + `make worker`). Phase 3 done (docs/PLAN.md, "Phase 3"): P3.1 focus timer, P3.2 Learning OS core, P3.3 spaced repetition (`/learning/review`), P3.4 habits (`/habits`) and P3.5 analytics (`/focus/insights`, `/learning/insights`) done. Phase 4 done (docs/PLAN.md, "Phase 4"): P4.1 projects (`/projects`), P4.2 notes (`/notes`) and journal (`/journal`), P4.3 fitness (`/fitness`) and P4.4 finance (`/finance`). Phase 5 (docs/PLAN.md, "Phase 5") in progress: P5.1 briefings and reviews (`/reviews`, dashboard "Today's briefing") and P5.2 knowledge index (`/knowledge/search`, attachments on disk under `DATA_DIR`, `make reindex`) done; next P5.3 read-only assistant. Built for personal daily use: stay pragmatic

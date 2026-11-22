@@ -823,16 +823,19 @@ come last, once reading is trustworthy.
   upsert, audit, ownership, the morning job) + Vitest + a11y. See docs/adr/0020. The axe audit
   now skips Sonner's faded background toasts, which it could catch mid-fade.
 
-**P5.2 — Knowledge index: attachments and semantic search**
-- [ ] Upload PDFs and text files to a note, topic or project (25 MB cap, type sniffed, sha256
-  de-duplicated). Text is extracted with `pypdf` in a Celery task (inline when no worker runs).
-- [ ] Chunking (~800 tokens, overlap, headings kept), an embedder behind a Protocol (decision
-  1), and a re-index on save that skips chunks whose hash didn't change.
-- [ ] Hybrid search `GET /knowledge/search` over notes, documents and journal entries, with
-  the source, a snippet and a page number for PDFs. The notes search box gains a "semantic"
-  toggle, and "related notes" also uses vector neighbours.
-- [ ] `make reindex` backfill command. pytest (chunking, RRF merge, ownership) with a
-  deterministic fake embedder + Vitest + a11y.
+**P5.2 — Knowledge index: attachments and semantic search (done)**
+- [x] Upload PDFs and text files to a note, topic or project (25 MB cap, type sniffed, sha256
+  de-duplicated). Text is extracted with `pypdf` in a worker thread during the upload; at
+  personal scale that takes seconds, so no Celery task was needed (ADR 0021).
+- [x] Chunking (~300 words, since bge-small truncates at 512 tokens; overlap, heading paths
+  kept), an embedder behind a Protocol (decision 1), and a re-index on save that skips chunks
+  whose hash didn't change. Notes and the journal call `app.shared.indexing`.
+- [x] Hybrid search `GET /knowledge/search` over notes, documents and journal entries, with
+  the source, a snippet and a page number for PDFs. The notes search box gains a "By meaning"
+  toggle (notes, documents and journal), and "related notes" also uses vector neighbours.
+- [x] `make reindex` backfill command; `scripts/backup.sh` also archives `DATA_DIR`. pytest
+  (chunking, windows, RRF merge, sniffing, PDF pages, skip-unchanged, failure isolation,
+  limits, ownership, backfill) with a deterministic hash embedder + Vitest. See docs/adr/0021.
 
 **P5.3 — Assistant (read-only)**
 - [ ] `/assistant` chat plus a slide-over panel on every page (Cmd/Ctrl+J). Conversations are
