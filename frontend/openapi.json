@@ -2210,6 +2210,239 @@
         "title": "Flexibility",
         "type": "string"
       },
+      "FocusMode": {
+        "enum": [
+          "pomodoro",
+          "countdown",
+          "stopwatch"
+        ],
+        "title": "FocusMode",
+        "type": "string"
+      },
+      "FocusStart": {
+        "description": "Start the timer: on a planned session, on a task (adopting its planned block if one\nis running now) or on nothing (an ad-hoc focus session).",
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/FocusMode",
+            "default": "pomodoro"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "target_minutes": {
+            "anyOf": [
+              {
+                "maximum": 720.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Minutes"
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Task Id"
+          }
+        },
+        "title": "FocusStart",
+        "type": "object"
+      },
+      "FocusStop": {
+        "description": "Stop the timer and reflect. Focused time excludes pauses (and pomodoro breaks).",
+        "properties": {
+          "difficulty": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difficulty"
+          },
+          "distraction_notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distraction Notes"
+          },
+          "distractions": {
+            "anyOf": [
+              {
+                "maximum": 500.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distractions"
+          },
+          "focus_rating": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focus Rating"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "productivity": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Productivity"
+          },
+          "status": {
+            "default": "completed",
+            "enum": [
+              "completed",
+              "partial"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "work_done": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Done"
+          }
+        },
+        "title": "FocusStop",
+        "type": "object"
+      },
+      "FocusSummary": {
+        "description": "Focused minutes from finished sessions (the running one is added by the client).",
+        "properties": {
+          "avg_focus_rating_7d": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Focus Rating 7D"
+          },
+          "daily_target_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Target Minutes"
+          },
+          "sessions_today": {
+            "title": "Sessions Today",
+            "type": "integer"
+          },
+          "today_minutes": {
+            "title": "Today Minutes",
+            "type": "integer"
+          },
+          "week_minutes": {
+            "title": "Week Minutes",
+            "type": "integer"
+          },
+          "weekly_target_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weekly Target Minutes"
+          }
+        },
+        "required": [
+          "today_minutes",
+          "week_minutes",
+          "daily_target_minutes",
+          "weekly_target_minutes",
+          "sessions_today",
+          "avg_focus_rating_7d"
+        ],
+        "title": "FocusSummary",
+        "type": "object"
+      },
       "FreeSlotOut": {
         "properties": {
           "end": {
@@ -4576,6 +4809,55 @@
             "title": "Created At",
             "type": "string"
           },
+          "cycles": {
+            "default": 0,
+            "title": "Cycles",
+            "type": "integer"
+          },
+          "difficulty": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difficulty"
+          },
+          "distraction_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distraction Notes"
+          },
+          "distractions": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distractions"
+          },
+          "focus_rating": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focus Rating"
+          },
           "goal": {
             "anyOf": [
               {
@@ -4590,6 +4872,28 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "interval_started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interval Started At"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FocusMode"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "needs_review": {
             "default": false,
@@ -4606,6 +4910,23 @@
               }
             ],
             "title": "Notes"
+          },
+          "paused_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paused At"
+          },
+          "paused_seconds": {
+            "default": 0,
+            "title": "Paused Seconds",
+            "type": "integer"
           },
           "planned_end_at": {
             "anyOf": [
@@ -4631,8 +4952,30 @@
             ],
             "title": "Planned Start At"
           },
+          "productivity": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Productivity"
+          },
           "status": {
             "$ref": "#/components/schemas/SessionStatus"
+          },
+          "target_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Minutes"
           },
           "task": {
             "anyOf": [
@@ -4655,6 +4998,17 @@
               }
             ],
             "title": "Task Id"
+          },
+          "work_done": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Done"
           }
         },
         "required": [
@@ -4671,7 +5025,19 @@
           "created_at",
           "needs_review",
           "task",
-          "goal"
+          "goal",
+          "mode",
+          "target_minutes",
+          "paused_at",
+          "paused_seconds",
+          "interval_started_at",
+          "cycles",
+          "focus_rating",
+          "distractions",
+          "distraction_notes",
+          "difficulty",
+          "productivity",
+          "work_done"
         ],
         "title": "SessionOut",
         "type": "object"
@@ -4758,6 +5124,17 @@
             "title": "Buffer Minutes",
             "type": "integer"
           },
+          "daily_focus_target_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Focus Target Minutes"
+          },
           "daily_work_limit_minutes": {
             "anyOf": [
               {
@@ -4777,12 +5154,39 @@
             "title": "Min Break Minutes",
             "type": "integer"
           },
+          "pomodoro_long_break_every": {
+            "title": "Pomodoro Long Break Every",
+            "type": "integer"
+          },
+          "pomodoro_long_break_minutes": {
+            "title": "Pomodoro Long Break Minutes",
+            "type": "integer"
+          },
+          "pomodoro_short_break_minutes": {
+            "title": "Pomodoro Short Break Minutes",
+            "type": "integer"
+          },
+          "pomodoro_work_minutes": {
+            "title": "Pomodoro Work Minutes",
+            "type": "integer"
+          },
           "theme": {
             "$ref": "#/components/schemas/Theme"
           },
           "week_starts_on": {
             "title": "Week Starts On",
             "type": "integer"
+          },
+          "weekly_focus_target_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weekly Focus Target Minutes"
           },
           "weekly_work_limit_minutes": {
             "anyOf": [
@@ -4803,7 +5207,13 @@
           "daily_work_limit_minutes",
           "weekly_work_limit_minutes",
           "min_break_minutes",
-          "buffer_minutes"
+          "buffer_minutes",
+          "daily_focus_target_minutes",
+          "weekly_focus_target_minutes",
+          "pomodoro_work_minutes",
+          "pomodoro_short_break_minutes",
+          "pomodoro_long_break_minutes",
+          "pomodoro_long_break_every"
         ],
         "title": "SettingsOut",
         "type": "object"
@@ -4822,6 +5232,19 @@
               }
             ],
             "title": "Buffer Minutes"
+          },
+          "daily_focus_target_minutes": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 1440.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Focus Target Minutes"
           },
           "daily_work_limit_minutes": {
             "anyOf": [
@@ -4862,6 +5285,58 @@
             ],
             "title": "Min Break Minutes"
           },
+          "pomodoro_long_break_every": {
+            "anyOf": [
+              {
+                "maximum": 12.0,
+                "minimum": 2.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pomodoro Long Break Every"
+          },
+          "pomodoro_long_break_minutes": {
+            "anyOf": [
+              {
+                "maximum": 120.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pomodoro Long Break Minutes"
+          },
+          "pomodoro_short_break_minutes": {
+            "anyOf": [
+              {
+                "maximum": 60.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pomodoro Short Break Minutes"
+          },
+          "pomodoro_work_minutes": {
+            "anyOf": [
+              {
+                "maximum": 180.0,
+                "minimum": 5.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pomodoro Work Minutes"
+          },
           "theme": {
             "anyOf": [
               {
@@ -4884,6 +5359,19 @@
               }
             ],
             "title": "Week Starts On"
+          },
+          "weekly_focus_target_minutes": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 10080.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weekly Focus Target Minutes"
           },
           "weekly_work_limit_minutes": {
             "anyOf": [
@@ -6210,6 +6698,17 @@
             "title": "Agenda",
             "type": "array"
           },
+          "daily_focus_target_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Focus Target Minutes"
+          },
           "date": {
             "format": "date",
             "title": "Date",
@@ -6290,6 +6789,7 @@
           "free_minutes_left",
           "planned_minutes",
           "focused_minutes",
+          "daily_focus_target_minutes",
           "active_goals",
           "needs_review",
           "pending_plan",
@@ -7449,6 +7949,275 @@
         "summary": "Today",
         "tags": [
           "dashboard"
+        ]
+      }
+    },
+    "/api/v1/focus/current": {
+      "get": {
+        "description": "The running focus session, if any. The clock is derived from its timestamps.",
+        "operationId": "current_api_v1_focus_current_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/SessionOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Current Api V1 Focus Current Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Current",
+        "tags": [
+          "focus"
+        ]
+      }
+    },
+    "/api/v1/focus/start": {
+      "post": {
+        "operationId": "start_api_v1_focus_start_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FocusStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start",
+        "tags": [
+          "focus"
+        ]
+      }
+    },
+    "/api/v1/focus/summary": {
+      "get": {
+        "operationId": "summary_api_v1_focus_summary_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Summary",
+        "tags": [
+          "focus"
+        ]
+      }
+    },
+    "/api/v1/focus/{session_id}/discard": {
+      "post": {
+        "description": "Throw the running timer away (a planned session goes back to planned).",
+        "operationId": "discard_api_v1_focus__session_id__discard_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Discard",
+        "tags": [
+          "focus"
+        ]
+      }
+    },
+    "/api/v1/focus/{session_id}/pause": {
+      "post": {
+        "operationId": "pause_api_v1_focus__session_id__pause_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pause",
+        "tags": [
+          "focus"
+        ]
+      }
+    },
+    "/api/v1/focus/{session_id}/resume": {
+      "post": {
+        "operationId": "resume_api_v1_focus__session_id__resume_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resume",
+        "tags": [
+          "focus"
+        ]
+      }
+    },
+    "/api/v1/focus/{session_id}/stop": {
+      "post": {
+        "description": "Stop the timer and record how it went.",
+        "operationId": "stop_api_v1_focus__session_id__stop_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FocusStop"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stop",
+        "tags": [
+          "focus"
         ]
       }
     },

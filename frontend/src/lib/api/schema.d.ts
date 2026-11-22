@@ -230,6 +230,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/focus/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Current
+         * @description The running focus session, if any. The clock is derived from its timestamps.
+         */
+        get: operations["current_api_v1_focus_current_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start */
+        post: operations["start_api_v1_focus_start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Summary */
+        get: operations["summary_api_v1_focus_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus/{session_id}/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Discard
+         * @description Throw the running timer away (a planned session goes back to planned).
+         */
+        post: operations["discard_api_v1_focus__session_id__discard_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus/{session_id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause */
+        post: operations["pause_api_v1_focus__session_id__pause_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus/{session_id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resume */
+        post: operations["resume_api_v1_focus__session_id__resume_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus/{session_id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop
+         * @description Stop the timer and record how it went.
+         */
+        post: operations["stop_api_v1_focus__session_id__stop_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/goalpilot/commands": {
         parameters: {
             query?: never;
@@ -1597,6 +1725,72 @@ export interface components {
          * @enum {string}
          */
         Flexibility: "fixed" | "flexible";
+        /**
+         * FocusMode
+         * @enum {string}
+         */
+        FocusMode: "pomodoro" | "countdown" | "stopwatch";
+        /**
+         * FocusStart
+         * @description Start the timer: on a planned session, on a task (adopting its planned block if one
+         *     is running now) or on nothing (an ad-hoc focus session).
+         */
+        FocusStart: {
+            /** @default pomodoro */
+            mode?: components["schemas"]["FocusMode"];
+            /** Notes */
+            notes?: string | null;
+            /** Session Id */
+            session_id?: string | null;
+            /** Target Minutes */
+            target_minutes?: number | null;
+            /** Task Id */
+            task_id?: string | null;
+        };
+        /**
+         * FocusStop
+         * @description Stop the timer and reflect. Focused time excludes pauses (and pomodoro breaks).
+         */
+        FocusStop: {
+            /** Difficulty */
+            difficulty?: number | null;
+            /** Distraction Notes */
+            distraction_notes?: string | null;
+            /** Distractions */
+            distractions?: number | null;
+            /** Focus Rating */
+            focus_rating?: number | null;
+            /** Notes */
+            notes?: string | null;
+            /** Productivity */
+            productivity?: number | null;
+            /**
+             * Status
+             * @default completed
+             * @enum {string}
+             */
+            status?: "completed" | "partial";
+            /** Work Done */
+            work_done?: string | null;
+        };
+        /**
+         * FocusSummary
+         * @description Focused minutes from finished sessions (the running one is added by the client).
+         */
+        FocusSummary: {
+            /** Avg Focus Rating 7D */
+            avg_focus_rating_7d: number | null;
+            /** Daily Target Minutes */
+            daily_target_minutes: number | null;
+            /** Sessions Today */
+            sessions_today: number;
+            /** Today Minutes */
+            today_minutes: number;
+            /** Week Minutes */
+            week_minutes: number;
+            /** Weekly Target Minutes */
+            weekly_target_minutes: number | null;
+        };
         /** FreeSlotOut */
         FreeSlotOut: {
             /**
@@ -2371,12 +2565,28 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Cycles
+             * @default 0
+             */
+            cycles: number;
+            /** Difficulty */
+            difficulty: number | null;
+            /** Distraction Notes */
+            distraction_notes: string | null;
+            /** Distractions */
+            distractions: number | null;
+            /** Focus Rating */
+            focus_rating: number | null;
             goal: components["schemas"]["GoalRef"] | null;
             /**
              * Id
              * Format: uuid
              */
             id: string;
+            /** Interval Started At */
+            interval_started_at: string | null;
+            mode: components["schemas"]["FocusMode"] | null;
             /**
              * Needs Review
              * @default false
@@ -2384,14 +2594,27 @@ export interface components {
             needs_review: boolean;
             /** Notes */
             notes: string | null;
+            /** Paused At */
+            paused_at: string | null;
+            /**
+             * Paused Seconds
+             * @default 0
+             */
+            paused_seconds: number;
             /** Planned End At */
             planned_end_at: string | null;
             /** Planned Start At */
             planned_start_at: string | null;
+            /** Productivity */
+            productivity: number | null;
             status: components["schemas"]["SessionStatus"];
+            /** Target Minutes */
+            target_minutes: number | null;
             task: components["schemas"]["TaskRef"] | null;
             /** Task Id */
             task_id: string | null;
+            /** Work Done */
+            work_done: string | null;
         };
         /** SessionPatch */
         SessionPatch: {
@@ -2414,15 +2637,27 @@ export interface components {
         SettingsOut: {
             /** Buffer Minutes */
             buffer_minutes: number;
+            /** Daily Focus Target Minutes */
+            daily_focus_target_minutes: number | null;
             /** Daily Work Limit Minutes */
             daily_work_limit_minutes: number | null;
             /** Default Task Minutes */
             default_task_minutes: number;
             /** Min Break Minutes */
             min_break_minutes: number;
+            /** Pomodoro Long Break Every */
+            pomodoro_long_break_every: number;
+            /** Pomodoro Long Break Minutes */
+            pomodoro_long_break_minutes: number;
+            /** Pomodoro Short Break Minutes */
+            pomodoro_short_break_minutes: number;
+            /** Pomodoro Work Minutes */
+            pomodoro_work_minutes: number;
             theme: components["schemas"]["Theme"];
             /** Week Starts On */
             week_starts_on: number;
+            /** Weekly Focus Target Minutes */
+            weekly_focus_target_minutes: number | null;
             /** Weekly Work Limit Minutes */
             weekly_work_limit_minutes: number | null;
         };
@@ -2430,15 +2665,27 @@ export interface components {
         SettingsPatch: {
             /** Buffer Minutes */
             buffer_minutes?: number | null;
+            /** Daily Focus Target Minutes */
+            daily_focus_target_minutes?: number | null;
             /** Daily Work Limit Minutes */
             daily_work_limit_minutes?: number | null;
             /** Default Task Minutes */
             default_task_minutes?: number | null;
             /** Min Break Minutes */
             min_break_minutes?: number | null;
+            /** Pomodoro Long Break Every */
+            pomodoro_long_break_every?: number | null;
+            /** Pomodoro Long Break Minutes */
+            pomodoro_long_break_minutes?: number | null;
+            /** Pomodoro Short Break Minutes */
+            pomodoro_short_break_minutes?: number | null;
+            /** Pomodoro Work Minutes */
+            pomodoro_work_minutes?: number | null;
             theme?: components["schemas"]["Theme"] | null;
             /** Week Starts On */
             week_starts_on?: number | null;
+            /** Weekly Focus Target Minutes */
+            weekly_focus_target_minutes?: number | null;
             /** Weekly Work Limit Minutes */
             weekly_work_limit_minutes?: number | null;
         };
@@ -2840,6 +3087,8 @@ export interface components {
             active_goals: components["schemas"]["GoalOut"][];
             /** Agenda */
             agenda: components["schemas"]["FeedItem"][];
+            /** Daily Focus Target Minutes */
+            daily_focus_target_minutes: number | null;
             /**
              * Date
              * Format: date
@@ -3553,6 +3802,205 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TodayOut"];
+                };
+            };
+        };
+    };
+    current_api_v1_focus_current_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOut"] | null;
+                };
+            };
+        };
+    };
+    start_api_v1_focus_start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FocusStart"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    summary_api_v1_focus_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSummary"];
+                };
+            };
+        };
+    };
+    discard_api_v1_focus__session_id__discard_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pause_api_v1_focus__session_id__pause_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_api_v1_focus__session_id__resume_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stop_api_v1_focus__session_id__stop_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FocusStop"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
