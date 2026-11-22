@@ -776,6 +776,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/journal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Entries */
+        get: operations["list_entries_api_v1_journal_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/journal/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Journal Insights */
+        get: operations["journal_insights_api_v1_journal_insights_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/journal/{day}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Day */
+        get: operations["get_day_api_v1_journal__day__get"];
+        /** Put Day */
+        put: operations["put_day_api_v1_journal__day__put"];
+        post?: never;
+        /** Delete Day */
+        delete: operations["delete_day_api_v1_journal__day__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/learning/analytics": {
         parameters: {
             query?: never;
@@ -927,6 +980,96 @@ export interface paths {
         head?: never;
         /** Patch Milestone */
         patch: operations["patch_milestone_api_v1_milestones__milestone_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/note-folders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Folders */
+        get: operations["list_folders_api_v1_note_folders_get"];
+        put?: never;
+        /** Create Folder */
+        post: operations["create_folder_api_v1_note_folders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/note-folders/{folder_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Folder */
+        delete: operations["delete_folder_api_v1_note_folders__folder_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Folder */
+        patch: operations["update_folder_api_v1_note_folders__folder_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Notes */
+        get: operations["list_notes_api_v1_notes_get"];
+        put?: never;
+        /** Create Note */
+        post: operations["create_note_api_v1_notes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes/titles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Note Titles */
+        get: operations["note_titles_api_v1_notes_titles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes/{note_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Note */
+        get: operations["get_note_api_v1_notes__note_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Note */
+        delete: operations["delete_note_api_v1_notes__note_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Note */
+        patch: operations["update_note_api_v1_notes__note_id__patch"];
         trace?: never;
     };
     "/api/v1/planner/changes": {
@@ -1954,6 +2097,29 @@ export interface components {
             /** Total */
             total: number;
         };
+        /**
+         * DaySummary
+         * @description Read-only facts about the day, from their own tables.
+         */
+        DaySummary: {
+            /**
+             * Focus Minutes
+             * @default 0
+             */
+            focus_minutes: number;
+            /**
+             * Habits Done
+             * @default []
+             */
+            habits_done: string[];
+            /** Habits Total */
+            habits_total: number | null;
+            /**
+             * Tasks Completed
+             * @default []
+             */
+            tasks_completed: components["schemas"]["DoneTask"][];
+        };
         /** DecomposeRequest */
         DecomposeRequest: {
             /** Details */
@@ -1962,6 +2128,17 @@ export interface components {
             prompt: string;
             /** Subject Id */
             subject_id?: string | null;
+        };
+        /** DoneTask */
+        DoneTask: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["TaskKind"];
+            /** Title */
+            title: string;
         };
         /** DraftCard */
         DraftCard: {
@@ -2531,6 +2708,37 @@ export interface components {
              */
             week_start: string;
         };
+        /** FolderIn */
+        FolderIn: {
+            /** Name */
+            name: string;
+            /** Parent Id */
+            parent_id?: string | null;
+        };
+        /** FolderOut */
+        FolderOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Note Count
+             * @default 0
+             */
+            note_count: number;
+            /** Parent Id */
+            parent_id: string | null;
+        };
+        /** FolderPatch */
+        FolderPatch: {
+            /** Name */
+            name?: string | null;
+            /** Parent Id */
+            parent_id?: string | null;
+        };
         /** FreeSlotOut */
         FreeSlotOut: {
             /**
@@ -3037,6 +3245,131 @@ export interface components {
                 [key: string]: boolean;
             };
         };
+        /** JournalDay */
+        JournalDay: {
+            entry: components["schemas"]["JournalEntryOut"];
+            summary: components["schemas"]["DaySummary"];
+            /**
+             * Todays Priorities
+             * @default []
+             */
+            todays_priorities: components["schemas"]["TaskOut"][];
+        };
+        /** JournalEntryOut */
+        JournalEntryOut: {
+            /** Accomplished */
+            accomplished: string | null;
+            /** Challenges */
+            challenges: string | null;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Energy */
+            energy: number | null;
+            /**
+             * Exists
+             * @default false
+             */
+            exists: boolean;
+            /** Grateful */
+            grateful: string | null;
+            /** Learned */
+            learned: string | null;
+            /** Mood */
+            mood: number | null;
+            /**
+             * Priorities
+             * @default []
+             */
+            priorities: components["schemas"]["TaskOut"][];
+            /** Thoughts */
+            thoughts: string | null;
+            /** Updated At */
+            updated_at: string | null;
+        };
+        /**
+         * JournalIn
+         * @description The whole entry for a day (an absolute PUT, like habit logs). An entry with no text,
+         *     mood, energy or priorities is removed.
+         */
+        JournalIn: {
+            /** Accomplished */
+            accomplished?: string | null;
+            /** Challenges */
+            challenges?: string | null;
+            /** Energy */
+            energy?: number | null;
+            /** Grateful */
+            grateful?: string | null;
+            /** Learned */
+            learned?: string | null;
+            /** Mood */
+            mood?: number | null;
+            /** Priority Task Ids */
+            priority_task_ids?: string[];
+            /** Thoughts */
+            thoughts?: string | null;
+        };
+        /** JournalInsights */
+        JournalInsights: {
+            /** Avg Energy 7D */
+            avg_energy_7d: number | null;
+            /** Avg Mood 7D */
+            avg_mood_7d: number | null;
+            /** Days */
+            days: number;
+            /** Entries */
+            entries: number;
+            /** Longest Streak */
+            longest_streak: number;
+            /** Series */
+            series: components["schemas"]["MoodPoint"][];
+            /** Streak */
+            streak: number;
+        };
+        /** JournalListItem */
+        JournalListItem: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Energy */
+            energy: number | null;
+            /** Mood */
+            mood: number | null;
+            /** Preview */
+            preview: string;
+            /** Priority Count */
+            priority_count: number;
+        };
+        /**
+         * JournalToday
+         * @description The dashboard's "Journal" widget.
+         */
+        JournalToday: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Mood */
+            mood: number | null;
+            /**
+             * Priorities
+             * @default []
+             */
+            priorities: components["schemas"]["TaskOut"][];
+            /**
+             * Streak
+             * @default 0
+             */
+            streak: number;
+            /** Written */
+            written: boolean;
+        };
         /**
          * KeepFree
          * @description Keep these days (or part of them) free: nothing new goes there, and planned sessions
@@ -3272,6 +3605,18 @@ export interface components {
          * @enum {string}
          */
         MilestoneStatus: "pending" | "in_progress" | "completed" | "skipped";
+        /** MoodPoint */
+        MoodPoint: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Energy */
+            energy: number | null;
+            /** Mood */
+            mood: number | null;
+        };
         /**
          * Move
          * @description Place an item between two siblings (both optional: at the start / end).
@@ -3336,6 +3681,177 @@ export interface components {
             reason: string;
             subject: components["schemas"]["SubjectRef"];
             topic: components["schemas"]["TopicOut"];
+        };
+        /** NoteCreate */
+        NoteCreate: {
+            /**
+             * Body
+             * @default
+             */
+            body?: string;
+            /** Folder Id */
+            folder_id?: string | null;
+            /** @default quick */
+            kind?: components["schemas"]["NoteKind"];
+            /**
+             * Pinned
+             * @default false
+             */
+            pinned?: boolean;
+            /** Project Id */
+            project_id?: string | null;
+            /** Tag Ids */
+            tag_ids?: string[];
+            /** Title */
+            title?: string | null;
+            /** Url */
+            url?: string | null;
+        };
+        /** NoteDetail */
+        NoteDetail: {
+            /** Archived At */
+            archived_at: string | null;
+            /**
+             * Backlinks
+             * @default []
+             */
+            backlinks: components["schemas"]["NoteRef"][];
+            /** Body */
+            body: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Folder Id */
+            folder_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["NoteKind"];
+            /**
+             * Links
+             * @default []
+             */
+            links: components["schemas"]["OutLink"][];
+            /** Pinned */
+            pinned: boolean;
+            project: components["schemas"]["ProjectRef"] | null;
+            /** Project Id */
+            project_id: string | null;
+            /**
+             * Related
+             * @default []
+             */
+            related: components["schemas"]["RelatedNote"][];
+            /**
+             * Snippet
+             * @default
+             */
+            snippet: string;
+            /**
+             * Tags
+             * @default []
+             */
+            tags: components["schemas"]["TagOut"][];
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Url */
+            url: string | null;
+        };
+        /**
+         * NoteKind
+         * @enum {string}
+         */
+        NoteKind: "quick" | "technical" | "math" | "paper" | "book" | "idea" | "snippet" | "link" | "engineering";
+        /** NoteOut */
+        NoteOut: {
+            /** Archived At */
+            archived_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Folder Id */
+            folder_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["NoteKind"];
+            /** Pinned */
+            pinned: boolean;
+            project: components["schemas"]["ProjectRef"] | null;
+            /** Project Id */
+            project_id: string | null;
+            /**
+             * Snippet
+             * @default
+             */
+            snippet: string;
+            /**
+             * Tags
+             * @default []
+             */
+            tags: components["schemas"]["TagOut"][];
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Url */
+            url: string | null;
+        };
+        /** NotePatch */
+        NotePatch: {
+            /** Archived */
+            archived?: boolean | null;
+            /** Body */
+            body?: string | null;
+            /** Folder Id */
+            folder_id?: string | null;
+            kind?: components["schemas"]["NoteKind"] | null;
+            /** Pinned */
+            pinned?: boolean | null;
+            /** Project Id */
+            project_id?: string | null;
+            /** Tag Ids */
+            tag_ids?: string[] | null;
+            /** Title */
+            title?: string | null;
+            /** Url */
+            url?: string | null;
+        };
+        /** NoteRef */
+        NoteRef: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["NoteKind"];
+            /** Title */
+            title: string;
+        };
+        /**
+         * OutLink
+         * @description A `[[Title]]` in the body. `note` is null when no note has that title yet.
+         */
+        OutLink: {
+            note: components["schemas"]["NoteRef"] | null;
+            /** Title */
+            title: string;
         };
         /** Outlook */
         Outlook: {
@@ -3862,6 +4378,21 @@ export interface components {
              * @default Asia/Kolkata
              */
             timezone?: string;
+        };
+        /** RelatedNote */
+        RelatedNote: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["NoteKind"];
+            /** Linked */
+            linked: boolean;
+            /** Shared Tags */
+            shared_tags: number;
+            /** Title */
+            title: string;
         };
         /**
          * ReplanCheckOut
@@ -4835,6 +5366,7 @@ export interface components {
             /** Free Minutes Left */
             free_minutes_left: number;
             habits: components["schemas"]["HabitsToday"];
+            journal: components["schemas"]["JournalToday"];
             layout: components["schemas"]["Layout-Output"];
             /**
              * Learning Week Minutes
@@ -4859,6 +5391,11 @@ export interface components {
              * @default []
              */
             projects: components["schemas"]["ProjectOut"][];
+            /**
+             * Recent Notes
+             * @default []
+             */
+            recent_notes: components["schemas"]["NoteOut"][];
             review: components["schemas"]["ReviewSummary"];
             /** Timezone */
             timezone: string;
@@ -5260,7 +5797,7 @@ export interface components {
              * Id
              * @enum {string}
              */
-            id: "progress" | "agenda" | "overdue" | "upcoming" | "free_time" | "focus" | "learning" | "goals" | "needs_review" | "review" | "habits" | "projects";
+            id: "progress" | "agenda" | "overdue" | "upcoming" | "free_time" | "focus" | "learning" | "goals" | "needs_review" | "review" | "habits" | "projects" | "journal" | "notes";
             /**
              * Visible
              * @default true
@@ -5273,7 +5810,7 @@ export interface components {
              * Id
              * @enum {string}
              */
-            id: "progress" | "agenda" | "overdue" | "upcoming" | "free_time" | "focus" | "learning" | "goals" | "needs_review" | "review" | "habits" | "projects";
+            id: "progress" | "agenda" | "overdue" | "upcoming" | "free_time" | "focus" | "learning" | "goals" | "needs_review" | "review" | "habits" | "projects" | "journal" | "notes";
             /**
              * Visible
              * @default true
@@ -7017,6 +7554,165 @@ export interface operations {
             };
         };
     };
+    list_entries_api_v1_journal_get: {
+        parameters: {
+            query?: {
+                /** @description Entries before this day (paging) */
+                before?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JournalListItem"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    journal_insights_api_v1_journal_insights_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JournalInsights"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_day_api_v1_journal__day__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JournalDay"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_day_api_v1_journal__day__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JournalIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JournalDay"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_day_api_v1_journal__day__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     learning_analytics_api_v1_learning_analytics_get: {
         parameters: {
             query?: {
@@ -7340,6 +8036,322 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MilestoneOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_folders_api_v1_note_folders_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FolderOut"][];
+                };
+            };
+        };
+    };
+    create_folder_api_v1_note_folders_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FolderIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FolderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_folder_api_v1_note_folders__folder_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                folder_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_folder_api_v1_note_folders__folder_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                folder_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FolderPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FolderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_notes_api_v1_notes_get: {
+        parameters: {
+            query?: {
+                /** @description Full-text search */
+                q?: string | null;
+                kind?: components["schemas"]["NoteKind"] | null;
+                folder_id?: string | null;
+                tag_id?: string | null;
+                project_id?: string | null;
+                pinned?: boolean | null;
+                archived?: boolean;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_note_api_v1_notes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    note_titles_api_v1_notes_titles_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteRef"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_note_api_v1_notes__note_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_note_api_v1_notes__note_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_note_api_v1_notes__note_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteDetail"];
                 };
             };
             /** @description Validation Error */
