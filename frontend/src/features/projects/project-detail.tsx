@@ -29,6 +29,8 @@ import { minutesLabel, percent, titleCase } from "@/lib/utils";
 import { useProject, useProjectMutations, type ProjectDetail } from "./api";
 import { ProjectDot, StatusBadge } from "./project-bits";
 import { ProjectFormDialog } from "./project-form";
+import { DocumentsPanel } from "@/features/knowledge/documents-panel";
+
 import { EngineeringJournal } from "./engineering-journal";
 import { ProjectTimeline } from "./project-timeline";
 
@@ -175,6 +177,12 @@ export function ProjectDetailView({ id }: { id: string }) {
           </CardBody>
         </Card>
       </div>
+
+      <Card>
+        <CardBody>
+          <DocumentsPanel links={{ project_id: project.id }} title="Files: specs, papers, designs" />
+        </CardBody>
+      </Card>
 
       <Card>
         <CardHeader title="History" />

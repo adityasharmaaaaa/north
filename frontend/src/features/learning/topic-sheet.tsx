@@ -22,6 +22,8 @@ import {
   type TopicDetail,
   type TopicStatus,
 } from "./api";
+import { DocumentsPanel } from "@/features/knowledge/documents-panel";
+
 import { TopicCards, TopicRevisions } from "./cards";
 import { Markdown } from "@/components/ui/markdown";
 import { CONFIDENCE_LABEL, RESOURCE_KINDS, TOPIC_STATUSES } from "./options";
@@ -184,6 +186,7 @@ function TopicBody({
       <Notes topic={t} onSave={(notes) => patch({ notes })} saving={updateTopic.isPending} />
       <TopicRevisions topic={t} />
       <TopicCards topic={t} />
+      <DocumentsPanel links={{ topic_id: t.id }} title="Files" />
       <Prerequisites topic={t} onOpen={onOpen} />
 
       {t.resources.length ? (

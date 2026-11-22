@@ -24,6 +24,7 @@ import { ErrorNote, Skeleton } from "@/components/ui/feedback";
 import { Field, Input, Select } from "@/components/ui/input";
 import { Markdown } from "@/components/ui/markdown";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
+import { DocumentsPanel } from "@/features/knowledge/documents-panel";
 import { useTagMutations, useTags } from "@/features/me/api";
 import { ProjectSelect } from "@/features/projects/project-select";
 import { errorMessage, type S } from "@/lib/api/client";
@@ -438,7 +439,7 @@ function NoteSidebar({
           </li>
         ))}
       </RefList>
-      <RefList title="Related" empty="Notes sharing tags or links show here.">
+      <RefList title="Related" empty="Notes sharing tags, links or ideas show here.">
         {note.related.map((r) => (
           <li key={r.id} className="flex items-center gap-2">
             <Link href={`/notes/${r.id}`} className="min-w-0 truncate hover:text-accent">
@@ -448,6 +449,7 @@ function NoteSidebar({
               {[
                 r.linked ? "linked" : null,
                 r.shared_tags ? `${r.shared_tags} tag${r.shared_tags > 1 ? "s" : ""}` : null,
+                r.similar ? "similar" : null,
               ]
                 .filter(Boolean)
                 .join(" · ")}
@@ -455,6 +457,7 @@ function NoteSidebar({
           </li>
         ))}
       </RefList>
+      <DocumentsPanel links={{ note_id: note.id }} />
       <p className="text-[11px] text-muted">
         {kindLabel(note.kind)} note · created {fmtRelative(note.created_at)}
       </p>

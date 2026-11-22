@@ -9,6 +9,7 @@ import {
   Pin,
   Plus,
   Search,
+  Sparkles,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -21,6 +22,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { EmptyState, ErrorNote, PageHeader, Skeleton } from "@/components/ui/feedback";
 import { Field, Input, Select } from "@/components/ui/input";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
+import { KnowledgeResults } from "@/features/knowledge/search-results";
 import { useTags } from "@/features/me/api";
 import { ProjectSelect } from "@/features/projects/project-select";
 import { errorMessage } from "@/lib/api/client";
@@ -48,6 +50,8 @@ export function NotesView() {
   const [kind, setKind] = useState<NoteKind | "">("");
   const [tagId, setTagId] = useState("");
   const [projectId, setProjectId] = useState("");
+  // "By meaning": hybrid search over notes, uploaded documents and the journal.
+  const [semantic, setSemantic] = useState(false);
   const tags = useTags();
   const folders = useFolders();
   const { create } = useNoteMutations();
@@ -102,12 +106,20 @@ export function NotesView() {
               <Input
                 type="search"
                 aria-label="Search notes"
-                placeholder='Search: words, "a phrase", -exclude'
+                placeholder={semantic ? "Describe what you're looking for" : 'Search: words, "a phrase", -exclude'}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="pl-8"
               />
             </div>
+            <Button
+              variant={semantic ? "secondary" : "ghost"}
+              aria-pressed={semantic}
+              onClick={() => setSemantic((v) => !v)}
+              title="Search by meaning across notes, documents and the journal"
+            >
+              <Sparkles className="size-4" /> By meaning
+            </Button>
             <Select
               aria-label="Kind"
               value={kind}
@@ -137,8 +149,11 @@ export function NotesView() {
             </div>
           </div>
 
-          {notes.error ? <ErrorNote message={errorMessage(notes.error)} /> : null}
-          {notes.isLoading ? (
+          {semantic && q ? (
+            <KnowledgeResults q={q} />
+          ) : notes.error ? (
+            <ErrorNote message={errorMessage(notes.error)} />
+          ) : notes.isLoading ? (
             <div className="space-y-2">
               {[0, 1, 2, 3].map((i) => (
                 <Skeleton key={i} className="h-16" />
