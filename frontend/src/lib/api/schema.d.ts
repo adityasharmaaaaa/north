@@ -195,6 +195,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cards/{card_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Card */
+        delete: operations["delete_card_api_v1_cards__card_id__delete"];
+        options?: never;
+        head?: never;
+        /** Patch Card */
+        patch: operations["patch_card_api_v1_cards__card_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/cards/{card_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Review Card */
+        post: operations["review_card_api_v1_cards__card_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/dashboard/layout": {
         parameters: {
             query?: never;
@@ -352,6 +387,27 @@ export interface paths {
          * @description Stop the timer and record how it went.
          */
         post: operations["stop_api_v1_focus__session_id__stop_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/goalpilot/cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft Cards
+         * @description Draft review cards from a topic's notes. Nothing is saved: post the edited cards to
+         *     `/topics/{id}/cards/batch` with `source: ai` to keep them.
+         */
+        post: operations["draft_cards_api_v1_goalpilot_cards_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -632,6 +688,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/learning/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Review Summary
+         * @description Due today: card count, revisions due and coming up, weak concepts. Also makes sure
+         *     revisions coming due have their Revise task.
+         */
+        get: operations["review_summary_api_v1_learning_review_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learning/review/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Review Queue
+         * @description Cards due by the end of today, most overdue first (optionally one topic's).
+         */
+        get: operations["review_queue_api_v1_learning_review_queue_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -872,6 +969,26 @@ export interface paths {
         head?: never;
         /** Patch Resource */
         patch: operations["patch_resource_api_v1_resources__resource_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/revisions/{revision_id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Complete Revision
+         * @description Rate recall (1 to 5) for a revision; completes its Revise task, returns the next one.
+         */
+        post: operations["complete_revision_api_v1_revisions__revision_id__complete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/sessions": {
@@ -1208,6 +1325,43 @@ export interface paths {
         patch: operations["patch_topic_api_v1_topics__topic_id__patch"];
         trace?: never;
     };
+    "/api/v1/topics/{topic_id}/cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Card */
+        post: operations["create_card_api_v1_topics__topic_id__cards_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/topics/{topic_id}/cards/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Cards
+         * @description Save several cards at once, e.g. approved AI drafts (`source: ai`).
+         */
+        post: operations["create_cards_api_v1_topics__topic_id__cards_batch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/topics/{topic_id}/move": {
         parameters: {
             query?: never;
@@ -1439,6 +1593,110 @@ export interface components {
              */
             weekday: number;
         };
+        /**
+         * CardBatch
+         * @description Several cards at once, e.g. approved AI drafts (`source: ai` with the run's id).
+         */
+        CardBatch: {
+            /** Ai Run Id */
+            ai_run_id?: string | null;
+            /** Cards */
+            cards: components["schemas"]["CardCreate"][];
+            /** @default user */
+            source?: components["schemas"]["CardSource"];
+        };
+        /** CardCreate */
+        CardCreate: {
+            /** Answer */
+            answer: string;
+            /** Prompt */
+            prompt: string;
+        };
+        /**
+         * CardDraftOut
+         * @description Editable cards; nothing is saved until they are posted to the topic's cards/batch.
+         */
+        CardDraftOut: {
+            /**
+             * Ai Run Id
+             * Format: uuid
+             */
+            ai_run_id: string;
+            /** Cards */
+            cards: components["schemas"]["DraftCard"][];
+            /**
+             * Topic Id
+             * Format: uuid
+             */
+            topic_id: string;
+        };
+        /** CardDraftRequest */
+        CardDraftRequest: {
+            /**
+             * Count
+             * @description How many cards to aim for
+             * @default 8
+             */
+            count?: number;
+            /**
+             * Topic Id
+             * Format: uuid
+             */
+            topic_id: string;
+        };
+        /** CardOut */
+        CardOut: {
+            /** Answer */
+            answer: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Due
+             * Format: date-time
+             */
+            due: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Lapses */
+            lapses: number;
+            /** Last Review At */
+            last_review_at: string | null;
+            /** Prompt */
+            prompt: string;
+            /** Reps */
+            reps: number;
+            source: components["schemas"]["CardSource"];
+            state: components["schemas"]["CardState"];
+            /**
+             * Topic Id
+             * Format: uuid
+             */
+            topic_id: string;
+        };
+        /** CardPatch */
+        CardPatch: {
+            /** Answer */
+            answer?: string | null;
+            /** Prompt */
+            prompt?: string | null;
+        };
+        /**
+         * CardSource
+         * @enum {string}
+         */
+        CardSource: "user" | "ai";
+        /**
+         * CardState
+         * @description FSRS card states (the `fsrs` package's `State`, by name).
+         * @enum {string}
+         */
+        CardState: "learning" | "review" | "relearning";
         /** ChangeRequest */
         ChangeRequest: {
             /** Changes */
@@ -1499,6 +1757,13 @@ export interface components {
             prompt: string;
             /** Subject Id */
             subject_id?: string | null;
+        };
+        /** DraftCard */
+        DraftCard: {
+            /** Answer */
+            answer: string;
+            /** Prompt */
+            prompt: string;
         };
         /** DraftMilestone */
         "DraftMilestone-Input": {
@@ -2531,6 +2796,32 @@ export interface components {
              */
             to_date: string;
         };
+        /**
+         * NextDue
+         * @description When the card comes back for each rating.
+         */
+        NextDue: {
+            /**
+             * Again
+             * Format: date-time
+             */
+            again: string;
+            /**
+             * Easy
+             * Format: date-time
+             */
+            easy: string;
+            /**
+             * Good
+             * Format: date-time
+             */
+            good: string;
+            /**
+             * Hard
+             * Format: date-time
+             */
+            hard: string;
+        };
         /** NextTopic */
         NextTopic: {
             /** Reason */
@@ -2747,6 +3038,43 @@ export interface components {
             /** Total Minutes */
             total_minutes: number;
         };
+        /** QueueCard */
+        QueueCard: {
+            /** Answer */
+            answer: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Due
+             * Format: date-time
+             */
+            due: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Lapses */
+            lapses: number;
+            /** Last Review At */
+            last_review_at: string | null;
+            next_due: components["schemas"]["NextDue"];
+            /** Prompt */
+            prompt: string;
+            /** Reps */
+            reps: number;
+            source: components["schemas"]["CardSource"];
+            state: components["schemas"]["CardState"];
+            topic: components["schemas"]["TopicRef"];
+            /**
+             * Topic Id
+             * Format: uuid
+             */
+            topic_id: string;
+        };
         /** RegisterIn */
         RegisterIn: {
             /**
@@ -2871,6 +3199,72 @@ export interface components {
          * @enum {string}
          */
         ResourceStatus: "not_started" | "in_progress" | "completed";
+        /** ReviewIn */
+        ReviewIn: {
+            /**
+             * Rating
+             * @description 1 Again · 2 Hard · 3 Good · 4 Easy
+             */
+            rating: number;
+        };
+        /** ReviewQueue */
+        ReviewQueue: {
+            /** Cards */
+            cards: components["schemas"]["QueueCard"][];
+            /**
+             * Until
+             * Format: date-time
+             */
+            until: string;
+        };
+        /** ReviewSummary */
+        ReviewSummary: {
+            /** Cards Due */
+            cards_due: number;
+            /** Revisions Due */
+            revisions_due: components["schemas"]["RevisionOut"][];
+            /** Revisions Upcoming */
+            revisions_upcoming: components["schemas"]["RevisionOut"][];
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+            /** Weak Topics */
+            weak_topics: components["schemas"]["WeakTopic"][];
+        };
+        /** RevisionComplete */
+        RevisionComplete: {
+            /**
+             * Recall
+             * @description 1 forgot … 5 perfect
+             */
+            recall: number;
+        };
+        /** RevisionOut */
+        RevisionOut: {
+            /** Done At */
+            done_at: string | null;
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Interval Days */
+            interval_days: number;
+            /** Recall */
+            recall: number | null;
+            /** Step */
+            step: number;
+            /** Task Id */
+            task_id: string | null;
+            topic: components["schemas"]["TopicRef"];
+        };
         /** ScheduleIn */
         ScheduleIn: {
             /**
@@ -2984,6 +3378,8 @@ export interface components {
             daily_work_limit_minutes: number | null;
             /** Default Task Minutes */
             default_task_minutes: number;
+            /** Desired Retention */
+            desired_retention: number;
             /** Min Break Minutes */
             min_break_minutes: number;
             /** Pomodoro Long Break Every */
@@ -2994,6 +3390,8 @@ export interface components {
             pomodoro_short_break_minutes: number;
             /** Pomodoro Work Minutes */
             pomodoro_work_minutes: number;
+            /** Revision Intervals */
+            revision_intervals: number[];
             theme: components["schemas"]["Theme"];
             /** Week Starts On */
             week_starts_on: number;
@@ -3012,6 +3410,8 @@ export interface components {
             daily_work_limit_minutes?: number | null;
             /** Default Task Minutes */
             default_task_minutes?: number | null;
+            /** Desired Retention */
+            desired_retention?: number | null;
             /** Min Break Minutes */
             min_break_minutes?: number | null;
             /** Pomodoro Long Break Every */
@@ -3022,6 +3422,8 @@ export interface components {
             pomodoro_short_break_minutes?: number | null;
             /** Pomodoro Work Minutes */
             pomodoro_work_minutes?: number | null;
+            /** Revision Intervals */
+            revision_intervals?: number[] | null;
             theme?: components["schemas"]["Theme"] | null;
             /** Week Starts On */
             week_starts_on?: number | null;
@@ -3363,6 +3765,8 @@ export interface components {
             recurrence_parent_id: string | null;
             /** Recurrence Rule */
             recurrence_rule: string | null;
+            /** Revision Id */
+            revision_id: string | null;
             /**
              * Sessions
              * @default []
@@ -3480,6 +3884,8 @@ export interface components {
             recurrence_parent_id: string | null;
             /** Recurrence Rule */
             recurrence_rule: string | null;
+            /** Revision Id */
+            revision_id: string | null;
             /** Sort Key */
             sort_key: string;
             source: components["schemas"]["Source"];
@@ -3634,6 +4040,7 @@ export interface components {
             /** Planned Minutes */
             planned_minutes: number;
             progress: components["schemas"]["DayProgress"];
+            review: components["schemas"]["ReviewSummary"];
             /** Timezone */
             timezone: string;
             /** Upcoming */
@@ -3677,6 +4084,11 @@ export interface components {
         };
         /** TopicDetail */
         TopicDetail: {
+            /**
+             * Cards
+             * @default []
+             */
+            cards: components["schemas"]["CardOut"][];
             /** Completed At */
             completed_at: string | null;
             /** Confidence */
@@ -3730,6 +4142,11 @@ export interface components {
              * @default []
              */
             resources: components["schemas"]["ResourceOut"][];
+            /**
+             * Revisions
+             * @default []
+             */
+            revisions: components["schemas"]["RevisionOut"][];
             /**
              * State
              * @default ready
@@ -3937,6 +4354,12 @@ export interface components {
             /** Task Id */
             task_id: string | null;
         };
+        /** WeakTopic */
+        WeakTopic: {
+            /** Reason */
+            reason: string;
+            topic: components["schemas"]["TopicRef"];
+        };
         /** WhatIfOut */
         WhatIfOut: {
             /** Additional Minutes Needed */
@@ -4008,7 +4431,7 @@ export interface components {
              * Id
              * @enum {string}
              */
-            id: "progress" | "agenda" | "overdue" | "upcoming" | "free_time" | "focus" | "goals" | "needs_review";
+            id: "progress" | "agenda" | "overdue" | "upcoming" | "free_time" | "focus" | "goals" | "needs_review" | "review";
             /**
              * Visible
              * @default true
@@ -4021,7 +4444,7 @@ export interface components {
              * Id
              * @enum {string}
              */
-            id: "progress" | "agenda" | "overdue" | "upcoming" | "free_time" | "focus" | "goals" | "needs_review";
+            id: "progress" | "agenda" | "overdue" | "upcoming" | "free_time" | "focus" | "goals" | "needs_review" | "review";
             /**
              * Visible
              * @default true
@@ -4507,6 +4930,105 @@ export interface operations {
             };
         };
     };
+    delete_card_api_v1_cards__card_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_card_api_v1_cards__card_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_card_api_v1_cards__card_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QueueCard"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_layout_api_v1_dashboard_layout_get: {
         parameters: {
             query?: never;
@@ -4766,6 +5288,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_cards_api_v1_goalpilot_cards_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardDraftRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardDraftOut"];
                 };
             };
             /** @description Validation Error */
@@ -5379,6 +5934,57 @@ export interface operations {
             };
         };
     };
+    review_summary_api_v1_learning_review_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewSummary"];
+                };
+            };
+        };
+    };
+    review_queue_api_v1_learning_review_queue_get: {
+        parameters: {
+            query?: {
+                topic_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewQueue"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_me_api_v1_me_get: {
         parameters: {
             query?: never;
@@ -5931,6 +6537,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResourceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    complete_revision_api_v1_revisions__revision_id__complete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                revision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevisionComplete"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevisionOut"];
                 };
             };
             /** @description Validation Error */
@@ -6918,6 +7559,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TopicDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_card_api_v1_topics__topic_id__cards_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topic_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_cards_api_v1_topics__topic_id__cards_batch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topic_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardBatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardOut"][];
                 };
             };
             /** @description Validation Error */

@@ -460,6 +460,237 @@
         "title": "AvailabilityWindowOut",
         "type": "object"
       },
+      "CardBatch": {
+        "description": "Several cards at once, e.g. approved AI drafts (`source: ai` with the run's id).",
+        "properties": {
+          "ai_run_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Run Id"
+          },
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/CardCreate"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Cards",
+            "type": "array"
+          },
+          "source": {
+            "$ref": "#/components/schemas/CardSource",
+            "default": "user"
+          }
+        },
+        "required": [
+          "cards"
+        ],
+        "title": "CardBatch",
+        "type": "object"
+      },
+      "CardCreate": {
+        "properties": {
+          "answer": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Answer",
+            "type": "string"
+          },
+          "prompt": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Prompt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "prompt",
+          "answer"
+        ],
+        "title": "CardCreate",
+        "type": "object"
+      },
+      "CardDraftOut": {
+        "description": "Editable cards; nothing is saved until they are posted to the topic's cards/batch.",
+        "properties": {
+          "ai_run_id": {
+            "format": "uuid",
+            "title": "Ai Run Id",
+            "type": "string"
+          },
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/DraftCard"
+            },
+            "title": "Cards",
+            "type": "array"
+          },
+          "topic_id": {
+            "format": "uuid",
+            "title": "Topic Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ai_run_id",
+          "topic_id",
+          "cards"
+        ],
+        "title": "CardDraftOut",
+        "type": "object"
+      },
+      "CardDraftRequest": {
+        "properties": {
+          "count": {
+            "default": 8,
+            "description": "How many cards to aim for",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "topic_id": {
+            "format": "uuid",
+            "title": "Topic Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic_id"
+        ],
+        "title": "CardDraftRequest",
+        "type": "object"
+      },
+      "CardOut": {
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "due": {
+            "format": "date-time",
+            "title": "Due",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "lapses": {
+            "title": "Lapses",
+            "type": "integer"
+          },
+          "last_review_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Review At"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "reps": {
+            "title": "Reps",
+            "type": "integer"
+          },
+          "source": {
+            "$ref": "#/components/schemas/CardSource"
+          },
+          "state": {
+            "$ref": "#/components/schemas/CardState"
+          },
+          "topic_id": {
+            "format": "uuid",
+            "title": "Topic Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "topic_id",
+          "prompt",
+          "answer",
+          "source",
+          "state",
+          "due",
+          "last_review_at",
+          "reps",
+          "lapses",
+          "created_at"
+        ],
+        "title": "CardOut",
+        "type": "object"
+      },
+      "CardPatch": {
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "prompt": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt"
+          }
+        },
+        "title": "CardPatch",
+        "type": "object"
+      },
+      "CardSource": {
+        "enum": [
+          "user",
+          "ai"
+        ],
+        "title": "CardSource",
+        "type": "string"
+      },
+      "CardState": {
+        "description": "FSRS card states (the `fsrs` package's `State`, by name).",
+        "enum": [
+          "learning",
+          "review",
+          "relearning"
+        ],
+        "title": "CardState",
+        "type": "string"
+      },
       "ChangeRequest": {
         "properties": {
           "changes": {
@@ -668,6 +899,24 @@
           "prompt"
         ],
         "title": "DecomposeRequest",
+        "type": "object"
+      },
+      "DraftCard": {
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "prompt",
+          "answer"
+        ],
+        "title": "DraftCard",
         "type": "object"
       },
       "DraftMilestone-Input": {
@@ -3717,7 +3966,7 @@
             "items": {
               "$ref": "#/components/schemas/Widget-Input"
             },
-            "maxItems": 8,
+            "maxItems": 9,
             "title": "Widgets",
             "type": "array"
           }
@@ -3734,7 +3983,7 @@
             "items": {
               "$ref": "#/components/schemas/Widget-Output"
             },
-            "maxItems": 8,
+            "maxItems": 9,
             "title": "Widgets",
             "type": "array"
           }
@@ -4212,6 +4461,39 @@
           "to_date"
         ],
         "title": "MoveSessions",
+        "type": "object"
+      },
+      "NextDue": {
+        "description": "When the card comes back for each rating.",
+        "properties": {
+          "again": {
+            "format": "date-time",
+            "title": "Again",
+            "type": "string"
+          },
+          "easy": {
+            "format": "date-time",
+            "title": "Easy",
+            "type": "string"
+          },
+          "good": {
+            "format": "date-time",
+            "title": "Good",
+            "type": "string"
+          },
+          "hard": {
+            "format": "date-time",
+            "title": "Hard",
+            "type": "string"
+          }
+        },
+        "required": [
+          "again",
+          "hard",
+          "good",
+          "easy"
+        ],
+        "title": "NextDue",
         "type": "object"
       },
       "NextTopic": {
@@ -4779,6 +5061,87 @@
         "title": "ProposalSummary",
         "type": "object"
       },
+      "QueueCard": {
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "due": {
+            "format": "date-time",
+            "title": "Due",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "lapses": {
+            "title": "Lapses",
+            "type": "integer"
+          },
+          "last_review_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Review At"
+          },
+          "next_due": {
+            "$ref": "#/components/schemas/NextDue"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "reps": {
+            "title": "Reps",
+            "type": "integer"
+          },
+          "source": {
+            "$ref": "#/components/schemas/CardSource"
+          },
+          "state": {
+            "$ref": "#/components/schemas/CardState"
+          },
+          "topic": {
+            "$ref": "#/components/schemas/TopicRef"
+          },
+          "topic_id": {
+            "format": "uuid",
+            "title": "Topic Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "topic_id",
+          "prompt",
+          "answer",
+          "source",
+          "state",
+          "due",
+          "last_review_at",
+          "reps",
+          "lapses",
+          "created_at",
+          "topic",
+          "next_due"
+        ],
+        "title": "QueueCard",
+        "type": "object"
+      },
       "RegisterIn": {
         "properties": {
           "display_name": {
@@ -5146,6 +5509,175 @@
         ],
         "title": "ResourceStatus",
         "type": "string"
+      },
+      "ReviewIn": {
+        "properties": {
+          "rating": {
+            "description": "1 Again \u00b7 2 Hard \u00b7 3 Good \u00b7 4 Easy",
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Rating",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rating"
+        ],
+        "title": "ReviewIn",
+        "type": "object"
+      },
+      "ReviewQueue": {
+        "properties": {
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/QueueCard"
+            },
+            "title": "Cards",
+            "type": "array"
+          },
+          "until": {
+            "format": "date-time",
+            "title": "Until",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cards",
+          "until"
+        ],
+        "title": "ReviewQueue",
+        "type": "object"
+      },
+      "ReviewSummary": {
+        "properties": {
+          "cards_due": {
+            "title": "Cards Due",
+            "type": "integer"
+          },
+          "revisions_due": {
+            "items": {
+              "$ref": "#/components/schemas/RevisionOut"
+            },
+            "title": "Revisions Due",
+            "type": "array"
+          },
+          "revisions_upcoming": {
+            "items": {
+              "$ref": "#/components/schemas/RevisionOut"
+            },
+            "title": "Revisions Upcoming",
+            "type": "array"
+          },
+          "today": {
+            "format": "date",
+            "title": "Today",
+            "type": "string"
+          },
+          "weak_topics": {
+            "items": {
+              "$ref": "#/components/schemas/WeakTopic"
+            },
+            "title": "Weak Topics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "today",
+          "cards_due",
+          "revisions_due",
+          "revisions_upcoming",
+          "weak_topics"
+        ],
+        "title": "ReviewSummary",
+        "type": "object"
+      },
+      "RevisionComplete": {
+        "properties": {
+          "recall": {
+            "description": "1 forgot \u2026 5 perfect",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Recall",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "recall"
+        ],
+        "title": "RevisionComplete",
+        "type": "object"
+      },
+      "RevisionOut": {
+        "properties": {
+          "done_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done At"
+          },
+          "due_on": {
+            "format": "date",
+            "title": "Due On",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "interval_days": {
+            "title": "Interval Days",
+            "type": "integer"
+          },
+          "recall": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recall"
+          },
+          "step": {
+            "title": "Step",
+            "type": "integer"
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Task Id"
+          },
+          "topic": {
+            "$ref": "#/components/schemas/TopicRef"
+          }
+        },
+        "required": [
+          "id",
+          "topic",
+          "step",
+          "interval_days",
+          "due_on",
+          "done_at",
+          "recall",
+          "task_id"
+        ],
+        "title": "RevisionOut",
+        "type": "object"
       },
       "ScheduleIn": {
         "properties": {
@@ -5601,6 +6133,10 @@
             "title": "Default Task Minutes",
             "type": "integer"
           },
+          "desired_retention": {
+            "title": "Desired Retention",
+            "type": "number"
+          },
           "min_break_minutes": {
             "title": "Min Break Minutes",
             "type": "integer"
@@ -5620,6 +6156,13 @@
           "pomodoro_work_minutes": {
             "title": "Pomodoro Work Minutes",
             "type": "integer"
+          },
+          "revision_intervals": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Revision Intervals",
+            "type": "array"
           },
           "theme": {
             "$ref": "#/components/schemas/Theme"
@@ -5664,7 +6207,9 @@
           "pomodoro_work_minutes",
           "pomodoro_short_break_minutes",
           "pomodoro_long_break_minutes",
-          "pomodoro_long_break_every"
+          "pomodoro_long_break_every",
+          "revision_intervals",
+          "desired_retention"
         ],
         "title": "SettingsOut",
         "type": "object"
@@ -5722,6 +6267,19 @@
               }
             ],
             "title": "Default Task Minutes"
+          },
+          "desired_retention": {
+            "anyOf": [
+              {
+                "maximum": 0.97,
+                "minimum": 0.7,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Desired Retention"
           },
           "min_break_minutes": {
             "anyOf": [
@@ -5787,6 +6345,22 @@
               }
             ],
             "title": "Pomodoro Work Minutes"
+          },
+          "revision_intervals": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "maxItems": 12,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision Intervals"
           },
           "theme": {
             "anyOf": [
@@ -6862,6 +7436,18 @@
             ],
             "title": "Recurrence Rule"
           },
+          "revision_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision Id"
+          },
           "sessions": {
             "default": [],
             "items": {
@@ -6966,6 +7552,7 @@
           "goal",
           "milestone_title",
           "topic",
+          "revision_id",
           "subtask_count",
           "subtasks_completed",
           "planned_minutes",
@@ -7229,6 +7816,18 @@
             ],
             "title": "Recurrence Rule"
           },
+          "revision_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision Id"
+          },
           "sort_key": {
             "title": "Sort Key",
             "type": "string"
@@ -7317,6 +7916,7 @@
           "goal",
           "milestone_title",
           "topic",
+          "revision_id",
           "subtask_count",
           "subtasks_completed",
           "planned_minutes",
@@ -7780,6 +8380,9 @@
           "progress": {
             "$ref": "#/components/schemas/DayProgress"
           },
+          "review": {
+            "$ref": "#/components/schemas/ReviewSummary"
+          },
           "timezone": {
             "title": "Timezone",
             "type": "string"
@@ -7808,6 +8411,7 @@
           "active_goals",
           "needs_review",
           "pending_plan",
+          "review",
           "layout"
         ],
         "title": "TodayOut",
@@ -7903,6 +8507,14 @@
       },
       "TopicDetail": {
         "properties": {
+          "cards": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/CardOut"
+            },
+            "title": "Cards",
+            "type": "array"
+          },
           "completed_at": {
             "anyOf": [
               {
@@ -8028,6 +8640,14 @@
             "title": "Resources",
             "type": "array"
           },
+          "revisions": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/RevisionOut"
+            },
+            "title": "Revisions",
+            "type": "array"
+          },
           "state": {
             "default": "ready",
             "enum": [
@@ -8095,7 +8715,9 @@
           "prerequisites",
           "dependents",
           "resources",
-          "tasks"
+          "tasks",
+          "cards",
+          "revisions"
         ],
         "title": "TopicDetail",
         "type": "object"
@@ -8515,6 +9137,23 @@
         "title": "Warning_",
         "type": "object"
       },
+      "WeakTopic": {
+        "properties": {
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "topic": {
+            "$ref": "#/components/schemas/TopicRef"
+          }
+        },
+        "required": [
+          "topic",
+          "reason"
+        ],
+        "title": "WeakTopic",
+        "type": "object"
+      },
       "WhatIfOut": {
         "properties": {
           "additional_minutes_needed": {
@@ -8689,7 +9328,8 @@
               "free_time",
               "focus",
               "goals",
-              "needs_review"
+              "needs_review",
+              "review"
             ],
             "title": "Id",
             "type": "string"
@@ -8717,7 +9357,8 @@
               "free_time",
               "focus",
               "goals",
-              "needs_review"
+              "needs_review",
+              "review"
             ],
             "title": "Id",
             "type": "string"
@@ -9481,6 +10122,146 @@
         ]
       }
     },
+    "/api/v1/cards/{card_id}": {
+      "delete": {
+        "operationId": "delete_card_api_v1_cards__card_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "card_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Card Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Card",
+        "tags": [
+          "learning"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_card_api_v1_cards__card_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "card_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Card Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Patch Card",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/cards/{card_id}/review": {
+      "post": {
+        "operationId": "review_card_api_v1_cards__card_id__review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "card_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Card Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueueCard"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Review Card",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
     "/api/v1/dashboard/layout": {
       "get": {
         "operationId": "get_layout_api_v1_dashboard_layout_get",
@@ -9828,6 +10609,48 @@
         "summary": "Stop",
         "tags": [
           "focus"
+        ]
+      }
+    },
+    "/api/v1/goalpilot/cards": {
+      "post": {
+        "description": "Draft review cards from a topic's notes. Nothing is saved: post the edited cards to\n`/topics/{id}/cards/batch` with `source: ai` to keep them.",
+        "operationId": "draft_cards_api_v1_goalpilot_cards_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardDraftRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardDraftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Draft Cards",
+        "tags": [
+          "goalpilot"
         ]
       }
     },
@@ -10743,6 +11566,79 @@
         ]
       }
     },
+    "/api/v1/learning/review": {
+      "get": {
+        "description": "Due today: card count, revisions due and coming up, weak concepts. Also makes sure\nrevisions coming due have their Revise task.",
+        "operationId": "review_summary_api_v1_learning_review_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Review Summary",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/learning/review/queue": {
+      "get": {
+        "description": "Cards due by the end of today, most overdue first (optionally one topic's).",
+        "operationId": "review_queue_api_v1_learning_review_queue_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "topic_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Topic Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewQueue"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Review Queue",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
     "/api/v1/me": {
       "get": {
         "operationId": "get_me_api_v1_me_get",
@@ -11477,6 +12373,60 @@
           }
         },
         "summary": "Patch Resource",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/revisions/{revision_id}/complete": {
+      "post": {
+        "description": "Rate recall (1 to 5) for a revision; completes its Revise task, returns the next one.",
+        "operationId": "complete_revision_api_v1_revisions__revision_id__complete_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "revision_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Revision Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevisionComplete"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevisionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Complete Revision",
         "tags": [
           "learning"
         ]
@@ -13244,6 +14194,117 @@
           }
         },
         "summary": "Patch Topic",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/topics/{topic_id}/cards": {
+      "post": {
+        "operationId": "create_card_api_v1_topics__topic_id__cards_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topic_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Topic Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Card",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/topics/{topic_id}/cards/batch": {
+      "post": {
+        "description": "Save several cards at once, e.g. approved AI drafts (`source: ai`).",
+        "operationId": "create_cards_api_v1_topics__topic_id__cards_batch_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topic_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Topic Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardBatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CardOut"
+                  },
+                  "title": "Response Create Cards Api V1 Topics  Topic Id  Cards Batch Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Cards",
         "tags": [
           "learning"
         ]
