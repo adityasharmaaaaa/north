@@ -19,6 +19,17 @@ from app.core.security import hash_password
 from app.models import load_all_models
 from app.modules.calendar import service as calendar
 from app.modules.calendar.schemas import EventCreate
+from app.modules.fitness import service as fitness
+from app.modules.fitness.schemas import (
+    BodyIn,
+    MealCreate,
+    RoutineCreate,
+    RoutineItemIn,
+    RunCreate,
+    SetCreate,
+    TargetsPatch,
+    WorkoutCreate,
+)
 from app.modules.goals import service as goals
 from app.modules.goals.schemas import GoalCreate, MilestoneCreate, MilestonePatch
 from app.modules.habits import service as habits
@@ -428,6 +439,83 @@ async def seed(reset: bool) -> None:
                 mood=4,
                 energy=3,
                 priority_task_ids=[api_t.id],
+            ),
+        )
+
+        # Fitness: targets, a routine done twice (so "last time" and a record show), runs,
+        # a week of body weight, and today's breakfast.
+        await fitness.update_targets(
+            db,
+            user,
+            TargetsPatch(
+                weekly_workout_target=4,
+                weekly_run_km_target=15,
+                daily_kcal_target=2400,
+                daily_protein_g_target=140,
+                daily_water_ml_target=3000,
+            ),
+        )
+        lib = {e.name: e.id for e in await fitness.list_exercises(db, user)}
+        push = await fitness.create_routine(
+            db,
+            user,
+            RoutineCreate(
+                name="Push",
+                exercises=[
+                    RoutineItemIn(
+                        exercise_id=lib["Bench press"],
+                        target_sets=3,
+                        target_reps=5,
+                        target_weight_kg=60,
+                    ),
+                    RoutineItemIn(exercise_id=lib["Overhead press"], target_sets=3, target_reps=8),
+                    RoutineItemIn(exercise_id=lib["Dip"], target_sets=2, target_reps=10),
+                ],
+            ),
+        )
+        for days_ago, bench_kg in ((6, 57.5), (2, 60)):
+            d = today - timedelta(days=days_ago)
+            w = await fitness.create_workout(
+                db,
+                user,
+                WorkoutCreate(routine_id=push.id, started_at=at(d, 7), ended_at=at(d, 8)),
+            )
+            for ex, reps, kg in (
+                ("Bench press", 5, bench_kg),
+                ("Bench press", 5, bench_kg),
+                ("Bench press", 5, bench_kg),
+                ("Overhead press", 8, 35.0),
+                ("Overhead press", 8, 35.0),
+                ("Dip", 10, None),
+                ("Dip", 9, None),
+            ):
+                await fitness.add_set(
+                    db, user, w.id, SetCreate(exercise_id=lib[ex], reps=reps, weight_kg=kg)
+                )
+        for days_ago, metres, secs in ((5, 5000, 1680), (3, 3000, 990), (1, 6000, 1980)):
+            await fitness.create_run(
+                db,
+                user,
+                RunCreate(day=today - timedelta(days=days_ago), distance_m=metres, duration_s=secs),
+            )
+        for i, kg in enumerate((75.2, 75.0, 74.9, 75.1, 74.8, 74.6, 74.7)):
+            await fitness.put_body(
+                db,
+                user,
+                today - timedelta(days=6 - i),
+                BodyIn(weight_kg=kg, sleep_minutes=420 + 10 * (i % 3)),
+            )
+        await fitness.create_meal(
+            db,
+            user,
+            MealCreate(
+                name="Oats with whey",
+                eaten_at=min(at(today, 8, 30), datetime.now(UTC)),
+                kcal=520,
+                protein_g=38,
+                carbs_g=62,
+                fat_g=11,
+                save=True,
             ),
         )
 
