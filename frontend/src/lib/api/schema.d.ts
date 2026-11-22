@@ -57,6 +57,45 @@ export interface paths {
         patch: operations["patch_area_api_v1_areas__area_id__patch"];
         trace?: never;
     };
+    "/api/v1/assistant/actions/{action_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Action
+         * @description Apply a proposed action with the owning module's service (actor `ai`). The result is
+         *     on the action: `approved` with a link, `failed` with the reason, or `stale` (code
+         *     `action_stale`) when its target changed after the proposal.
+         */
+        post: operations["approve_action_api_v1_assistant_actions__action_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assistant/actions/{action_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Action */
+        post: operations["reject_action_api_v1_assistant_actions__action_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/assistant/conversations": {
         parameters: {
             query?: never;
@@ -2784,6 +2823,52 @@ export interface components {
             /** Position */
             position?: number | null;
         };
+        /** ActionOut */
+        ActionOut: {
+            /** Code */
+            code?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Error */
+            error: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Preview */
+            preview: components["schemas"]["PreviewRow"][];
+            result: components["schemas"]["ActionResult"] | null;
+            status: components["schemas"]["ActionStatus"];
+            /** Summary */
+            summary: string;
+        };
+        /** ActionResult */
+        ActionResult: {
+            /** Href */
+            href: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+        };
+        /**
+         * ActionStatus
+         * @enum {string}
+         */
+        ActionStatus: "proposed" | "approved" | "rejected" | "failed" | "stale";
         /**
          * ActivityAction
          * @enum {string}
@@ -5326,6 +5411,11 @@ export interface components {
         /** MessageOut */
         MessageOut: {
             /**
+             * Actions
+             * @default []
+             */
+            actions?: components["schemas"]["ActionOut"][];
+            /**
              * Created At
              * Format: date-time
              */
@@ -5944,6 +6034,17 @@ export interface components {
              * Format: uuid
              */
             prerequisite_id: string;
+        };
+        /** PreviewRow */
+        PreviewRow: {
+            /** After */
+            after?: string | null;
+            /** Before */
+            before?: string | null;
+            /** Label */
+            label: string;
+            /** Value */
+            value?: string | null;
         };
         /**
          * Priority
@@ -8935,6 +9036,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AreaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_action_api_v1_assistant_actions__action_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                action_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_action_api_v1_assistant_actions__action_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                action_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionOut"];
                 };
             };
             /** @description Validation Error */
