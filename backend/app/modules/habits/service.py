@@ -339,6 +339,28 @@ async def set_log(
     )
 
 
+async def period_adherence(
+    db: AsyncSession, user: users.User, first: date, last: date
+) -> list[tuple[str, float]]:
+    """Each live habit's adherence over the local days [first, last] (weekly reviews).
+    Habits with nothing due in the period are left out."""
+    now = local_today(user.timezone)
+    last = min(last, now)
+    if last < first:
+        return []
+    habits = await _habits(db, user.id)
+    logs = await _logs(db, [h.id for h in habits])
+    out = []
+    for h in habits:
+        counts = logs.get(h.id, {})
+        a = stats.adherence(
+            h, counts, _start(h, counts, user.timezone), last, (last - first).days + 1, now
+        )
+        if a is not None:
+            out.append((h.name, round(a, 4)))
+    return out
+
+
 # --- hooks -----------------------------------------------------------------------------
 
 

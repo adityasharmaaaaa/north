@@ -12,7 +12,7 @@ from pydantic import BaseModel
 
 from app.core.config import get_settings
 from app.core.errors import AppError, ServiceUnavailable, Unprocessable
-from app.modules.goalpilot.schemas import LlmCards, LlmCommand, LlmPlan
+from app.modules.goalpilot.schemas import LlmBrief, LlmCards, LlmCommand, LlmPlan
 
 log = structlog.get_logger()
 
@@ -50,6 +50,17 @@ class CardsCompletion:
     request_id: str | None
 
 
+@dataclass(frozen=True)
+class BriefCompletion:
+    brief: LlmBrief
+    provider: str
+    model: str
+    input_tokens: int | None
+    output_tokens: int | None
+    duration_ms: int
+    request_id: str | None
+
+
 class Decomposer(Protocol):
     name: str
     model: str
@@ -73,6 +84,15 @@ class CardWriter(Protocol):
     model: str
 
     async def draft_cards(self, system: str, prompt: str) -> CardsCompletion: ...
+
+
+class BriefWriter(Protocol):
+    """Writes the narrative of a daily briefing or a weekly/monthly review."""
+
+    name: str
+    model: str
+
+    async def write_brief(self, system: str, prompt: str) -> BriefCompletion: ...
 
 
 T = TypeVar("T", bound=BaseModel)
@@ -229,12 +249,27 @@ class ClaudeDecomposer:
             request_id=response._request_id,
         )
 
+    async def write_brief(self, system: str, prompt: str) -> BriefCompletion:
+        brief, response, elapsed = await self._parse(
+            system, prompt, LlmBrief, "low", "write this briefing"
+        )
+        return BriefCompletion(
+            brief=brief,
+            provider=self.name,
+            model=response.model,
+            input_tokens=response.usage.input_tokens,
+            output_tokens=response.usage.output_tokens,
+            duration_ms=elapsed,
+            request_id=response._request_id,
+        )
+
 
 _override: Decomposer | None = None
 
 
 _interpreter_override: Interpreter | None = None
 _card_writer_override: CardWriter | None = None
+_brief_writer_override: BriefWriter | None = None
 
 
 def set_decomposer(decomposer: Decomposer | None) -> None:
@@ -253,12 +288,18 @@ def set_card_writer(writer: CardWriter | None) -> None:
     _card_writer_override = writer
 
 
+def set_brief_writer(writer: BriefWriter | None) -> None:
+    global _brief_writer_override
+    _brief_writer_override = writer
+
+
 def configured() -> bool:
     key = get_settings().anthropic_api_key
     return (
         _override is not None
         or _interpreter_override is not None
         or _card_writer_override is not None
+        or _brief_writer_override is not None
         or bool(key and key.get_secret_value())
     )
 
@@ -278,6 +319,12 @@ def get_interpreter() -> Interpreter:
 def get_card_writer() -> CardWriter:
     if _card_writer_override is not None:
         return _card_writer_override
+    return _configured_claude()
+
+
+def get_brief_writer() -> BriefWriter:
+    if _brief_writer_override is not None:
+        return _brief_writer_override
     return _configured_claude()
 
 

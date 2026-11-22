@@ -99,9 +99,18 @@ def streak(rule: RuleLike, counts: Counts, start: date, today: date) -> int:
     return run
 
 
-def adherence(rule: RuleLike, counts: Counts, start: date, today: date, days: int) -> float | None:
+def adherence(
+    rule: RuleLike,
+    counts: Counts,
+    start: date,
+    today: date,
+    days: int,
+    now: date | None = None,
+) -> float | None:
     """Share of the last `days` days (from the habit's start) kept. None when nothing was
-    due yet in the window."""
+    due yet in the window. `today` ends the window; `now` (default: `today`) is the real
+    today, so a past window's last week and last day count as closed."""
+    now = now or today
     lo = max(start, today - timedelta(days=days - 1))
     if lo > today:
         return None
@@ -114,7 +123,7 @@ def adherence(rule: RuleLike, counts: Counts, start: date, today: date, days: in
             first, last = max(ws, lo), min(ws + timedelta(days=6), today)
             hit = sum(1 for x in _days(first, last) if is_done(rule, counts, x))
             # The current week is still open: only what's been done counts.
-            open_week = ws == week_start(today)
+            open_week = ws == week_start(now)
             need = min(n, hit) if open_week else min(n, (last - first).days + 1)
             done += min(hit, need)
             due += need
@@ -124,7 +133,7 @@ def adherence(rule: RuleLike, counts: Counts, start: date, today: date, days: in
             if not scheduled_on(rule, d):
                 continue
             hit = is_done(rule, counts, d)
-            if d == today and not hit:
+            if d == now and not hit:
                 continue
             due += 1
             done += hit

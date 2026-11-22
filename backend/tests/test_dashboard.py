@@ -16,7 +16,7 @@ async def test_today_empty(client: AsyncClient) -> None:
     assert body["date"] == str(datetime.now(IST).date())
     assert body["progress"] == {"completed": 0, "total": 0}
     assert body["free_minutes_left"] == 0  # no availability windows yet
-    assert [w["id"] for w in body["layout"]["widgets"]][:2] == ["progress", "agenda"]
+    assert [w["id"] for w in body["layout"]["widgets"]][:3] == ["briefing", "progress", "agenda"]
 
 
 async def test_today_aggregates(client: AsyncClient, make: Make) -> None:

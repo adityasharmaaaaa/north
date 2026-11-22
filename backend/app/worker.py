@@ -12,9 +12,14 @@ from sqlalchemy.pool import NullPool
 
 from app.core.config import get_settings
 from app.core.logging import configure_logging
+from app.modules.finance.service import register_hooks as register_finance_hooks
+from app.modules.fitness.service import register_hooks as register_fitness_hooks
+from app.modules.habits.service import register_hooks as register_habit_hooks
+from app.modules.insights import service as insights
 from app.modules.learning import review
 from app.modules.learning.service import register_hooks as register_learning_hooks
 from app.modules.planner import replan
+from app.modules.projects.service import register_hooks as register_project_hooks
 from app.modules.sessions.service import register_hooks as register_session_hooks
 from app.modules.tasks.service import register_hooks as register_task_hooks
 
@@ -23,6 +28,11 @@ configure_logging(settings.log_json)
 register_task_hooks()
 register_session_hooks()
 register_learning_hooks()
+# Goal health (briefings) reads habits, fitness and finance through their hooks.
+register_habit_hooks()
+register_project_hooks()
+register_fitness_hooks()
+register_finance_hooks()
 
 celery_app = Celery("command_center", broker=settings.redis_url)
 celery_app.conf.update(
@@ -39,6 +49,9 @@ celery_app.conf.update(
         },
         # Revise tasks appear 3 days ahead, so hourly is plenty; it is idempotent.
         "revision-tasks-hourly": {"task": "learning.ensure_revision_tasks", "schedule": 3600.0},
+        # Hourly, in each user's own timezone: the morning briefing from 06:00 and the weekly
+        # review on the evening of the week's last day. Idempotent; needs an API key.
+        "briefings-hourly": {"task": "insights.prepare_all", "schedule": 3600.0},
     },
 )
 
@@ -75,3 +88,19 @@ def ensure_revision_tasks() -> dict[str, int]:
 ensure_revision_tasks_task: Any = celery_app.task(name="learning.ensure_revision_tasks")(
     ensure_revision_tasks
 )
+
+
+async def _prepare_briefings() -> dict[str, int]:
+    engine = create_async_engine(get_settings().database_url, poolclass=NullPool)
+    try:
+        return await insights.prepare_all(async_sessionmaker(engine, expire_on_commit=False))
+    finally:
+        await engine.dispose()
+
+
+def prepare_briefings() -> dict[str, int]:
+    """Write the morning briefing and the weekly review ahead of time."""
+    return asyncio.run(_prepare_briefings())
+
+
+prepare_briefings_task: Any = celery_app.task(name="insights.prepare_all")(prepare_briefings)

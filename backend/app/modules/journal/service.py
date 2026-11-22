@@ -4,6 +4,7 @@ real tasks. The day's summary (tasks done, focus minutes, habits, workouts) is r
 modules' tables and never copied. Streaks and trends are computed on read."""
 
 import uuid
+from dataclasses import dataclass
 from datetime import date, timedelta
 
 import sqlalchemy as sa
@@ -176,6 +177,38 @@ async def _all_days(db: AsyncSession, user_id: uuid.UUID) -> set[date]:
 def _avg(values: list[int | None]) -> float | None:
     vals = [v for v in values if v is not None]
     return round(sum(vals) / len(vals), 2) if vals else None
+
+
+@dataclass(frozen=True)
+class PeriodJournal:
+    entries: int
+    avg_mood: float | None
+    avg_energy: float | None
+    # The "challenges" field of each entry that has one, oldest first.
+    challenges: list[str]
+
+
+async def period(db: AsyncSession, user_id: uuid.UUID, first: date, last: date) -> PeriodJournal:
+    """Entries, mood and energy over the local days [first, last] (weekly reviews)."""
+    rows = list(
+        (
+            await db.scalars(
+                sa.select(JournalEntry)
+                .where(
+                    JournalEntry.user_id == user_id,
+                    JournalEntry.day >= first,
+                    JournalEntry.day <= last,
+                )
+                .order_by(JournalEntry.day)
+            )
+        ).all()
+    )
+    return PeriodJournal(
+        entries=len(rows),
+        avg_mood=_avg([e.mood for e in rows]),
+        avg_energy=_avg([e.energy for e in rows]),
+        challenges=[e.challenges.strip() for e in rows if e.challenges and e.challenges.strip()],
+    )
 
 
 async def insights(db: AsyncSession, user: users.User, days: int = INSIGHT_DAYS) -> JournalInsights:

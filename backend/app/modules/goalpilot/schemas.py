@@ -293,3 +293,24 @@ class CardDraftOut(Schema):
     ai_run_id: uuid.UUID
     topic_id: uuid.UUID
     cards: list[DraftCard]
+
+
+# --- briefings and reviews (P5.1) --------------------------------------------------------
+
+
+class LlmSuggestion(BaseModel):
+    text: str = Field(description="One realistic adjustment, a single sentence")
+    action: Literal["none", "plan", "what_if", "review_cards", "goal", "journal"] = Field(
+        description="Where the user can act on it: plan = open the planner, what_if = try "
+        "it as a what-if, review_cards = the review queue, goal = open the goal, journal = "
+        "write in the journal, none = nothing to open"
+    )
+    goal: str | None = Field(
+        default=None, description="Key of the goal it concerns (g1, g2, …), when action is goal"
+    )
+
+
+class LlmBrief(BaseModel):
+    headline: str = Field(description="One sentence: what matters most")
+    body: str = Field(description="Short markdown: 2 to 5 bullets or very short paragraphs")
+    suggestions: list[LlmSuggestion] = Field(description="0 to 3 realistic adjustments")

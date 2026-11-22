@@ -65,6 +65,7 @@ name = "Module layering (higher may import lower, never the reverse)"
 type = "layers"
 containers = ["app.modules"]
 layers = [
+    "insights",
     "dashboard",
     "goalpilot",
     "planner",

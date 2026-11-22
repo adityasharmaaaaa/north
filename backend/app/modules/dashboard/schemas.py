@@ -17,6 +17,7 @@ from app.modules.tasks.schemas import TaskOut
 from app.shared.schemas import Schema
 
 WidgetId = Literal[
+    "briefing",
     "progress",
     "agenda",
     "overdue",
@@ -35,6 +36,7 @@ WidgetId = Literal[
     "finance",
 ]
 WIDGET_IDS: list[WidgetId] = [
+    "briefing",
     "progress",
     "agenda",
     "needs_review",

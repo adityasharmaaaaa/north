@@ -204,6 +204,35 @@ async def _all_goals(db: AsyncSession, user_id: uuid.UUID) -> list[Goal]:
     return list(rows.all())
 
 
+async def completed_between(
+    db: AsyncSession, user_id: uuid.UUID, start: datetime, end: datetime
+) -> tuple[list[str], list[str]]:
+    """Titles of the goals and the milestones completed in [start, end), oldest first."""
+    done_goals = await db.scalars(
+        sa.select(Goal.title)
+        .where(
+            Goal.user_id == user_id,
+            Goal.deleted_at.is_(None),
+            Goal.completed_at >= start,
+            Goal.completed_at < end,
+        )
+        .order_by(Goal.completed_at)
+    )
+    done_milestones = await db.scalars(
+        sa.select(Milestone.title)
+        .join(Goal, Goal.id == Milestone.goal_id)
+        .where(
+            Milestone.user_id == user_id,
+            Milestone.deleted_at.is_(None),
+            Goal.deleted_at.is_(None),
+            Milestone.completed_at >= start,
+            Milestone.completed_at < end,
+        )
+        .order_by(Milestone.completed_at)
+    )
+    return list(done_goals.all()), list(done_milestones.all())
+
+
 # --- read model ------------------------------------------------------------------------
 
 

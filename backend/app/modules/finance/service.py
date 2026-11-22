@@ -958,6 +958,31 @@ async def _spent_by_category(
     return {c: int(v) for c, v in rows.all()}
 
 
+async def period_totals(
+    db: AsyncSession, user: users.User, first: date, last: date
+) -> tuple[int, int, list[CategorySpend]]:
+    """Income, spending and spending by category over the local days [first, last]
+    (weekly and monthly reviews). Transfers are neither."""
+    rows = await db.execute(
+        sa.select(Transaction.kind, sa.func.sum(Transaction.amount_paise))
+        .where(
+            Transaction.user_id == user.id,
+            Transaction.day >= first,
+            Transaction.day <= last,
+            Transaction.kind != TxnKind.transfer,
+        )
+        .group_by(Transaction.kind)
+    )
+    totals = {kind: int(v) for kind, v in rows.all()}
+    spent = await _spent_by_category(db, user.id, first, last)
+    names = {c.id: c.name for c in await _categories(db, user.id)}
+    return (
+        totals.get(TxnKind.income, 0),
+        totals.get(TxnKind.expense, 0),
+        _category_spend(spent, names),
+    )
+
+
 def _category_spend(
     spent: dict[uuid.UUID | None, int], names: dict[uuid.UUID, str]
 ) -> list[CategorySpend]:

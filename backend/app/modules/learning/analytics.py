@@ -15,6 +15,7 @@ topics completed, confidence, card retention and review adherence:
 import uuid
 from collections import defaultdict
 from collections.abc import Iterable
+from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -101,6 +102,55 @@ async def week_minutes(db: AsyncSession, user: users.User) -> int:
     start, _ = day_bounds(week_start(today, settings.week_starts_on), user.timezone)
     _, end = day_bounds(today, user.timezone)
     return sum(m for _, m, _ in await _study_rows(db, user.id, start, end))
+
+
+@dataclass(frozen=True)
+class PeriodLearning:
+    minutes: int
+    # (subject name, minutes), most studied first.
+    by_subject: list[tuple[str, int]]
+    topics_completed: list[str]
+    card_reviews: int
+
+
+async def period(
+    db: AsyncSession, user_id: uuid.UUID, start: datetime, end: datetime
+) -> PeriodLearning:
+    """Study time, topics completed and card reviews in [start, end) (weekly reviews)."""
+    per_subject: dict[uuid.UUID, int] = defaultdict(int)
+    for _, minutes, subject_id in await _study_rows(db, user_id, start, end):
+        per_subject[subject_id] += minutes
+    rows = await db.execute(
+        sa.select(Subject.id, Subject.name).where(Subject.id.in_(list(per_subject)))
+    )
+    names: dict[uuid.UUID, str] = {sid: name for sid, name in rows.all()}
+    done = await db.scalars(
+        sa.select(Topic.title)
+        .where(
+            Topic.user_id == user_id,
+            Topic.status == TopicStatus.completed,
+            Topic.completed_at >= start,
+            Topic.completed_at < end,
+        )
+        .order_by(Topic.completed_at)
+    )
+    reviews = await db.scalar(
+        sa.select(sa.func.count()).where(
+            CardReview.user_id == user_id,
+            CardReview.reviewed_at >= start,
+            CardReview.reviewed_at < end,
+        )
+    )
+    by_subject = sorted(
+        ((names.get(sid, "Subject"), m) for sid, m in per_subject.items() if m),
+        key=lambda x: -x[1],
+    )
+    return PeriodLearning(
+        minutes=sum(per_subject.values()),
+        by_subject=by_subject,
+        topics_completed=list(done.all()),
+        card_reviews=int(reviews or 0),
+    )
 
 
 async def analytics(db: AsyncSession, user: users.User, weeks: int) -> LearningAnalytics:
