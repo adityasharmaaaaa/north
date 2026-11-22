@@ -35,7 +35,7 @@ export const NAV: NavItem[] = [
   { label: "Learning OS", href: "/learning", icon: GraduationCap },
   { label: "Deep Work", href: "/focus", icon: Timer },
   { label: "Habits", href: "/habits", icon: ListChecks },
-  { label: "Projects", href: "/projects", icon: FolderKanban, phase: 4 },
+  { label: "Projects", href: "/projects", icon: FolderKanban },
   { label: "Fitness", href: "/fitness", icon: Dumbbell, phase: 4 },
   { label: "Finance", href: "/finance", icon: Wallet, phase: 4 },
   { label: "Knowledge Hub", href: "/knowledge", icon: BookOpen, phase: 4 },

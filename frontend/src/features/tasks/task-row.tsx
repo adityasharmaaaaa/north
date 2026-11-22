@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarClock, Repeat } from "lucide-react";
+import { Bug, CalendarClock, Repeat } from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -46,6 +46,11 @@ export function TaskMeta({ task, compact }: { task: S["TaskOut"]; compact?: bool
   const tz = useTimezone();
   return (
     <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
+      {task.kind === "bug" ? (
+        <Badge tone="danger">
+          <Bug className="size-3" aria-hidden /> Bug
+        </Badge>
+      ) : null}
       {task.priority !== "medium" ? (
         <Badge tone={PRIORITY_TONE[task.priority]}>{titleCase(task.priority)}</Badge>
       ) : null}
@@ -57,6 +62,7 @@ export function TaskMeta({ task, compact }: { task: S["TaskOut"]; compact?: bool
         </span>
       ) : null}
       {task.recurrence_rule ? <Repeat className="size-3" aria-label="Repeats" /> : null}
+      {!compact && task.project ? <span className="truncate">▦ {task.project.name}</span> : null}
       {!compact && task.goal ? <span className="truncate">◎ {task.goal.title}</span> : null}
       {!compact && task.milestone_title ? <span className="truncate">› {task.milestone_title}</span> : null}
       {task.subtask_count ? (

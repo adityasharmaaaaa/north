@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { useAreas } from "@/features/me/api";
+import { ProjectSelect } from "@/features/projects/project-select";
 import { GOAL_STATUSES, HORIZONS, PRIORITIES } from "@/features/shared/options";
 import type { S } from "@/lib/api/client";
 import { titleCase } from "@/lib/utils";
@@ -21,6 +22,7 @@ type Draft = {
   priority: S["Priority"];
   parent_goal_id: string;
   area_id: string;
+  project_id: string;
   start_date: string;
   target_date: string;
   progress_mode: S["ProgressMode"];
@@ -43,6 +45,7 @@ function initial(goal?: S["GoalOut"], parentId?: string | null): Draft {
     priority: goal?.priority ?? "medium",
     parent_goal_id: goal?.parent_goal_id ?? parentId ?? "",
     area_id: goal?.area_id ?? "",
+    project_id: goal?.project_id ?? "",
     start_date: goal?.start_date ?? "",
     target_date: goal?.target_date ?? "",
     progress_mode: goal?.progress_mode ?? "tasks",
@@ -109,6 +112,7 @@ function GoalForm({
       priority: d.priority,
       parent_goal_id: d.parent_goal_id || null,
       area_id: d.area_id || null,
+      project_id: d.project_id || null,
       start_date: d.start_date || null,
       target_date: d.target_date || null,
       progress_mode: d.progress_mode,
@@ -210,6 +214,9 @@ function GoalForm({
             </option>
           ))}
         </Select>
+      </Field>
+      <Field id="g-project" label="Project">
+        <ProjectSelect id="g-project" value={d.project_id} onChange={(v) => set("project_id", v)} />
       </Field>
       <Field id="g-mode" label="Measure progress by">
         <Select

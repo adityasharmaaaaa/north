@@ -26,6 +26,7 @@ import { EmptyState, ErrorNote, Skeleton } from "@/components/ui/feedback";
 import { ProgressBar } from "@/components/ui/progress";
 import { GoalCard } from "@/features/goals/goal-bits";
 import { HabitLine } from "@/features/habits/habit-check";
+import { ProjectDot } from "@/features/projects/project-bits";
 import { PendingPlanBanner } from "@/features/planner/pending-plan";
 import { useCompleteTask } from "@/features/tasks/complete";
 import { SessionLine } from "@/features/tasks/session-list";
@@ -143,6 +144,7 @@ export function Dashboard() {
       </Panel>
     ),
     habits: <HabitsPanel habits={data.habits} />,
+    projects: <ProjectsPanel projects={data.projects ?? []} />,
     review: <ReviewPanel review={data.review} />,
     goals: (
       <Panel
@@ -226,6 +228,41 @@ export function Dashboard() {
       <CustomizeDialog open={customizing} onOpenChange={setCustomizing} layout={data.layout} />
       {dialog}
     </div>
+  );
+}
+
+/** "Active projects": progress, open bugs and this week's hours; hidden when there are none. */
+function ProjectsPanel({ projects }: { projects: S["ProjectOut"][] }) {
+  if (!projects.length) return null;
+  return (
+    <Panel
+      title="Active projects"
+      action={
+        <Link href="/projects" className="text-xs text-accent hover:underline">
+          All projects
+        </Link>
+      }
+    >
+      <ul className="space-y-3">
+        {projects.slice(0, 5).map((p) => (
+          <li key={p.id}>
+            <Link href={`/projects/${p.id}`} className="block rounded-md hover:bg-surface-2/60">
+              <div className="mb-1 flex items-center justify-between gap-2 text-sm">
+                <span className="flex min-w-0 items-center gap-2">
+                  <ProjectDot color={p.color} />
+                  <span className="truncate">{p.name}</span>
+                </span>
+                <span className="shrink-0 text-xs text-muted tabular-nums">
+                  {p.open_bugs ? `${p.open_bugs} ${p.open_bugs === 1 ? "bug" : "bugs"} · ` : ""}
+                  {minutesLabel(p.minutes_this_week)} this week
+                </span>
+              </div>
+              <ProgressBar value={p.progress} label={`${p.name} progress`} />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Panel>
   );
 }
 

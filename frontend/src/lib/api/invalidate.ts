@@ -4,8 +4,18 @@ import type { QueryClient } from "@tanstack/react-query";
  * (progress, planned vs actual, the feed, the dashboard), so a write refreshes them all. */
 export function invalidatePlanning(qc: QueryClient) {
   return Promise.all(
-    ["tasks", "task", "goals", "goal", "calendar", "sessions", "dashboard", "activity", "proposals"].map((k) =>
-      qc.invalidateQueries({ queryKey: [k] }),
-    ),
+    [
+      "tasks",
+      "task",
+      "goals",
+      "goal",
+      "projects",
+      "project",
+      "calendar",
+      "sessions",
+      "dashboard",
+      "activity",
+      "proposals",
+    ].map((k) => qc.invalidateQueries({ queryKey: [k] })),
   );
 }

@@ -138,5 +138,33 @@ for (const scheme of ["light", "dark"] as const) {
     await page.goto("/learning/insights");
     await expect(page.getByRole("heading", { name: "Hours per subject" })).toBeVisible();
     await audit(page, `${scheme} /learning/insights`);
+
+    // Projects: empty list, the form, then a project with a dated bug (board, list, timeline)
+    // and the dashboard widget.
+    await page.goto("/projects");
+    await expect(page.getByText("No projects yet")).toBeVisible();
+    await audit(page, `${scheme} /projects empty`);
+    await page.getByRole("button", { name: "New project" }).first().click();
+    await page.getByLabel("Name").fill("Command Center");
+    await page.getByLabel(/Tech stack/).fill("Next.js, FastAPI");
+    await audit(page, `${scheme} /projects form`);
+    await page.getByRole("button", { name: "Create project" }).click();
+    await expect(page.getByRole("heading", { name: "Command Center" })).toBeVisible();
+    await page.getByRole("button", { name: "Bug" }).click();
+    await page.getByLabel("Title").fill("Login loops");
+    await page.getByLabel("Due date").fill(new Date().toISOString().slice(0, 10));
+    await page.getByRole("button", { name: "Create task" }).click();
+    await expect(page.getByText("Login loops").first()).toBeVisible();
+    await audit(page, `${scheme} /projects/[id] board`);
+    await page.getByRole("tab", { name: "List" }).click();
+    await audit(page, `${scheme} /projects/[id] list`);
+    await page.getByRole("tab", { name: "Timeline" }).click();
+    await expect(page.getByRole("button", { name: /Login loops/ })).toBeVisible();
+    await audit(page, `${scheme} /projects/[id] timeline`);
+    await page.goto("/projects");
+    await audit(page, `${scheme} /projects`);
+    await page.goto("/dashboard");
+    await expect(page.getByRole("link", { name: "All projects" })).toBeVisible();
+    await audit(page, `${scheme} /dashboard with projects`);
   });
 }

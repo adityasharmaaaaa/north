@@ -7,6 +7,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { useGoal, useGoals } from "@/features/goals/api";
 import { TopicSelect } from "@/features/learning/topic-select";
+import { ProjectSelect } from "@/features/projects/project-select";
 import { useAreas, useTags, useTimezone } from "@/features/me/api";
 import { PRIORITIES, TASK_STATUSES } from "@/features/shared/options";
 import { RecurrenceField } from "@/features/shared/recurrence-field";
@@ -21,6 +22,8 @@ export interface TaskDefaults {
   milestone_id?: string | null;
   parent_task_id?: string | null;
   topic_id?: string | null;
+  project_id?: string | null;
+  kind?: S["TaskKind"];
   status?: S["TaskStatus"];
 }
 
@@ -33,6 +36,8 @@ type Draft = {
   milestone_id: string;
   area_id: string;
   topic_id: string;
+  project_id: string;
+  kind: S["TaskKind"];
   due_date: string;
   due_time: string;
   due_all_day: boolean;
@@ -55,6 +60,8 @@ function initial(task: S["TaskOut"] | undefined, defaults: TaskDefaults, tz: str
     milestone_id: task?.milestone_id ?? defaults.milestone_id ?? "",
     area_id: task?.area_id ?? "",
     topic_id: task?.topic_id ?? defaults.topic_id ?? "",
+    project_id: task?.project_id ?? defaults.project_id ?? "",
+    kind: task?.kind ?? defaults.kind ?? "task",
     due_date: due.slice(0, 10),
     due_time: task?.due_all_day ? "" : due.slice(11, 16),
     due_all_day: task?.due_all_day ?? false,
@@ -132,6 +139,8 @@ function TaskForm({
       milestone_id: d.milestone_id || null,
       area_id: d.area_id || null,
       topic_id: d.topic_id || null,
+      project_id: d.project_id || null,
+      kind: d.kind,
       due_at: dueAt(),
       due_all_day: allDay,
       estimated_minutes: d.estimated_minutes ? Number(d.estimated_minutes) : null,
@@ -257,6 +266,15 @@ function TaskForm({
           <option value="low">Low</option>
           <option value="medium">Medium</option>
           <option value="high">High</option>
+        </Select>
+      </Field>
+      <Field id="t-project" label="Project">
+        <ProjectSelect id="t-project" value={d.project_id} onChange={(v) => set("project_id", v)} />
+      </Field>
+      <Field id="t-kind" label="Kind">
+        <Select id="t-kind" value={d.kind} onChange={(e) => set("kind", e.target.value as S["TaskKind"])}>
+          <option value="task">Task</option>
+          <option value="bug">Bug</option>
         </Select>
       </Field>
       <Field id="t-topic" label="Learning topic">

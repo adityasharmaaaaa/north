@@ -31,8 +31,22 @@ import { groupByStatus, placeCard, type Columns } from "./board";
 import { useCompleteTask } from "./complete";
 import { TaskMeta } from "./task-row";
 
-export function KanbanBoard({ onOpen, goalId }: { onOpen: (id: string) => void; goalId?: string }) {
-  const { data, isLoading } = useTasks({ status: [...BOARD_COLUMNS], top_level: true, goal_id: goalId, limit: 500 });
+export function KanbanBoard({
+  onOpen,
+  goalId,
+  projectId,
+}: {
+  onOpen: (id: string) => void;
+  goalId?: string;
+  projectId?: string;
+}) {
+  const { data, isLoading } = useTasks({
+    status: [...BOARD_COLUMNS],
+    top_level: true,
+    goal_id: goalId,
+    project_id: projectId,
+    limit: 500,
+  });
   const server = useMemo(() => groupByStatus(data?.items ?? [], BOARD_COLUMNS), [data]);
   const [optimistic, setOptimistic] = useState<{ base: Columns; cols: Columns } | null>(null);
   // Optimistic columns apply only until fresh server data replaces what they were based on.
@@ -72,7 +86,7 @@ export function KanbanBoard({ onOpen, goalId }: { onOpen: (id: string) => void; 
             status={status}
             tasks={columns[status] ?? []}
             onOpen={onOpen}
-            onAdd={() => add.task({ status, goal_id: goalId })}
+            onAdd={() => add.task({ status, goal_id: goalId, project_id: projectId })}
           />
         ))}
       </div>
@@ -124,23 +138,28 @@ function Column({
 function Card({ task, onOpen }: { task: S["TaskOut"]; onOpen: (id: string) => void }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: task.id });
   return (
+    // The drag handle (role="button" from dnd-kit) sits inside the <li>, so the list stays a list.
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      {...attributes}
-      {...listeners}
-      onClick={() => onOpen(task.id)}
-      onKeyDown={(e) => {
-        listeners?.onKeyDown?.(e);
-        if (e.key === "Enter") onOpen(task.id);
-      }}
-      className={cn(
-        "cursor-grab rounded-md border border-border bg-surface p-3 shadow-xs hover:border-accent/40 active:cursor-grabbing",
-        isDragging && "z-10 opacity-70 shadow-lg",
-      )}
+      className={cn("relative", isDragging && "z-10")}
     >
-      <p className={cn("mb-1.5 text-sm", task.status === "completed" && "text-muted line-through")}>{task.title}</p>
-      <TaskMeta task={task} compact />
+      <div
+        {...attributes}
+        {...listeners}
+        onClick={() => onOpen(task.id)}
+        onKeyDown={(e) => {
+          listeners?.onKeyDown?.(e);
+          if (e.key === "Enter") onOpen(task.id);
+        }}
+        className={cn(
+          "cursor-grab rounded-md border border-border bg-surface p-3 shadow-xs hover:border-accent/40 active:cursor-grabbing",
+          isDragging && "opacity-70 shadow-lg",
+        )}
+      >
+        <p className={cn("mb-1.5 text-sm", task.status === "completed" && "text-muted line-through")}>{task.title}</p>
+        <TaskMeta task={task} compact />
+      </div>
     </li>
   );
 }

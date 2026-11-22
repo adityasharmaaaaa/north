@@ -12,6 +12,7 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { EmptyState, ErrorNote, PageHeader, Skeleton } from "@/components/ui/feedback";
 import { Field, Select } from "@/components/ui/input";
 import { useGoal } from "@/features/goals/api";
+import { useProject } from "@/features/projects/api";
 import { useTimezone } from "@/features/me/api";
 import { ApiError, errorMessage } from "@/lib/api/client";
 import { fmtDate, fmtRelative, fmtTime } from "@/lib/time";
@@ -30,6 +31,8 @@ export function PlannerView() {
   const router = useRouter();
   const goalId = params.get("goal");
   const goal = useGoal(goalId ?? "");
+  const projectId = goalId ? null : params.get("project");
+  const project = useProject(projectId);
   const [days, setDays] = useState(7);
   const [selected, setSelected] = useState<string | null>(null);
   const list = useProposals();
@@ -40,7 +43,7 @@ export function PlannerView() {
 
   const generate = () =>
     m.propose.mutate(
-      { days, goal_id: goalId ?? undefined },
+      { days, goal_id: goalId ?? undefined, project_id: projectId ?? undefined },
       {
         onSuccess: (p) => setSelected(p.id),
         onError: (e) => toast.error(errorMessage(e)),
@@ -83,9 +86,12 @@ export function PlannerView() {
             </Select>
           </Field>
           <div className="min-w-0 flex-1 text-sm text-muted">
-            {goalId ? (
+            {goalId || projectId ? (
               <span className="inline-flex items-center gap-2">
-                Only tasks from <span className="font-medium text-text">{goal.data?.title ?? "this goal"}</span>
+                Only tasks from{" "}
+                <span className="font-medium text-text">
+                  {goalId ? (goal.data?.title ?? "this goal") : (project.data?.name ?? "this project")}
+                </span>
                 <button
                   className="rounded p-0.5 hover:bg-surface-2 hover:text-text"
                   aria-label="Plan all tasks instead"
