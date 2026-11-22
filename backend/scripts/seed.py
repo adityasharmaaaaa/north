@@ -41,6 +41,7 @@ from app.modules.habits.models import Habit, HabitLog
 from app.modules.habits.schemas import HabitCreate
 from app.modules.journal import service as journal
 from app.modules.journal.schemas import JournalIn
+from app.modules.knowledge import service as knowledge
 from app.modules.notes import service as notes
 from app.modules.notes.schemas import FolderIn, NoteCreate
 from app.modules.sessions import service as sessions
@@ -63,6 +64,8 @@ async def seed(reset: bool) -> None:
     load_all_models()
     tasks.register_hooks()
     sessions.register_hooks()
+    # Demo notes and journal entries land in the knowledge index as they are written.
+    knowledge.register_hooks()
     async with get_sessionmaker()() as db:
         existing = await users.get_user_by_email(db, EMAIL)
         if existing and not reset:

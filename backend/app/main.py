@@ -20,6 +20,8 @@ from app.modules.habits.router import router as habits_router
 from app.modules.habits.service import register_hooks as register_habit_hooks
 from app.modules.insights.router import router as insights_router
 from app.modules.journal.router import router as journal_router
+from app.modules.knowledge.router import router as knowledge_router
+from app.modules.knowledge.service import register_hooks as register_knowledge_hooks
 from app.modules.learning.router import router as learning_router
 from app.modules.learning.service import register_hooks as register_learning_hooks
 from app.modules.notes.router import router as notes_router
@@ -48,6 +50,8 @@ def create_app() -> FastAPI:
     register_project_hooks()
     register_fitness_hooks()
     register_finance_hooks()
+    # Notes and the journal re-index through app.shared.indexing.
+    register_knowledge_hooks()
 
     app = FastAPI(
         title="Personal OS API",
@@ -81,6 +85,7 @@ def create_app() -> FastAPI:
         finance_router,
         notes_router,
         journal_router,
+        knowledge_router,
         planner_router,
         goalpilot_router,
         dashboard_router,

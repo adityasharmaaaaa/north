@@ -22,4 +22,12 @@ mv "$file.partial" "$file"
 pg_restore --list "$file" > /dev/null   # sanity check: the archive is readable
 echo "$(date -u +%FT%TZ) wrote $file ($(du -h "$file" | cut -f1))"
 
-find "$dir" -name 'command_center-*.dump' -type f -mtime +"$keep" -print -delete
+# Uploaded documents live on disk (DATA_DIR, default backend/data), not in Postgres.
+data="${DATA_DIR:-$(dirname "$0")/../backend/data}"
+if [ -d "$data" ]; then
+  tar -czf "$dir/command_center-files-$stamp.tar.gz.partial" -C "$data" .
+  mv "$dir/command_center-files-$stamp.tar.gz.partial" "$dir/command_center-files-$stamp.tar.gz"
+  echo "$(date -u +%FT%TZ) wrote $dir/command_center-files-$stamp.tar.gz"
+fi
+
+find "$dir" \( -name 'command_center-*.dump' -o -name 'command_center-files-*.tar.gz' \) -type f -mtime +"$keep" -print -delete

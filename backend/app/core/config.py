@@ -1,4 +1,6 @@
 from functools import lru_cache
+from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -30,6 +32,18 @@ class Settings(BaseSettings):
     # Background jobs (Celery). Redis is the broker; beat runs re-planning on this interval.
     redis_url: str = "redis://localhost:6379/0"
     replan_interval_minutes: int = Field(default=30, ge=5, le=24 * 60)
+    # Knowledge index (P5.2). Uploaded files live on disk under DATA_DIR/documents (back it up
+    # beside pg_dump). Embeddings run locally with fastembed; `hash` is a deterministic
+    # lexical stand-in for tests and machines that can't download the model.
+    data_dir: Path = Path("data")
+    max_upload_mb: int = Field(default=25, ge=1, le=200)
+    embedder: Literal["fastembed", "hash"] = "fastembed"
+    embedding_model: str = "BAAI/bge-small-en-v1.5"
+    # Assistant (P5.3). Per-turn limits on the tool loop.
+    assistant_model: str = "claude-opus-5-5"
+    assistant_max_tool_calls: int = Field(default=8, ge=1, le=20)
+    assistant_max_tokens: int = Field(default=8000, ge=1000, le=64000)
+    assistant_timeout_seconds: float = 120.0
 
 
 @lru_cache

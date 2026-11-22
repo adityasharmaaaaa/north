@@ -22,3 +22,6 @@ frontend/*.tsbuildinfo
 frontend/next-env.d.ts
 frontend/playwright-report/
 frontend/test-results/
+
+# knowledge index: uploaded documents (backed up beside pg_dump)
+backend/data/

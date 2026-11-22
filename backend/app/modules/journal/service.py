@@ -34,7 +34,9 @@ from app.modules.sessions import service as sessions
 from app.modules.tasks import service as tasks
 from app.modules.tasks.schemas import TaskOut
 from app.modules.users import service as users
+from app.shared import indexing
 from app.shared.enums import ActivityAction, Actor
+from app.shared.indexing import IndexSource, SourceKind
 
 __all__ = ["streaks"]
 
@@ -276,6 +278,29 @@ async def _record(
     )
 
 
+def _index_source(e: JournalEntry) -> IndexSource:
+    """The entry's reflection as markdown, one heading per field, for the knowledge index."""
+    parts = [
+        f"## {field.capitalize()}\n\n{text.strip()}"
+        for field in TEXT_FIELDS
+        if (text := getattr(e, field)) and text.strip()
+    ]
+    return IndexSource(
+        kind=SourceKind.journal,
+        id=e.id,
+        user_id=e.user_id,
+        title=f"Journal {e.day:%d %b %Y}",
+        text="\n\n".join(parts),
+        day=e.day,
+        active=bool(parts),
+    )
+
+
+async def index_sources(db: AsyncSession, user_id: uuid.UUID) -> list[IndexSource]:
+    rows = await db.scalars(sa.select(JournalEntry).where(JournalEntry.user_id == user_id))
+    return [_index_source(e) for e in rows.all()]
+
+
 def _is_empty(data: JournalIn) -> bool:
     return all(getattr(data, f) is None for f in ENTRY_FIELDS) and not data.priority_task_ids
 
@@ -327,6 +352,8 @@ async def put_entry(
             [str(t) for t in data.priority_task_ids],
         ]
     await db.flush()
+    if action == ActivityAction.created or {*TEXT_FIELDS} & changes.keys():
+        await indexing.changed(db, _index_source(e))
     if changes:
         # Reflection text stays out of the log; only which fields changed.
         logged: dict[str, list[object]] = {
@@ -344,5 +371,6 @@ async def delete_entry(
     await _record(
         db, user.id, e.id, ActivityAction.deleted, {"day": [e.day.isoformat(), None]}, actor
     )
+    await indexing.removed(db, user.id, SourceKind.journal, e.id)
     await db.delete(e)
     await db.flush()

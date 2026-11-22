@@ -10,11 +10,15 @@ dependencies = [
     "asyncpg>=0.32.0",
     "celery[redis]>=5.5",
     "fastapi>=0.165.0",
+    "fastembed>=0.9.1",
     "fsrs>=6.3.3,<7",
     "ortools>=9.12",
+    "pgvector>=0.5.1",
     "pydantic-settings>=2.16.3",
     "pydantic[email]>=2.14.4",
+    "pypdf>=7.1.1",
     "python-dateutil>=4.0.0",
+    "python-multipart>=0.0.34",
     "sqlalchemy[asyncio]>=2.1.9",
     "structlog>=26.1.0",
     "tzdata>=2026.6",
@@ -54,7 +58,7 @@ plugins = ["pydantic.mypy"]
 files = ["app"]
 
 [[tool.mypy.overrides]]
-module = ["dateutil.*", "celery.*"]
+module = ["dateutil.*", "celery.*", "pgvector.*", "fastembed.*"]
 ignore_missing_imports = true
 
 [tool.importlinter]
@@ -69,6 +73,7 @@ layers = [
     "dashboard",
     "goalpilot",
     "planner",
+    "knowledge",
     "journal | notes",
     "learning | habits | projects | fitness | finance",
     "sessions",

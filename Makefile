@@ -4,7 +4,7 @@ DB_URL ?= postgresql+asyncpg://localhost:5432/command_center
 BACKEND := cd backend &&
 FRONTEND := cd frontend &&
 
-.PHONY: install dev api web worker redis up down migrate revision seed test test-backend test-frontend e2e lint format gen-client backup check
+.PHONY: install dev api web worker redis up down migrate revision seed reindex test test-backend test-frontend e2e lint format gen-client backup check
 
 install:            ## install backend and frontend dependencies
 	$(BACKEND) uv sync
@@ -39,6 +39,9 @@ revision:           ## new migration: make revision m="add foo"
 
 seed:               ## demo data (demo@example.com / demo-password-123)
 	$(BACKEND) DATABASE_URL=$(DB_URL) uv run python -m scripts.seed --reset
+
+reindex:            ## rebuild the knowledge index (notes, journal, documents); unchanged chunks are kept
+	$(BACKEND) DATABASE_URL=$(DB_URL) uv run python -m scripts.reindex
 
 test: test-backend test-frontend   ## all unit/integration tests
 

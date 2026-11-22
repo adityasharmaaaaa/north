@@ -9,6 +9,8 @@ The engineering journal is the notes of kind `engineering` on a project."""
 import re
 import uuid
 from collections import defaultdict
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
 from datetime import datetime
 
 import sqlalchemy as sa
@@ -37,9 +39,11 @@ from app.modules.projects import service as projects
 from app.modules.projects.models import Project
 from app.modules.users import service as users
 from app.modules.users.schemas import TagOut
+from app.shared import indexing
 from app.shared.enums import ActivityAction, Actor, NoteKind
+from app.shared.indexing import IndexSource, SourceKind
 
-__all__ = ["parse_links", "quick_title"]
+__all__ = ["parse_links", "quick_title", "ref_hooks"]
 
 NOTE_FIELDS = ["title", "kind", "url", "folder_id", "project_id", "pinned"]
 SNIPPET_CHARS = 180
@@ -48,6 +52,20 @@ HEADLINE_OPTS = (
     f"StartSel={MARK_START}, StopSel={MARK_STOP}, MaxFragments=2, MinWords=6, MaxWords=24, "
     'FragmentDelimiter=" … "'
 )
+
+
+Similar = list[tuple[uuid.UUID, float]]
+
+
+@dataclass
+class RefHooks:
+    # Notes nearest by meaning, as (note id, similarity), registered by `knowledge`.
+    similar_notes: (
+        Callable[[AsyncSession, uuid.UUID, uuid.UUID, int], Awaitable[Similar]] | None
+    ) = None
+
+
+ref_hooks = RefHooks()
 
 _CODE = re.compile(r"```.*?(?:```|\Z)|`[^`\n]*`", re.S)
 _LINK = re.compile(r"\[\[([^\[\]\n|]{1,200})(?:\|[^\[\]\n]*)?\]\]")
@@ -215,6 +233,8 @@ async def title_suggestions(
 
 
 async def _related(db: AsyncSession, note: Note, linked_ids: set[uuid.UUID]) -> list[RelatedNote]:
+    """Notes that share tags, link either way, or (with the knowledge index) say similar
+    things. Links count double a shared tag; a close neighbour by meaning counts like one."""
     mine = sa.select(NoteTag.tag_id).where(NoteTag.note_id == note.id).scalar_subquery()
     shared_rows = await db.execute(
         sa.select(NoteTag.note_id, sa.func.count())
@@ -222,7 +242,10 @@ async def _related(db: AsyncSession, note: Note, linked_ids: set[uuid.UUID]) -> 
         .group_by(NoteTag.note_id)
     )
     shared = {r[0]: int(r[1]) for r in shared_rows}
-    ids = set(shared) | linked_ids
+    similar: dict[uuid.UUID, float] = {}
+    if ref_hooks.similar_notes is not None:
+        similar = dict(await ref_hooks.similar_notes(db, note.user_id, note.id, RELATED_LIMIT))
+    ids = set(shared) | linked_ids | set(similar)
     if not ids:
         return []
     rows = await db.scalars(
@@ -233,7 +256,7 @@ async def _related(db: AsyncSession, note: Note, linked_ids: set[uuid.UUID]) -> 
     scored = sorted(
         rows.all(),
         key=lambda n: (
-            -(shared.get(n.id, 0) + 2 * (n.id in linked_ids)),
+            -(shared.get(n.id, 0) + 2 * (n.id in linked_ids) + similar.get(n.id, 0.0)),
             -n.updated_at.timestamp(),
         ),
     )
@@ -244,6 +267,7 @@ async def _related(db: AsyncSession, note: Note, linked_ids: set[uuid.UUID]) -> 
             kind=n.kind,
             shared_tags=shared.get(n.id, 0),
             linked=n.id in linked_ids,
+            similar=n.id in similar,
         )
         for n in scored[:RELATED_LIMIT]
     ]
@@ -277,6 +301,26 @@ async def note_detail(db: AsyncSession, user: users.User, note_id: uuid.UUID) ->
     linked = {t.id for t in targets.values() if t.id != n.id} | {b.id for b in detail.backlinks}
     detail.related = await _related(db, n, linked)
     return detail
+
+
+# --- knowledge index -------------------------------------------------------------------
+
+
+def _index_source(n: Note) -> IndexSource:
+    return IndexSource(
+        kind=SourceKind.note,
+        id=n.id,
+        user_id=n.user_id,
+        title=n.title,
+        text=f"# {n.title}\n\n{n.body}" if n.body.strip() else f"# {n.title}",
+        active=n.archived_at is None,
+    )
+
+
+async def index_sources(db: AsyncSession, user_id: uuid.UUID) -> list[IndexSource]:
+    """Every note as the knowledge index sees it (for `make reindex`)."""
+    rows = await db.scalars(sa.select(Note).where(Note.user_id == user_id))
+    return [_index_source(n) for n in rows.all()]
 
 
 # --- writes ----------------------------------------------------------------------------
@@ -387,6 +431,7 @@ async def create_note(
         await _set_tags(db, user.id, n.id, data.tag_ids)
     await _set_links(db, n)
     await db.flush()
+    await indexing.changed(db, _index_source(n))
     await _record(
         db,
         user.id,
@@ -433,6 +478,8 @@ async def update_note(
     if "body" in data or "title" in data:
         await _set_links(db, n)
     await db.flush()
+    if {"body", "title", "archived_at"} & data.keys():
+        await indexing.changed(db, _index_source(n))
     if changes:
         await _record(db, user.id, "note", n.id, ActivityAction.updated, changes, actor)
     return n
@@ -445,6 +492,7 @@ async def delete_note(
     await _record(
         db, user.id, "note", n.id, ActivityAction.deleted, {"title": [n.title, None]}, actor
     )
+    await indexing.removed(db, user.id, SourceKind.note, n.id)
     await db.delete(n)
     await db.flush()
 

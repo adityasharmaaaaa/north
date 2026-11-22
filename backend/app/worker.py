@@ -16,6 +16,7 @@ from app.modules.finance.service import register_hooks as register_finance_hooks
 from app.modules.fitness.service import register_hooks as register_fitness_hooks
 from app.modules.habits.service import register_hooks as register_habit_hooks
 from app.modules.insights import service as insights
+from app.modules.knowledge.service import register_hooks as register_knowledge_hooks
 from app.modules.learning import review
 from app.modules.learning.service import register_hooks as register_learning_hooks
 from app.modules.planner import replan
@@ -33,6 +34,7 @@ register_habit_hooks()
 register_project_hooks()
 register_fitness_hooks()
 register_finance_hooks()
+register_knowledge_hooks()
 
 celery_app = Celery("command_center", broker=settings.redis_url)
 celery_app.conf.update(

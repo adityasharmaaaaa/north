@@ -108,6 +108,8 @@ class OutLink(Schema):
 class RelatedNote(NoteRef):
     shared_tags: int
     linked: bool
+    # A close neighbour by meaning (knowledge index).
+    similar: bool = False
 
 
 class NoteDetail(NoteOut):

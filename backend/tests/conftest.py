@@ -15,6 +15,9 @@ TEST_DB = os.environ.get(
 )
 os.environ["DATABASE_URL"] = TEST_DB
 os.environ["ALLOW_SIGNUP"] = "true"
+# The knowledge index: a deterministic embedder and a throwaway place for uploads.
+os.environ["EMBEDDER"] = "hash"
+os.environ["DATA_DIR"] = __import__("tempfile").mkdtemp(prefix="cc-test-data-")
 
 import pytest  # noqa: E402
 from fastapi import FastAPI  # noqa: E402
