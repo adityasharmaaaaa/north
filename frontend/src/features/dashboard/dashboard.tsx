@@ -29,6 +29,7 @@ import { SpendingSummary } from "@/features/finance/finance-panel";
 import { FitnessSummary } from "@/features/fitness/fitness-panel";
 import { GoalCard } from "@/features/goals/goal-bits";
 import { HabitLine } from "@/features/habits/habit-check";
+import { BriefingCard } from "@/features/insights/briefing-card";
 import { QuickCapture } from "@/features/notes/quick-capture";
 import { ProjectDot } from "@/features/projects/project-bits";
 import { PendingPlanBanner } from "@/features/planner/pending-plan";
@@ -68,6 +69,7 @@ export function Dashboard() {
   const hour = new TZDate(new Date(data.now), data.timezone).getHours();
   const onComplete = (id: string) => complete(id);
   const panels: Record<WidgetId, ReactNode> = {
+    briefing: <BriefingCard />,
     progress: <ProgressStat today={data} />,
     free_time: (
       <Stat
@@ -217,6 +219,7 @@ export function Dashboard() {
     ),
   };
 
+  const heroes = visibleWidgets(data.layout, "hero");
   const stats = visibleWidgets(data.layout, "stat");
   const lists = visibleWidgets(data.layout, "panel").filter((id) => panels[id]);
 
@@ -245,6 +248,12 @@ export function Dashboard() {
       </div>
 
       {data.pending_plan ? <PendingPlanBanner plan={data.pending_plan} /> : null}
+
+      {heroes.map((id) => (
+        <div key={id} className="min-w-0">
+          {panels[id]}
+        </div>
+      ))}
 
       {stats.length ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

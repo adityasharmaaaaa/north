@@ -26,7 +26,8 @@ export interface NavItem {
   phase?: number;
 }
 
-// The 13 sections from SPEC §2, plus the Phase 2 Planner, Phase 3 Habits and the Phase 4 Journal.
+// The 13 sections from SPEC §2, plus the Phase 2 Planner, Phase 3 Habits, the Phase 4 Journal
+// and the Phase 5 weekly and monthly reviews.
 export const NAV: NavItem[] = [
   { label: "Command Center", href: "/dashboard", icon: LayoutDashboard },
   { label: "GoalPilot", href: "/goals", icon: Target },
@@ -42,6 +43,6 @@ export const NAV: NavItem[] = [
   { label: "Fitness", href: "/fitness", icon: Dumbbell },
   { label: "Finance", href: "/finance", icon: Wallet },
   { label: "AI Assistant", href: "/assistant", icon: Bot, phase: 5 },
-  { label: "Analytics & Reviews", href: "/analytics", icon: ChartColumn, phase: 5 },
+  { label: "Reviews", href: "/reviews", icon: ChartColumn },
   { label: "Settings", href: "/settings", icon: Settings },
 ];

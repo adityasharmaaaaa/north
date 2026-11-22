@@ -12,7 +12,11 @@ async function signUp(page: Page) {
 }
 
 async function audit(page: Page, label: string) {
-  const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  const result = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    // Older toasts sit faded behind the front one by design; axe can catch them mid-fade.
+    .exclude('[data-sonner-toast][data-front="false"]')
+    .analyze();
   const serious = result.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   expect(
     serious.map((v) => `${label}: ${v.id} — ${v.help} (${v.nodes.map((n) => n.target.join(" ")).join(", ")})`),
@@ -280,5 +284,16 @@ for (const scheme of ["light", "dark"] as const) {
     await page.goto("/dashboard");
     await expect(page.getByRole("link", { name: "Open finance" })).toBeVisible();
     await audit(page, `${scheme} /dashboard with finance`);
+
+    // Reviews: this week so far (tasks, journal and money are in), then the monthly tab.
+    await page.goto("/reviews");
+    await expect(page.getByText("Tasks completed")).toBeVisible();
+    const next = page.getByRole("button", { name: "Next week" });
+    if (await next.isEnabled()) await next.click();
+    await expect(page.getByText("So far")).toBeVisible();
+    await audit(page, `${scheme} /reviews weekly`);
+    await page.getByRole("tab", { name: "Monthly" }).click();
+    await expect(page.getByRole("button", { name: "Previous month" })).toBeVisible();
+    await audit(page, `${scheme} /reviews monthly`);
   });
 }

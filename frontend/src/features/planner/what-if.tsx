@@ -46,7 +46,7 @@ export function WhatIfPanel() {
   };
 
   return (
-    <Card>
+    <Card id="what-if" className="scroll-mt-20">
       <CardHeader
         title="What if…"
         description="Try a hypothetical against the next two weeks. Nothing on your calendar changes."
