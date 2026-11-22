@@ -24,6 +24,10 @@ from app.modules.goals.schemas import GoalCreate, MilestoneCreate, MilestonePatc
 from app.modules.habits import service as habits
 from app.modules.habits.models import Habit, HabitLog
 from app.modules.habits.schemas import HabitCreate
+from app.modules.journal import service as journal
+from app.modules.journal.schemas import JournalIn
+from app.modules.notes import service as notes
+from app.modules.notes.schemas import FolderIn, NoteCreate
 from app.modules.sessions import service as sessions
 from app.modules.sessions.schemas import LogIn, ScheduleIn, SessionPatch
 from app.modules.tasks import service as tasks
@@ -378,6 +382,54 @@ async def seed(reset: bool) -> None:
                     db.add(
                         HabitLog(user_id=user.id, habit_id=h.id, day=day, count=spec.target_count)
                     )
+
+        # Notes: a small linked web in a folder, plus a quick capture.
+        cs = await notes.create_folder(db, user, FolderIn(name="Computer science"))
+        for spec in (
+            NoteCreate(
+                title="Graph search",
+                kind="technical",
+                folder_id=cs.id,
+                body=(
+                    "BFS and DFS both run in $O(V + E)$.\n\n"
+                    "- BFS finds shortest paths in unweighted graphs\n"
+                    "- Weighted? Use [[Dijkstra]]\n\n"
+                    "```python\nfrom collections import deque\nqueue = deque([start])\n```"
+                ),
+            ),
+            NoteCreate(
+                title="Dijkstra",
+                kind="technical",
+                folder_id=cs.id,
+                body=(
+                    "Greedy shortest paths with a min-heap: $O((V + E) \\log V)$.\n\n"
+                    "Fails with negative edges. Compare [[Graph search]]."
+                ),
+            ),
+            NoteCreate(
+                title="Ideas for the dashboard",
+                kind="idea",
+                pinned=True,
+                body="- A weekly review page\n- Show tomorrow's priorities at the top",
+            ),
+            NoteCreate(body="Call the bank about the card renewal"),
+        ):
+            await notes.create_note(db, user, spec)
+
+        # Last night's journal, with today's priorities.
+        await journal.put_entry(
+            db,
+            user,
+            today - timedelta(days=1),
+            JournalIn(
+                accomplished="Finished the sessions API and its tests.",
+                learned="Composite foreign keys keep milestone and goal in step.",
+                grateful="A quiet morning to focus.",
+                mood=4,
+                energy=3,
+                priority_task_ids=[api_t.id],
+            ),
+        )
 
         await db.commit()
     print(f"Seeded {EMAIL} / {PASSWORD} ({TZ})")
