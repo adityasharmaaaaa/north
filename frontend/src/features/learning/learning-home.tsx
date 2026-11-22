@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, GraduationCap, ListPlus, Play, Plus, Sparkles } from "lucide-react";
+import { ArrowRight, GraduationCap, Layers, ListPlus, Play, Plus, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -14,7 +14,7 @@ import { errorMessage } from "@/lib/api/client";
 import { fmtRelative } from "@/lib/time";
 import { cn, minutesLabel, percent } from "@/lib/utils";
 
-import { useLearningMutations, useNextUp, useSubjects, type Subject } from "./api";
+import { useLearningMutations, useNextUp, useReviewSummary, useSubjects, type Subject } from "./api";
 import { SUGGESTED_SUBJECTS, SWATCH } from "./options";
 import { useStudyActions } from "./study";
 import { SubjectFormDialog } from "./subject-form";
@@ -24,6 +24,8 @@ export function LearningHome() {
   const subjects = useSubjects(archived);
   const [creating, setCreating] = useState(false);
   const [suggesting, setSuggesting] = useState(false);
+  const review = useReviewSummary();
+  const dueCount = (review.data?.cards_due ?? 0) + (review.data?.revisions_due.length ?? 0);
 
   const list = subjects.data ?? [];
   const active = list.filter((s) => !s.archived_at);
@@ -36,6 +38,18 @@ export function LearningHome() {
         description="Subjects, topics and what to study next. Progress counts topics you finish, not hours."
         actions={
           <>
+            <Link
+              href="/learning/review"
+              className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-surface px-3.5 text-sm hover:bg-surface-2"
+            >
+              <Layers className="size-4" aria-hidden /> Review
+              {dueCount ? (
+                <span className="rounded-full bg-accent px-1.5 text-xs text-accent-fg tabular-nums">
+                  {dueCount}
+                  <span className="sr-only"> due</span>
+                </span>
+              ) : null}
+            </Link>
             <Button variant="secondary" onClick={() => setSuggesting(true)}>
               <ListPlus className="size-4" aria-hidden /> Add from list
             </Button>

@@ -22,6 +22,7 @@ import {
   type TopicDetail,
   type TopicStatus,
 } from "./api";
+import { TopicCards, TopicRevisions } from "./cards";
 import { Markdown } from "./markdown";
 import { CONFIDENCE_LABEL, RESOURCE_KINDS, TOPIC_STATUSES } from "./options";
 import { useStudyActions } from "./study";
@@ -181,6 +182,8 @@ function TopicBody({
       </section>
 
       <Notes topic={t} onSave={(notes) => patch({ notes })} saving={updateTopic.isPending} />
+      <TopicRevisions topic={t} />
+      <TopicCards topic={t} />
       <Prerequisites topic={t} onOpen={onOpen} />
 
       {t.resources.length ? (

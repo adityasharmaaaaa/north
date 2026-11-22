@@ -26,6 +26,8 @@ import { errorMessage, type S } from "@/lib/api/client";
 import { WEEKDAYS } from "@/lib/time";
 import { minutesLabel, titleCase } from "@/lib/utils";
 
+import { parseIntervals } from "@/features/learning/review-session";
+
 import { copyDay, findOverlap, totalMinutes, type Window } from "./availability";
 
 export function SettingsView() {
@@ -39,6 +41,7 @@ export function SettingsView() {
         <Profile />
         <Preferences />
         <FocusPreferences />
+        <ReviewPreferences />
         <div className="lg:col-span-2">
           <Availability />
         </div>
@@ -229,6 +232,69 @@ function FocusPreferences() {
         <div className="col-span-2 flex justify-end">
           <Button type="submit" loading={update.isPending}>
             Save focus settings
+          </Button>
+        </div>
+      </form>
+    </Section>
+  );
+}
+
+const RETENTION = [0.8, 0.85, 0.9, 0.95];
+
+function ReviewPreferences() {
+  const { data } = useSettings();
+  const update = useUpdateSettings();
+  const [error, setError] = useState<string | undefined>();
+  if (!data) return <Skeleton className="h-48" />;
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const ladder = parseIntervals(String(f.get("intervals") ?? ""));
+    if (!ladder.ok) {
+      setError(ladder.error);
+      return;
+    }
+    setError(undefined);
+    try {
+      await update.mutateAsync({
+        revision_intervals: ladder.value,
+        desired_retention: Number(f.get("retention")),
+      });
+      toast.success("Review settings saved");
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
+  }
+  return (
+    <Section title="Review" description="Spaced repetition for cards and completed topics.">
+      <form onSubmit={submit} className="grid gap-4">
+        <Field
+          id="s-intervals"
+          label="Topic revision intervals (days)"
+          hint="Each revision moves along this ladder: low recall steps back, high recall skips ahead."
+          error={error}
+        >
+          <Input
+            id="s-intervals"
+            name="intervals"
+            defaultValue={data.revision_intervals.join(", ")}
+            aria-invalid={!!error}
+            aria-describedby={error ? "s-intervals-error" : undefined}
+            inputMode="numeric"
+          />
+        </Field>
+        <Field id="s-retention" label="Card recall target" hint="Higher means cards come back sooner and more often.">
+          <Select id="s-retention" name="retention" defaultValue={String(data.desired_retention)}>
+            {RETENTION.map((r) => (
+              <option key={r} value={r}>
+                {Math.round(r * 100)}%{r === 0.9 ? " (recommended)" : ""}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <div className="flex justify-end">
+          <Button type="submit" loading={update.isPending}>
+            Save review settings
           </Button>
         </div>
       </form>

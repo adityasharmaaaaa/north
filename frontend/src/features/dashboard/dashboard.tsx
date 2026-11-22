@@ -4,10 +4,12 @@ import { TZDate } from "@date-fns/tz";
 import {
   ArrowDown,
   ArrowUp,
+  Brain,
   CalendarClock,
   CircleCheck,
   Clock,
   Hourglass,
+  Layers,
   SlidersHorizontal,
   Target,
 } from "lucide-react";
@@ -124,6 +126,7 @@ export function Dashboard() {
         )}
       </Panel>
     ),
+    review: <ReviewPanel review={data.review} />,
     goals: (
       <Panel
         title="Active goals"
@@ -206,6 +209,62 @@ export function Dashboard() {
       <CustomizeDialog open={customizing} onOpenChange={setCustomizing} layout={data.layout} />
       {dialog}
     </div>
+  );
+}
+
+/** Spaced repetition due today; hidden when there is nothing to review. */
+function ReviewPanel({ review: r }: { review: S["ReviewSummary"] }) {
+  if (!r.cards_due && !r.revisions_due.length && !r.weak_topics.length) return null;
+  return (
+    <Panel
+      title="Review today"
+      description={
+        [
+          r.cards_due ? `${r.cards_due} card${r.cards_due === 1 ? "" : "s"}` : null,
+          r.revisions_due.length
+            ? `${r.revisions_due.length} topic revision${r.revisions_due.length === 1 ? "" : "s"}`
+            : null,
+        ]
+          .filter(Boolean)
+          .join(" · ") || "Nothing due"
+      }
+      action={
+        <Link href="/learning/review" className="text-xs text-accent hover:underline">
+          Open review
+        </Link>
+      }
+    >
+      <div className="space-y-3">
+        {r.cards_due ? (
+          <Link
+            href="/learning/review?mode=cards"
+            className="inline-flex h-8 items-center gap-1.5 rounded-md bg-accent px-2.5 text-xs text-accent-fg shadow-sm hover:opacity-90"
+          >
+            <Layers className="size-3.5" aria-hidden /> Review {r.cards_due} card{r.cards_due === 1 ? "" : "s"}
+          </Link>
+        ) : null}
+        {r.revisions_due.length ? (
+          <ul className="space-y-1 text-sm">
+            {r.revisions_due.slice(0, 5).map((v) => (
+              <li key={v.id} className="flex items-center gap-2">
+                <Brain className="size-3.5 shrink-0 text-muted" aria-hidden />
+                <span className="truncate">{v.topic.title}</span>
+                <span className="ml-auto shrink-0 text-xs text-muted">{v.topic.subject_name}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {r.weak_topics.length ? (
+          <p className="text-xs text-muted">
+            Weak:{" "}
+            {r.weak_topics
+              .slice(0, 3)
+              .map((w) => w.topic.title)
+              .join(", ")}
+          </p>
+        ) : null}
+      </div>
+    </Panel>
   );
 }
 

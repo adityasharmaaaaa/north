@@ -81,6 +81,16 @@ for (const scheme of ["light", "dark"] as const) {
     await page.getByRole("button", { name: "Expectation", exact: true }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await audit(page, `${scheme} /learning topic sheet`);
+    // Spaced repetition: a card, then completing the topic schedules revision 1.
+    await page.getByRole("button", { name: "Add card" }).click();
+    await page.getByLabel("Prompt").fill("What is E[X] for a fair die?");
+    await page.getByLabel("Answer", { exact: true }).fill("3.5");
+    await page.getByRole("button", { name: "Add card" }).click();
+    await expect(page.getByText("What is E[X] for a fair die?")).toBeVisible();
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    await page.getByLabel("Status").selectOption("completed");
+    await expect(page.getByText(/Revision 1 on/)).toBeVisible();
+    await audit(page, `${scheme} /learning topic sheet with cards`);
     await page.keyboard.press("Escape");
     await page.getByRole("tab", { name: "Dependency graph" }).click();
     await audit(page, `${scheme} /learning/[subject] graph`);
@@ -89,5 +99,17 @@ for (const scheme of ["light", "dark"] as const) {
     await page.goto("/learning");
     await expect(page.getByRole("link", { name: /Probability/ })).toBeVisible();
     await audit(page, `${scheme} /learning`);
+
+    // Review: the summary, a card session with the answer shown, and the dashboard widget.
+    await page.goto("/learning/review");
+    await expect(page.getByRole("button", { name: /Start review/ })).toBeVisible();
+    await audit(page, `${scheme} /learning/review`);
+    await page.getByRole("button", { name: /Start review/ }).click();
+    await page.getByRole("button", { name: /Show answer/ }).click();
+    await expect(page.getByRole("button", { name: /^Good 3 · back in/ })).toBeVisible();
+    await audit(page, `${scheme} /learning/review cards`);
+    await page.goto("/dashboard");
+    await expect(page.getByRole("link", { name: /Review 1 card/ })).toBeVisible();
+    await audit(page, `${scheme} /dashboard with review`);
   });
 }

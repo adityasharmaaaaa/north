@@ -12,12 +12,19 @@ export type TopicDetail = S["TopicDetail"];
 export type Resource = S["ResourceOut"];
 export type SubjectColor = S["SubjectColor"];
 export type TopicStatus = S["TopicStatus"];
+export type ReviewCard = S["CardOut"];
+export type QueueCard = S["QueueCard"];
+export type Revision = S["RevisionOut"];
+export type ReviewSummary = S["ReviewSummary"];
+export type DraftCard = S["DraftCard"];
 
 /** Subject, topic and study numbers are all computed together, so any learning write
  * refreshes every learning query (and tasks/sessions, which show topic links). */
 export function invalidateLearning(qc: QueryClient) {
   return Promise.all([
-    ...["subjects", "subject", "topic", "topics", "learning-next"].map((k) => qc.invalidateQueries({ queryKey: [k] })),
+    ...["subjects", "subject", "topic", "topics", "learning-next", "review", "review-queue"].map((k) =>
+      qc.invalidateQueries({ queryKey: [k] }),
+    ),
     invalidatePlanning(qc),
   ]);
 }
@@ -137,6 +144,72 @@ export function useLearningMutations() {
     deleteResource: useMutation({
       mutationFn: (id: string) => unwrap(api.DELETE("/api/v1/resources/{resource_id}", resource(id))),
       onSuccess: done,
+    }),
+  };
+}
+
+/** Due today: card count, revisions due and coming up, weak concepts. */
+export function useReviewSummary() {
+  return useQuery({
+    queryKey: ["review"],
+    queryFn: () => unwrap(api.GET("/api/v1/learning/review")),
+  });
+}
+
+/** Today's card queue. Fetched once per session: the session keeps its own order and puts
+ * cards rated Again back at the end, so it must not refetch underneath the user. */
+export function useReviewQueue(topicId: string | null) {
+  return useQuery({
+    queryKey: ["review-queue", topicId],
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+    queryFn: () =>
+      unwrap(api.GET("/api/v1/learning/review/queue", { params: { query: topicId ? { topic_id: topicId } : {} } })),
+  });
+}
+
+export function useReviewMutations() {
+  const qc = useQueryClient();
+  const done = () => invalidateLearning(qc);
+  const card = (id: string) => ({ params: { path: { card_id: id } } });
+  const topic = (id: string) => ({ params: { path: { topic_id: id } } });
+  return {
+    createCard: useMutation({
+      mutationFn: ({ topicId, ...body }: S["CardCreate"] & { topicId: string }) =>
+        unwrap(api.POST("/api/v1/topics/{topic_id}/cards", { ...topic(topicId), body })),
+      onSuccess: done,
+    }),
+    saveCards: useMutation({
+      mutationFn: ({ topicId, ...body }: S["CardBatch"] & { topicId: string }) =>
+        unwrap(api.POST("/api/v1/topics/{topic_id}/cards/batch", { ...topic(topicId), body })),
+      onSuccess: done,
+    }),
+    updateCard: useMutation({
+      mutationFn: ({ id, ...body }: S["CardPatch"] & { id: string }) =>
+        unwrap(api.PATCH("/api/v1/cards/{card_id}", { ...card(id), body })),
+      onSuccess: done,
+    }),
+    deleteCard: useMutation({
+      mutationFn: (id: string) => unwrap(api.DELETE("/api/v1/cards/{card_id}", card(id))),
+      onSuccess: done,
+    }),
+    // No invalidation per rating: the session owns its queue; it refreshes when it ends.
+    rateCard: useMutation({
+      mutationFn: ({ id, rating }: { id: string; rating: number }) =>
+        unwrap(api.POST("/api/v1/cards/{card_id}/review", { ...card(id), body: { rating } })),
+    }),
+    completeRevision: useMutation({
+      mutationFn: ({ id, recall }: { id: string; recall: number }) =>
+        unwrap(
+          api.POST("/api/v1/revisions/{revision_id}/complete", {
+            params: { path: { revision_id: id } },
+            body: { recall },
+          }),
+        ),
+      onSuccess: done,
+    }),
+    draftCards: useMutation({
+      mutationFn: (body: S["CardDraftRequest"]) => unwrap(api.POST("/api/v1/goalpilot/cards", { body })),
     }),
   };
 }
