@@ -1,0 +1,30 @@
+# Personal OS
+Full spec: docs/SPEC.md (read only the section relevant to the current task)
+
+## Stack
+Next.js + TypeScript + Tailwind | FastAPI + Pydantic + SQLAlchemy | PostgreSQL | Redis + Celery
+
+## Rules
+- Modular monolith. One module per domain under backend/app/modules/
+- Single source of truth: tasks, goals and calendar sessions are never duplicated
+- AI never makes consequential changes without a preview + user approval
+- Scheduling is deterministic code (OR-Tools); the LLM only proposes, validators decide
+- All schedule logic uses the user's timezone (Asia/Kolkata default)
+- Every feature ships with tests. Run `pytest` and `npm test` before saying done
+- Alembic migration for every schema change. No secrets in frontend code
+
+## Commands (see Makefile)
+- `make dev` — API :8000 + web :3000 (local Postgres `command_center`); `make seed` for demo data
+- `make test` — `pytest` (real Postgres `command_center_test`) + `npm test` (Vitest)
+- `make e2e` — Playwright journey + axe a11y audit (own DB `command_center_e2e`, ports 8010/3010; stop `next dev` first, Next allows one dev server per project)
+- `make lint` — ruff, mypy strict, import-linter, `alembic check`; eslint, tsc, prettier
+- `make revision m="..."` — new migration; `make gen-client` after any API change (CI fails if the client is stale)
+
+## Conventions
+- Cross-module data flows upward through hooks (`goals.stats_hooks`, `tasks.session_hooks`) registered in `main.create_app` — never import a higher module (docs/adr/0001)
+- Errors: raise `app.core.errors` subclasses with a stable `code`; the UI switches on it
+- Every write records an `activity_log` row with its actor
+- Frontend: features in `src/features/*`, primitives in `src/components/ui`, colours only via tokens in `globals.css`; render dates with `src/lib/time.ts` in the user's timezone
+
+## Current phase
+Phase 2 in progress (docs/PLAN.md, "Phase 2"). P2.1 planner + proposals and P2.2 GoalPilot AI drafts done; next P2.3 natural-language scheduling + what-if. Built for personal daily use: stay pragmatic

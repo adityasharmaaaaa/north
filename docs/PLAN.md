@@ -1,0 +1,494 @@
+# Personal OS — Phase 1 Plan
+
+Status: Phase 1 implemented (checklist in §8) · Scope: Phase 1 (Core Foundation) from SPEC §25 · Spec: docs/SPEC.md
+
+Phase 1 delivers: authentication, database, design system + app shell, main dashboard, tasks, calendar, goals.
+It also lays down the Goal → Milestone → Task → Session → CalendarEvent model that every later phase builds on.
+
+---
+
+## 1. Architecture overview
+
+```
+ Browser
+   │  (same origin: https://app.local)
+   ▼
+ Next.js (App Router, TS, Tailwind)  ── /api/* rewrite ──►  FastAPI (modular monolith)
+   • UI, routing, design system                              • modules/{auth,users,goals,tasks,calendar,sessions,dashboard,activity}
+   • TanStack Query cache                                    • Pydantic v2 schemas, SQLAlchemy 2.0 (async, asyncpg)
+   • typed client generated from OpenAPI                     • Alembic migrations
+                                                                  │
+                                                                  ▼
+                                                     PostgreSQL 18 (pgvector image; extension enabled in Phase 5)
+ Phase 2+: Redis + Celery workers (AI decomposition, rescheduling, missed-session sweeps), OR-Tools scheduler module
+```
+
+**Principles**
+- **Modular monolith.** One Python package per domain under `backend/app/modules/`. Each module exposes a public `service.py`; other modules may import only that (never another module's `models`/`repository`). Enforced in CI with `import-linter`.
+- **Module dependency graph (acyclic):** `goals` ← `tasks` ← `sessions` → `calendar`; `dashboard` reads from all of them; `activity` is called by everyone; `auth`/`users` sit beneath everything.
+- **Thin routers, fat services.** Routers handle HTTP and auth only. Services own invariants and transactions. Repositories own queries. Every write goes through a service so invariants have one home.
+- **Same-origin API.** Next.js rewrites `/api/*` to FastAPI, which makes auth cookies first-party and removes CORS. No secrets reach the frontend. The browser only ever holds an httpOnly session cookie.
+- **Time.** Every instant is stored as `timestamptz` (UTC). Each user has an IANA `timezone` (default `Asia/Kolkata`). Anything with a "day" in it (today, due today, recurrence, availability) is computed in the user's timezone on the server.
+- **Errors.** RFC 9457 `application/problem+json` everywhere, with a stable `code` field the UI can switch on.
+- **Auditability.** Every create, update or delete on goals, milestones, tasks, events and sessions writes an `activity_log` row tagged with its actor (`user` | `ai` | `system`). Phase 2's "AI never silently changes" guarantee builds on this.
+
+**Stack (pin versions to latest stable when scaffolding)**
+
+| Layer | Choice |
+|---|---|
+| Frontend | Next.js (App Router), React, TypeScript strict, Tailwind, shadcn/ui (Radix), next-themes, TanStack Query, react-hook-form + zod, FullCalendar (MIT plugins: daygrid, timegrid, list, interaction, luxon tz), dnd-kit (kanban), date-fns + @date-fns/tz |
+| API client | `openapi-typescript` + `openapi-fetch`, generated from FastAPI's OpenAPI and committed |
+| Backend | Python 3.13+, FastAPI, Pydantic v2, pydantic-settings, SQLAlchemy 2.0 async, asyncpg, Alembic, argon2-cffi, python-dateutil (RRULE), structlog; uv for packaging |
+| DB | PostgreSQL 18 (`pgvector/pgvector:pg18` image), UUIDv7 primary keys (`uuidv7()`), `citext` |
+| Quality | ruff, mypy (strict on `app/`), import-linter; eslint, `tsc --noEmit` |
+| Tests | pytest + pytest-asyncio + httpx against a real Postgres (each test runs in a transaction that is rolled back); Vitest + Testing Library; Playwright e2e |
+| Infra | docker-compose (db, api, web), GitHub Actions CI, nightly `pg_dump` backup script |
+
+---
+
+## 2. Folder structure
+
+```
+command-center/
+├── CLAUDE.md                     # move docs/CLAUDE.md here (root is auto-loaded) + add commands
+├── docker-compose.yml            # db, api, web (redis/worker added in Phase 2)
+├── Makefile                      # make dev | test | lint | migrate | gen-client | backup
+├── .github/workflows/ci.yml
+├── docs/  SPEC.md  PLAN.md  adr/ (one file per notable decision)
+├── backend/
+│   ├── pyproject.toml  alembic.ini
+│   ├── migrations/versions/
+│   ├── app/
+│   │   ├── main.py               # app factory, router mounting, middleware
+│   │   ├── core/                 # config, db (engine/session), security, errors, logging, time (tz helpers), ids
+│   │   ├── shared/               # enums, base model mixins (timestamps, soft delete), pagination, problem types
+│   │   └── modules/
+│   │       ├── auth/             # router.py schemas.py models.py service.py repository.py deps.py
+│   │       ├── users/            # profile, settings, availability windows, areas, tags
+│   │       ├── goals/            # goals, milestones, goal deps, progress + health
+│   │       ├── tasks/            # tasks, subtasks, deps, tags link, recurrence
+│   │       ├── calendar/         # events, recurrence expansion, free-time computation
+│   │       ├── sessions/         # work sessions: binds task ↔ calendar event; planned vs actual
+│   │       ├── dashboard/        # read-only aggregation ("today")
+│   │       └── activity/         # activity_log writer + reader
+│   └── tests/  (mirrors modules/; conftest with db + client + user fixtures; factories/)
+└── frontend/
+    ├── package.json  next.config.ts (rewrites /api → api:8000)  tailwind config
+    ├── src/
+    │   ├── app/
+    │   │   ├── (auth)/login/
+    │   │   └── (app)/layout.tsx  dashboard/  goals/[id]/  tasks/  calendar/  settings/
+    │   ├── components/ui/        # design-system primitives (shadcn-based, tokenised)
+    │   ├── components/shell/     # sidebar, topbar, theme toggle, quick-add
+    │   ├── features/{goals,tasks,calendar,dashboard}/   # feature components + query hooks
+    │   ├── lib/api/              # generated schema.d.ts + client + query keys
+    │   └── styles/tokens.css     # CSS variables for light/dark
+    └── tests/ (vitest) · e2e/ (playwright)
+```
+
+---
+
+## 3. Shared domain model: Goal → Milestone → Task → Session → CalendarEvent
+
+```
+Goal ──< Milestone ──< Task ──< WorkSession ──1:1── CalendarEvent(kind=work_block)
+  │  └── (Task may link to Goal directly, without a Milestone)
+  ├── parent_goal (supporting-goal tree)       Task ──< Task (subtasks)
+  └── goal_dependencies (m:n)                  Task ──< task_dependencies (m:n)
+CalendarEvent(kind=event) stands alone: fixed commitments, personal events, etc.
+```
+
+| Entity | Meaning | Owns (single source of truth) |
+|---|---|---|
+| **Goal** | An outcome with a horizon (life, annual, quarterly, monthly, weekly, daily), a deadline and completion criteria. Goals nest (supporting goals) and can depend on each other. | target date, priority, progress mode, metric values |
+| **Milestone** | An ordered checkpoint inside one goal. | ordering, target date |
+| **Task** | A unit of work to do. It is the **only** record of to-do work anywhere in the app. | title, status, priority, **due date**, estimate, difficulty/energy, dependencies |
+| **WorkSession** | One attempt to work on a task: planned (with a calendar slot) or logged after the fact. | **actual** start/end/minutes, outcome status, notes |
+| **CalendarEvent** | A block of time on the calendar. A `work_block` belongs to exactly one session; an `event` is anything else (class, meeting, gym, dinner). | **planned** start/end, recurrence, fixed vs flexible, busy/free |
+
+### Invariants (enforced in services and covered by tests; DB-backed where noted)
+1. **No copied fields.** A `work_block` event has `title = NULL` (DB check), and the UI shows the task's title through the session join. Renaming a task updates every calendar block automatically.
+2. **Planned vs actual.** Planned time for a task is the sum of its sessions' event durations. Actual time is the sum of `work_sessions.actual_minutes`. Neither is stored on `tasks`.
+3. **Deadlines are not events.** `tasks.due_at` appears on the calendar as a virtual item in the feed and is never written into `calendar_events`.
+4. **Linkage consistency.** If a task has a `milestone_id`, its `goal_id` must equal that milestone's goal. This is enforced by a composite FK `(milestone_id, goal_id) → milestones(id, goal_id)`.
+5. **Progress is computed, never stored** (see §3.1). A completed milestone therefore shows up in goal progress immediately.
+6. **Fixed means fixed.** Nothing in the system moves a `flexibility = fixed` event. Phase 2's scheduler may only *propose* moves to `flexible` blocks, and the user approves them.
+7. **Work blocks don't recur.** In Phase 1 a `work_block` is always a single concrete instance (DB check). Recurring study routines arrive in Phase 2 as scheduler-materialized blocks. This keeps session ↔ occurrence mapping 1:1.
+8. **Completing a task** sets `completed_at` and offers to cancel its future `planned` sessions; the UI confirms, then those sessions and events are deleted. Completed and missed sessions stay as history.
+9. **Deleting** a goal, milestone, task or event is a soft delete (`deleted_at`). Deleting a task also deletes its future planned sessions and their blocks, but keeps past sessions. Every repository filters out `deleted_at IS NOT NULL` by default.
+10. **Cycles are rejected:** `parent_goal_id` chains, `goal_dependencies` and `task_dependencies` are checked with a recursive CTE before insert.
+11. **Sessions needing review.** A `planned` session whose block has already ended is shown as "needs review" (computed in Phase 1). Phase 2 adds a Celery sweep that marks it `missed` and notifies GoalPilot.
+
+### 3.1 Progress and health (Phase 1 rules, deterministic)
+- **Task weight** = `estimated_minutes`, falling back to `user_settings.default_task_minutes` (30). Only top-level tasks count, and `archived` tasks are excluded.
+- **Milestone progress** = Σ weight(completed) / Σ weight(all counted).
+- **Goal progress** depends on `progress_mode`:
+  - `tasks`: computed over all tasks linked directly or through milestones; a goal with child goals blends in the mean of its children.
+  - `manual`: `manual_progress`.
+  - `metric`: `(current − start) / (target − start)`, clamped to 0–1. This covers savings and running goals.
+- **Health** (only when `target_date` is set): `expected = elapsed / total` over `[start_date, target_date]`.
+  - `on_track` when progress ≥ expected − 10 pp.
+  - `at_risk` when it is up to 25 pp behind.
+  - `off_track` when it is further behind or the target date has passed.
+  - This is a naive linear heuristic, labeled as such in the UI. Phase 2 replaces it with a feasibility check against free time.
+
+---
+
+## 4. Database schema (Phase 1)
+
+Conventions:
+- PK `id uuid DEFAULT uuidv7()`.
+- Every user-owned table has `user_id uuid NOT NULL REFERENCES users ON DELETE CASCADE` plus an index starting with `user_id`.
+- `created_at` / `updated_at` are `timestamptz NOT NULL DEFAULT now()`.
+- Postgres enums are created through Alembic.
+- Soft-deletable tables carry `deleted_at timestamptz NULL`.
+
+### 4.1 ER diagram
+
+```mermaid
+erDiagram
+  users ||--o{ auth_sessions : has
+  users ||--|| user_settings : has
+  users ||--o{ availability_windows : defines
+  users ||--o{ areas : defines
+  users ||--o{ tags : defines
+  users ||--o{ goals : owns
+  goals ||--o{ goals : "parent_goal_id"
+  goals ||--o{ goal_dependencies : "goal_id"
+  goals ||--o{ goal_dependencies : "depends_on_goal_id"
+  goals ||--o{ milestones : contains
+  goals ||--o{ tasks : "goal_id"
+  milestones ||--o{ tasks : "milestone_id"
+  tasks ||--o{ tasks : "parent_task_id (subtasks)"
+  tasks ||--o{ task_dependencies : "task_id"
+  tasks ||--o{ task_dependencies : "depends_on_task_id"
+  tasks ||--o{ task_tags : tagged
+  tags ||--o{ task_tags : tags
+  tasks ||--o{ work_sessions : "worked in"
+  work_sessions |o--o| calendar_events : "planned slot (1:1)"
+  calendar_events ||--o{ calendar_events : "recurrence_parent_id (exceptions)"
+  areas ||--o{ goals : categorises
+  areas ||--o{ tasks : categorises
+  areas ||--o{ calendar_events : categorises
+  users ||--o{ activity_log : "audit"
+```
+
+### 4.2 Tables
+
+**users**: `email citext UNIQUE`, `password_hash text`, `display_name text`, `timezone text NOT NULL DEFAULT 'Asia/Kolkata'`, `last_login_at`.
+
+**auth_sessions**: `user_id`, `token_hash bytea UNIQUE` (SHA-256 of an opaque random token), `expires_at`, `last_seen_at`, `revoked_at NULL`, `user_agent text`, `ip inet`.
+
+**user_settings** (PK = `user_id`):
+- `theme enum(system,light,dark)`, `week_starts_on smallint`, `default_task_minutes int DEFAULT 30`
+- Scheduler preferences stored now, used in Phase 2: `daily_work_limit_minutes`, `weekly_work_limit_minutes`, `min_break_minutes`, `buffer_minutes`
+- `dashboard_layout jsonb`
+
+**availability_windows**: `weekday smallint CHECK 0–6`, `start_time time`, `end_time time CHECK (end_time > start_time)`, `purpose enum(deep_work,study,general)`. These are local wall-clock times in the user's timezone. A weekday with no windows is a rest day.
+
+**areas**: life areas such as Mathematics, Programming or Fitness, used for categorisation and time-allocation analytics.
+- Columns: `name`, `color`, `icon`, `sort_order`, `archived_at`
+- `UNIQUE (user_id, lower(name))`
+
+**tags**: `name`, `UNIQUE (user_id, lower(name))`.
+
+**goals**:
+- Links: `parent_goal_id → goals NULL`, `area_id → areas NULL`
+- Text: `title`, `description`, `completion_criteria text`
+- `horizon enum(life,annual,quarterly,monthly,weekly,daily)`
+- `status enum(draft,active,paused,completed,abandoned)`, `priority enum(critical,high,medium,low)`
+- Dates: `start_date date`, `target_date date NULL`
+- Progress: `progress_mode enum(tasks,manual,metric)`, `manual_progress numeric(5,4) NULL`, `metric_unit`, `metric_start`, `metric_target`, `metric_current numeric NULL`
+- `source enum(user,ai,import)`, `completed_at`, `deleted_at`
+- Checks: `parent_goal_id <> id`; metric fields are required when `progress_mode = 'metric'`
+- Index: `(user_id, status)`
+
+**goal_dependencies**: `goal_id`, `depends_on_goal_id`, `PK(goal_id, depends_on_goal_id)`, `CHECK (goal_id <> depends_on_goal_id)`.
+
+**milestones**:
+- `goal_id → goals ON DELETE CASCADE`, `title`, `description`, `completion_criteria`
+- `sort_order int`, `target_date date NULL`, `status enum(pending,in_progress,completed,skipped)`
+- `source`, `completed_at`, `deleted_at`
+- `UNIQUE (id, goal_id)`, which the composite FK from tasks needs
+
+**tasks**:
+- Links: `goal_id → goals NULL`, `milestone_id NULL` with `FOREIGN KEY (milestone_id, goal_id) → milestones(id, goal_id)`, `parent_task_id → tasks NULL`, `area_id NULL`
+- Text: `title`, `description text` (markdown)
+- `status enum(backlog,todo,in_progress,blocked,completed,archived)`, `priority enum(critical,high,medium,low)`, `blocked_reason NULL`
+- Due date: `due_at timestamptz NULL`, `due_all_day bool`
+- Effort: `estimated_minutes int NULL`, `difficulty smallint NULL CHECK 1–5`, `energy enum(low,medium,high) NULL`
+- `sort_key text` (fractional index for kanban and list order within a status)
+- Recurrence: `recurrence_rule text NULL` (RRULE; the next instance is created on completion), `recurrence_parent_id → tasks NULL`
+- `source`, `completed_at`, `deleted_at`
+- Checks: `(status = 'completed') = (completed_at IS NOT NULL)`; `parent_task_id <> id`
+- Indexes: `(user_id, status, sort_key)`, `(user_id, due_at)`, `goal_id`, `milestone_id`, `parent_task_id`
+
+**task_dependencies**: `task_id`, `depends_on_task_id`, `PK`, `CHECK (task_id <> depends_on_task_id)`.
+
+**task_tags**: `task_id`, `tag_id`, `PK`.
+
+**calendar_events**:
+- `kind enum(event,work_block)`, `title text NULL`, `description`, `location`, `area_id NULL`, `color NULL`
+- Scheduling: `flexibility enum(fixed,flexible)`, `busy bool DEFAULT true`
+- Time:
+  - `all_day bool`
+  - `start_at` / `end_at timestamptz` for timed events
+  - `start_date` / `end_date date` for all-day events
+  - `timezone text` (IANA; anchors recurrence expansion)
+- Recurrence:
+  - `recurrence_rule text NULL` (RRULE)
+  - `recurrence_until timestamptz NULL` (denormalized so range queries can use it)
+  - `recurrence_parent_id → calendar_events NULL` and `original_start_at timestamptz NULL`, which together mark an *exception instance*
+  - `is_cancelled bool DEFAULT false`
+- `source enum(user,goalpilot,import)`, `deleted_at`
+- Checks:
+  - Exactly one time representation is set, matching `all_day`.
+  - End is after start.
+  - `kind = 'work_block'` ⇒ `title IS NULL AND recurrence_rule IS NULL AND all_day = false`.
+  - `kind = 'event'` ⇒ `title IS NOT NULL`.
+  - Exception rows set both `recurrence_parent_id` and `original_start_at`.
+- `UNIQUE (recurrence_parent_id, original_start_at)`
+- Indexes: `(user_id, start_at)` and `(user_id, recurrence_rule IS NOT NULL)` for expansion
+- Phase 6 adds `external_provider`, `external_id`, `etag` for Google sync.
+
+**work_sessions**:
+- Links: `task_id → tasks NULL` (NULL means an ad-hoc focus session, used from Phase 3), `calendar_event_id → calendar_events UNIQUE NULL` (NULL means logged after the fact with no planned slot)
+- `status enum(planned,in_progress,completed,partial,missed,skipped)`
+- Actual time: `actual_start_at`, `actual_end_at`, `actual_minutes int NULL`
+- `notes text`, `source`
+- Checks: `status IN ('completed','partial') ⇒ actual_minutes IS NOT NULL`; `status = 'planned' ⇒ actual_* IS NULL`
+- Indexes: `task_id`, `(user_id, actual_start_at)`
+- Phase 3 adds `focus_rating`, `distractions`, `difficulty`, `productivity`.
+
+**activity_log**:
+- `id bigint identity`, `user_id`
+- `entity_type text`, `entity_id uuid`
+- `action enum(created,updated,status_changed,deleted,restored)`, `actor enum(user,ai,system)`
+- `changes jsonb` (field → [old, new]), `created_at`
+- Index: `(user_id, entity_type, entity_id, created_at DESC)`
+
+### 4.3 Recurrence model (calendar)
+- A recurring series is one row with a `recurrence_rule`. Occurrences are expanded **on read** for the requested window, in the event's `timezone` (python-dateutil), and returned with a stable `occurrence_id = {event_id}:{original_start_iso}`.
+- Editing with "this occurrence" inserts or updates an exception row (`recurrence_parent_id` + `original_start_at`). Deleting with "this occurrence" sets `is_cancelled = true` on that exception row.
+- "This and following" truncates the parent's RRULE with `UNTIL` and clones a new series. "All" edits the parent.
+
+### 4.4 Later-phase tables (not created in Phase 1; listed so the Phase 1 schema leaves room for them)
+- Phase 2: `schedule_proposals` and `schedule_proposal_items` (diffs: create, move or cancel a block, each with a reason), `ai_runs`
+- Phase 3: `subjects`, `topics`, `topic_prerequisites`, `review_items`; plus `tasks.topic_id`
+- Phase 4: `projects` with `tasks.project_id` and `goals.project_id`; fitness, finance, notes and journal tables
+- Phase 5: `documents` and `embeddings` (pgvector), `assistant_conversations`
+- Phase 6: `integrations`, `notification_prefs`, `notifications`, `reminders`
+
+---
+
+## 5. API surface — Phase 1
+
+All routes sit under `/api/v1`, use JSON, and are authenticated by cookie unless marked public.
+- List endpoints use cursor pagination (`?cursor=&limit=`).
+- PATCH is a partial update.
+- Errors are `problem+json`.
+- Mutating requests must carry the `X-Requested-With` header and pass an Origin check (CSRF defence on top of `SameSite=Lax`).
+
+**System**
+- `GET /healthz` (public)
+
+**Auth**
+- `POST /auth/register`: public, and only enabled while `ALLOW_SIGNUP=true` (meant for first-user bootstrap)
+- `POST /auth/login`: sets the httpOnly `Secure` `SameSite=Lax` cookie; rate-limited per IP+email
+- `POST /auth/logout`
+- `GET /auth/me`
+
+**Me / settings**
+- `GET` / `PATCH /me` (display name, timezone)
+- `GET` / `PATCH /me/settings`
+- `GET` / `PUT /me/availability` (replaces the whole weekly set atomically)
+- `GET` / `POST /areas`, `PATCH` / `DELETE /areas/{id}`
+- `GET` / `POST /tags`, `DELETE /tags/{id}`
+
+**Goals and milestones**
+- `GET /goals?status=&horizon=&parent_id=&area_id=`: each item includes computed `progress` and `health`
+- `POST /goals`
+- `GET /goals/{id}`: includes milestones, child goals, dependencies, task counts and planned vs actual minutes
+- `PATCH /goals/{id}`, `DELETE /goals/{id}`
+- `POST /goals/{id}/dependencies` `{depends_on_goal_id}`, `DELETE /goals/{id}/dependencies/{dep_id}`
+- `POST /goals/{id}/milestones`, `PATCH /milestones/{id}`, `DELETE /milestones/{id}`
+- `PUT /goals/{id}/milestones/order` `{ids: [...]}`
+
+**Tasks**
+- `GET /tasks?status=&priority=&goal_id=&milestone_id=&area_id=&tag=&parent_id=&due_from=&due_to=&overdue=&q=&include_completed=`
+- `POST /tasks`, `GET /tasks/{id}` (includes subtasks, dependencies, sessions, planned/actual minutes)
+- `PATCH /tasks/{id}`: a status change goes through the service. Completing accepts `cancel_future_sessions: bool` and creates the next recurring instance when there is one.
+- `DELETE /tasks/{id}`
+- `POST /tasks/{id}/move` `{status, before_id?, after_id?}` for kanban and list reordering
+- `POST /tasks/{id}/dependencies`, `DELETE /tasks/{id}/dependencies/{dep_id}`
+- `GET /tasks/history?from=&to=` (completed task history)
+
+**Calendar**
+- `GET /calendar/feed?start=&end=`: **one feed** for every calendar view. It returns expanded events, work blocks (with task title, status and goal), and task due items marked `virtual: true`.
+- `POST /calendar/events`, `GET /calendar/events/{id}`
+- `PATCH /calendar/events/{id}?scope=this|following|all&occurrence_start=`: drag and drop also uses this; moving a fixed event requires `confirm_fixed: true`
+- `DELETE /calendar/events/{id}?scope=…&occurrence_start=`
+- `GET /calendar/free-time?start=&end=`: availability windows minus busy events, as slots. This is a pure function that the Phase 2 scheduler reuses.
+
+**Work sessions**
+- `POST /tasks/{id}/sessions` `{start_at, end_at}`: schedules a task by creating the session and its work block in one transaction
+- `POST /tasks/{id}/sessions/log` `{actual_start_at, actual_end_at | actual_minutes, notes}`: records time after the fact, with no calendar block
+- `GET /sessions?start=&end=&task_id=&status=&needs_review=`
+- `PATCH /sessions/{id}` (status, actual times, notes)
+- `DELETE /sessions/{id}`: also deletes its block; only allowed while status is `planned`
+
+**Dashboard**
+- `GET /dashboard/today`: computed in the user's timezone. Returns:
+  - Greeting data and daily progress (completed / total tasks due or scheduled today)
+  - Today's agenda, overdue tasks, and upcoming deadlines (next 7 days)
+  - Free minutes left today and focused minutes today (completed sessions)
+  - Active goals with progress and health
+  - Sessions needing review
+- `GET` / `PUT /dashboard/layout` (widget visibility and order)
+
+**Activity**
+- `GET /activity?entity_type=&entity_id=&cursor=`
+
+Not in Phase 1 (by SPEC phase): global search and the command palette (P6), AI endpoints (P2/P5), reminders and notifications (P6). Phase 1 quick actions open local forms for task, goal and event.
+
+---
+
+## 6. Frontend (Phase 1 scope)
+- **Shell**: persistent sidebar listing all 13 sections. Sections not yet built are shown disabled with a "Phase N" badge rather than as fake pages. The shell also has a top bar (date, quick-add menu, theme toggle, user menu), a mobile drawer, and light/dark/system themes driven by CSS-variable tokens.
+- **Design system**: tokens (color, spacing, radius, type scale) plus primitives (Button, Input, Select, Dialog, Sheet, Popover, DatePicker, Badge, Card, Tabs, Toast, EmptyState, Skeleton), with focus-visible styles and keyboard support from Radix.
+- **Goals**: a list grouped by horizon, a detail page (milestones with reorder, linked tasks, child goals, progress/health, planned vs actual), and create/edit sheets.
+- **Tasks**: a list view with filters, a kanban board (dnd-kit, using `/move`), a detail sheet (subtasks, dependencies, tags, sessions), and completed history.
+- **Calendar**: FullCalendar day, week, month and list (agenda) views in the user's timezone.
+  - Drag or resize events and blocks.
+  - Drag a task from a side panel onto the grid to create a session.
+  - Fixed events look distinct, and dragging one asks for confirmation.
+  - Free-time shading comes from `/calendar/free-time`.
+  - A dialog asks for the edit scope on recurring events.
+- **Dashboard**: widgets built only from real Phase 1 data. Habits, workouts, learning hours and the AI briefing appear in later phases.
+- **Settings**: profile and timezone, theme, availability editor, limits, areas and tags.
+
+---
+
+## 7. Risks and mitigations
+
+| # | Risk | Mitigation |
+|---|---|---|
+| 1 | **Scope creep.** The spec covers 13 modules, and Phase 1 could balloon. | Phase 1 is limited to the checklist below. Nav items for later phases are disabled. Anything new goes into a later phase's list. |
+| 2 | **Recurrence and timezone bugs** (RRULE expansion, exceptions, "this and following", all-day vs timed, DST in non-IST zones). | Expand recurrences server-side only, with dateutil. All-day events use date columns. A test matrix covers IST plus a DST zone (America/New_York), property-based tests (hypothesis) check expansion, and exceptions use a unique key. |
+| 3 | **Task, session and event drift** breaks the single source of truth. | One service owns each invariant. DB checks cover the work-block title and recurrence rule, and a composite FK covers goal/milestone. Invariant tests and an `activity_log` back this up. |
+| 4 | **Phase 2 forces a schema rework.** | Scheduler inputs (flexibility, estimates, dependencies, availability, limits, `source`) are already in the Phase 1 schema, and the proposal tables are designed out in §4.4. |
+| 5 | **Cookie auth across Next.js and FastAPI** (CSRF, SSR access to the session). | Same-origin rewrite, `SameSite=Lax` plus header and Origin checks, and server components forward the cookie. Clients never see a JWT. |
+| 6 | **Computed progress gets slow** as data grows. | Use single-query SQL aggregates with indexes. Add a materialized rollup only if p95 exceeds 100 ms. |
+| 7 | **Module boundaries erode** inside the monolith. | `import-linter` contracts run in CI, and modules talk only through `service.py`. |
+| 8 | **Data loss** of years of personal data. | Soft deletes, a nightly `pg_dump` with rotation from M0, migrations reviewed and tested downgrade-free on a copy, and a data export endpoint in a later phase. |
+| 9 | **Calendar library limits** (theming, mobile drag and drop). | Spike FullCalendar in M6 before building on it. The fallback is a custom time grid for the week view. |
+| 10 | **The naive health heuristic misleads.** | Label it as an estimate in the UI. Phase 2 replaces it with a feasibility check against free time. |
+
+---
+
+## 8. Phase 1 milestone checklist
+
+**M0 — Repo foundation**
+- [x] Monorepo layout and `docker-compose` (pg18 with pgvector, api, web) with `make dev`, `make test` and `make lint`
+- [x] Move `docs/CLAUDE.md` to the root and add the real commands
+- [x] CI: ruff, mypy, import-linter, and pytest against a Postgres service; eslint, tsc, vitest; Playwright smoke test
+- [x] `/healthz` end to end through the Next rewrite
+
+**M1 — Backend core**
+- [x] Settings, async DB session, Alembic baseline, UUIDv7 and timestamp/soft-delete mixins
+- [x] problem+json error handling, structlog request logging, time helpers (user-tz "today", day bounds)
+- [x] Test harness: transactional fixtures, factories, authenticated client fixture
+
+**M2 — Auth and user settings**
+- [x] `users`, `auth_sessions`, `user_settings`, `availability_windows`, `areas`, `tags` and their migrations
+- [x] register (flagged) / login / logout / me, argon2, login rate limit, CSRF checks
+- [x] Frontend: login page, protected `(app)` layout, settings page (profile, timezone, availability, areas, tags)
+
+**M3 — Design system and app shell**
+- [x] Tokens and dark/light/system themes, primitives with Vitest component tests
+- [x] Sidebar (13 sections, later phases disabled), top bar, quick-add menu, responsive drawer
+- [x] Generated OpenAPI client and TanStack Query setup
+
+**M4 — Goals and milestones**
+- [x] Schema, services, cycle checks, progress and health computation (unit-tested formulas)
+- [x] API plus the list/detail UI, milestone reordering, goal dependencies, child goals
+
+**M5 — Tasks**
+- [x] Schema with the composite FK, subtasks, dependencies (cycle check), tags, `sort_key` ordering, recurrence-on-complete
+- [x] API with filters, search (`ILIKE` for now) and history
+- [x] List, kanban and detail UI; linking tasks to goals and milestones
+
+**M6 — Calendar**
+- [x] FullCalendar spike (theming, timezone, drag and drop on mobile), then decide on it — kept (docs/adr/0005)
+- [x] Event schema, recurrence expansion, exceptions and scoped edits (heavily tested)
+- [x] `/calendar/feed`, `/calendar/free-time`, fixed-vs-flexible guard
+- [x] Day, week, month and agenda views; drag/resize; free-time shading
+
+**M7 — Work sessions (the linking piece)**
+- [x] `work_sessions` schema with the 1:1 event link; schedule-a-task and log-time endpoints
+- [x] Drag a task onto the calendar; mark sessions completed, partial, missed or skipped; "needs review" list
+- [x] Planned vs actual minutes on tasks, milestones and goals; complete-task cancels future sessions (with confirmation)
+- [x] Invariant test suite (§3 items 1–11)
+
+**M8 — Dashboard**
+- [x] `/dashboard/today` read model in the user's timezone
+- [x] Widgets: greeting and progress, today's agenda, overdue, upcoming deadlines, free time, focused time, active goals, needs review
+- [x] Widget show/hide and ordering (`dashboard_layout`); quick actions for task, goal and event
+
+**M9 — Hardening and Phase 1 exit**
+- [x] Activity history panel on goal, task and event detail
+- [x] Playwright e2e: sign in → create goal → milestone → task → schedule on calendar → complete session → see dashboard and goal progress update
+- [x] Backup script with documented restore; seed script with realistic demo data
+- [x] Lighthouse/a11y pass on the main pages; ADRs written for the key decisions — automated axe-core WCAG 2.1 AA audit of every page (light + dark) in Playwright; ADRs in docs/adr
+
+**Phase 1 exit criteria:** the e2e journey above passes in CI. The invariant tests are green. The app has been used daily for a week without data inconsistencies. *(The first two are automated; the week of daily use is yours to do.)*
+
+---
+
+## 9. Decisions to confirm before M0
+1. **Single user per deployment, multi-user-safe schema.** Every row carries `user_id`, and signup is closed after bootstrap.
+2. **Cookie sessions issued by FastAPI** (not JWTs, not NextAuth), behind the same-origin proxy.
+3. **Planned time on events, actual time on sessions, due dates on tasks** (§3 invariants 1–3).
+4. **Work blocks don't recur in Phase 1.** Recurring study routines arrive with the Phase 2 scheduler.
+5. **No Redis/Celery in Phase 1.** "Missed" sessions are computed on read until Phase 2.
+6. **FullCalendar (MIT plugins)** for the calendar UI, pending the M6 spike.
+
+---
+
+# Phase 2 — Intelligent Planning
+
+Scope trimmed for daily personal use: ship the deterministic planner first, so it is useful
+without any API key; the LLM pieces then only *feed* it.
+
+**P2.1 — Deterministic scheduler + proposals (done)**
+- [x] `planner` module (layer between `dashboard` and `sessions`); `engine.py` is pure CP-SAT
+  (OR-Tools, 1 worker, deterministic budget — same input → same plan). See docs/adr/0007.
+- [x] Respects availability windows, busy events (+ `buffer_minutes`), `min_break_minutes`,
+  daily/weekly limits (counting work already planned), task dependencies, priorities,
+  deadlines (soft, reported as warnings), and spreads big tasks (≤ 2 blocks/task/day).
+- [x] `schedule_proposals` + `schedule_proposal_items` (actions: `create`, `mark_missed`).
+  Only one proposal is pending; a new plan supersedes it.
+- [x] Approve re-validates every block against the calendar *now* and refuses with
+  `proposal_stale` rather than double-book; items can be unticked first. Reject/discard.
+- [x] Rescheduling v1: unreviewed past sessions become `mark_missed` items and their time is
+  re-planned.
+- [x] Planner page (`/planner`, also "Plan this goal" on a goal), pytest + Vitest + a11y audit.
+
+**P2.2 — GoalPilot decomposition (done)**
+- [x] `ai_runs` table; Claude API client behind a provider interface, key server-side only.
+  See docs/adr/0008.
+- [x] "I want to master PostgreSQL in 30 days" → structured goal + milestones + estimated
+  tasks, shown as an editable draft (`goal_drafts`); nothing is created until approved.
+  Model output is normalised by pure code (clamped estimates, valid dates, acyclic deps).
+- [x] Approving a draft can immediately ask the planner for a schedule proposal (which still
+  needs its own approval); if planning fails the goal is kept and the reason shown.
+- [x] `/goals/pilot` page ("Plan with AI" on Goals), pytest + Vitest + a11y audit.
+
+**P2.3 — Natural-language scheduling + what-if**
+- [ ] Commands ("keep Sundays free", "move today's C++ session to tomorrow") → LLM proposes
+  structured edits → validators + the engine produce a normal proposal.
+- [ ] What-if: run the engine against hypothetical inputs, never persisted.
+
+**P2.4 — Background re-planning**
+- [ ] Celery/Redis job that notices missed sessions / changed availability and prepares (not
+  applies) a proposal; badge on the dashboard.
