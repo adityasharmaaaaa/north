@@ -1,0 +1,51 @@
+# Operations
+
+## Configuration
+
+Backend (`backend/.env`, see `.env.example`): `DATABASE_URL`, `ALLOW_SIGNUP` (turn off after
+creating your account), `COOKIE_SECURE=true` behind HTTPS, `ALLOWED_ORIGINS` (JSON list of the
+web origins allowed to send writes), `LOG_JSON`.
+
+Frontend (server-side only): `API_INTERNAL_URL` — where Next.js proxies `/api/*`. For the
+standalone production build it must be set at **build** time (rewrites are compiled in).
+
+## Backups
+
+`scripts/backup.sh` writes a compressed `pg_dump` (custom format) to `backups/` (or
+`BACKUP_DIR`), verifies the archive is readable, and deletes dumps older than `KEEP_DAYS`
+(default 14).
+
+```bash
+DATABASE_URL=postgresql://localhost:5432/command_center scripts/backup.sh
+# nightly at 02:30
+30 2 * * * cd /path/to/command-center && DATABASE_URL=... scripts/backup.sh >> backups/backup.log 2>&1
+```
+
+Copy `backups/` off the machine (another disk or cloud storage); a backup on the same disk
+protects against mistakes, not hardware loss.
+
+## Restore
+
+Restore into an **empty** database, check it, then switch the app over. The script refuses a
+non-empty target.
+
+```bash
+createdb command_center_restore
+scripts/restore.sh backups/command_center-<stamp>.dump postgresql://localhost:5432/command_center_restore
+psql command_center_restore -c "select count(*) from tasks"      # sanity check
+# point DATABASE_URL at command_center_restore (or rename databases), then:
+cd backend && DATABASE_URL=... uv run alembic upgrade head       # if the code is newer than the dump
+```
+
+Practise this restore on a copy now and then; an untested backup is a hope, not a backup.
+
+## Migrations
+
+Every schema change ships with an Alembic migration (`make revision m="…"`), reviewed by hand.
+CI runs `upgrade head`, `alembic check` (models and migrations agree) and `downgrade base`.
+Before migrating production, take a backup and run the migration against a restored copy.
+
+## Deleting data
+
+Goals, milestones, tasks and events are soft-deleted (`deleted_at`) and hidden everywhere.
+Deleting a user cascades to all of their rows.
