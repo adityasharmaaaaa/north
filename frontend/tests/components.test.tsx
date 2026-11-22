@@ -94,9 +94,10 @@ describe("shell", () => {
     expect(screen.getByRole("link", { name: "Planner" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Tasks" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Calendar" })).not.toHaveAttribute("aria-current");
-    const finance = screen.getByText("Finance").closest("[aria-disabled]");
-    expect(finance).toHaveAttribute("aria-disabled", "true");
-    expect(screen.queryByRole("link", { name: /Finance/ })).toBeNull();
+    expect(screen.getByRole("link", { name: "Finance" })).toHaveAttribute("href", "/finance");
+    const assistant = screen.getByText("AI Assistant").closest("[aria-disabled]");
+    expect(assistant).toHaveAttribute("aria-disabled", "true");
+    expect(screen.queryByRole("link", { name: /AI Assistant/ })).toBeNull();
   });
 });
 

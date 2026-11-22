@@ -238,5 +238,47 @@ for (const scheme of ["light", "dark"] as const) {
     await page.goto("/dashboard");
     await expect(page.getByRole("link", { name: "Open fitness" })).toBeVisible();
     await audit(page, `${scheme} /dashboard with fitness`);
+
+    // Finance: an account first, then an expense, budgets and a recurring payment, a purchase
+    // check, insights and the dashboard widget.
+    await page.goto("/finance");
+    await expect(page.getByRole("heading", { name: "New account" })).toBeVisible();
+    await audit(page, `${scheme} /finance no accounts`);
+    await page.getByLabel("Name").fill("HDFC");
+    await page.getByLabel("Balance today (₹)").fill("50,000");
+    await page.getByRole("button", { name: "Add account" }).click();
+    await expect(page.getByText("₹50,000").first()).toBeVisible();
+    await page.getByRole("tab", { name: "Overview" }).click();
+    await page.getByLabel("Amount (₹)").fill("450");
+    await page.getByLabel("Category").selectOption({ label: "Groceries" });
+    await page.getByRole("button", { name: "Add expense" }).click();
+    await expect(page.getByText("₹450").first()).toBeVisible();
+    await audit(page, `${scheme} /finance overview`);
+    await page.getByRole("tab", { name: "Transactions" }).click();
+    await expect(page.getByRole("link", { name: "Export CSV" })).toBeVisible();
+    await audit(page, `${scheme} /finance transactions`);
+    await page.getByRole("tab", { name: "Plan" }).click();
+    await page.getByLabel("Groceries").fill("8000");
+    await page.getByLabel("Groceries").press("Enter");
+    await page.getByLabel("Name").fill("Rent");
+    await page.getByLabel("Amount (₹)").fill("22000");
+    await page.getByRole("button", { name: "Add payment" }).click();
+    await expect(page.getByText(/₹22,000 \/ month/)).toBeVisible();
+    await audit(page, `${scheme} /finance plan`);
+    await page.getByRole("tab", { name: "Insights" }).click();
+    await expect(page.getByRole("heading", { name: "Spending by category" })).toBeVisible();
+    await audit(page, `${scheme} /finance insights`);
+    await page.getByRole("button", { name: "Purchase check" }).click();
+    await page.getByLabel("Price (₹)").fill("3000");
+    await page.getByRole("button", { name: "Check", exact: true }).click();
+    await expect(page.getByText("Free cash after")).toBeVisible();
+    await audit(page, `${scheme} /finance purchase check`);
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Hide amounts" }).click();
+    await expect(page.getByRole("button", { name: "Show amounts" })).toBeVisible();
+    await page.getByRole("button", { name: "Show amounts" }).click();
+    await page.goto("/dashboard");
+    await expect(page.getByRole("link", { name: "Open finance" })).toBeVisible();
+    await audit(page, `${scheme} /dashboard with finance`);
   });
 }

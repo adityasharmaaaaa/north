@@ -18,6 +18,7 @@ export const WIDGET_META: Record<WidgetId, { label: string; kind: "stat" | "pane
   journal: { label: "Journal", kind: "panel" },
   notes: { label: "Quick capture", kind: "panel" },
   fitness: { label: "Fitness today", kind: "panel" },
+  finance: { label: "Spending this month", kind: "panel" },
 };
 
 export function visibleWidgets(layout: S["Layout-Output"], kind: "stat" | "panel"): WidgetId[] {

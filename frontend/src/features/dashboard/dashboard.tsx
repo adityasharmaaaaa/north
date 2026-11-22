@@ -25,6 +25,7 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
 import { EmptyState, ErrorNote, Skeleton } from "@/components/ui/feedback";
 import { ProgressBar } from "@/components/ui/progress";
+import { SpendingSummary } from "@/features/finance/finance-panel";
 import { FitnessSummary } from "@/features/fitness/fitness-panel";
 import { GoalCard } from "@/features/goals/goal-bits";
 import { HabitLine } from "@/features/habits/habit-check";
@@ -158,6 +159,18 @@ export function Dashboard() {
         }
       >
         <FitnessSummary today={data.fitness} />
+      </Panel>
+    ),
+    finance: (
+      <Panel
+        title="Spending this month"
+        action={
+          <Link href="/finance" className="text-xs text-accent hover:underline">
+            Open finance
+          </Link>
+        }
+      >
+        <SpendingSummary today={data.finance} />
       </Panel>
     ),
     journal: <JournalPanel journal={data.journal} onOpenTask={setTaskId} onComplete={onComplete} />,
