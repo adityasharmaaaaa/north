@@ -33,6 +33,7 @@ from app.modules.planner.models import (
 )
 from app.modules.planner.schemas import (
     ItemsPatch,
+    PendingPlan,
     PlanRequest,
     ProposalItemOut,
     ProposalOut,
@@ -498,6 +499,28 @@ async def list_proposals(
             )
         )
     return out
+
+
+async def pending_plan(db: AsyncSession, user_id: uuid.UUID) -> PendingPlan | None:
+    """The proposal waiting for review (at most one), for the dashboard badge."""
+    p = await db.scalar(
+        sa.select(ScheduleProposal)
+        .where(
+            ScheduleProposal.user_id == user_id,
+            ScheduleProposal.status == ProposalStatus.pending,
+        )
+        .order_by(ScheduleProposal.created_at.desc())
+        .limit(1)
+    )
+    if p is None:
+        return None
+    return PendingPlan(
+        id=p.id,
+        title=p.title,
+        automatic=p.request.get("kind") == "auto",
+        item_count=len(await _items(db, p.id)),
+        created_at=p.created_at,
+    )
 
 
 # --- deciding --------------------------------------------------------------------------

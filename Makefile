@@ -4,7 +4,7 @@ DB_URL ?= postgresql+asyncpg://localhost:5432/command_center
 BACKEND := cd backend &&
 FRONTEND := cd frontend &&
 
-.PHONY: install dev api web up down migrate revision seed test test-backend test-frontend e2e lint format gen-client backup check
+.PHONY: install dev api web worker redis up down migrate revision seed test test-backend test-frontend e2e lint format gen-client backup check
 
 install:            ## install backend and frontend dependencies
 	$(BACKEND) uv sync
@@ -18,6 +18,12 @@ api:
 
 web:
 	$(FRONTEND) API_INTERNAL_URL=http://127.0.0.1:8000 npm run dev
+
+worker:             ## Celery worker + beat (background re-planning); needs Redis (`make redis`)
+	$(BACKEND) DATABASE_URL=$(DB_URL) uv run celery -A app.worker worker --beat --loglevel=INFO --concurrency=1
+
+redis:              ## just Redis, in Docker, for `make worker`
+	docker compose up -d redis
 
 up:                 ## full stack in Docker (db, api, web)
 	docker compose up --build -d

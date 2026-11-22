@@ -39,6 +39,10 @@ async def get_user_by_email(db: AsyncSession, email: str) -> User | None:
     return await db.scalar(sa.select(User).where(User.email == email.strip()))
 
 
+async def list_user_ids(db: AsyncSession) -> list[uuid.UUID]:
+    return list((await db.scalars(sa.select(User.id).order_by(User.id))).all())
+
+
 async def count_users(db: AsyncSession) -> int:
     return int(await db.scalar(sa.select(sa.func.count()).select_from(User)) or 0)
 

@@ -17,6 +17,7 @@ from app.modules.dashboard.schemas import (
     default_layout,
 )
 from app.modules.goals import service as goals
+from app.modules.planner import service as planner
 from app.modules.sessions import service as sessions
 from app.modules.tasks import service as tasks
 from app.modules.users import service as users
@@ -96,5 +97,6 @@ async def today(db: AsyncSession, user: users.User) -> TodayOut:
         focused_minutes=await sessions.focused_minutes(db, user.id, start, end),
         active_goals=active,
         needs_review=await sessions.list_sessions(db, user, review_only=True, limit=50),
+        pending_plan=await planner.pending_plan(db, user.id),
         layout=await get_layout(db, user.id),
     )

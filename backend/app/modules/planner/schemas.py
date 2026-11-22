@@ -215,3 +215,27 @@ class WhatIfOut(Schema):
     # Extra free time per week the scenario would need for everything to fit.
     additional_minutes_needed: int
     time_by_goal: list[GoalTime]
+
+
+# --- background re-planning (P2.4) -----------------------------------------------------
+
+
+class ReplanCheckOut(Schema):
+    """Result of a re-planning check: what was found, and the proposal it prepared (if any).
+    `skipped` says why no proposal was made: `nothing_to_do`, `already_proposed` (the same
+    problems were proposed before) or `user_reviewing` (a plan you asked for is pending)."""
+
+    missed: int
+    conflicts: int
+    proposal_id: uuid.UUID | None = None
+    skipped: Literal["nothing_to_do", "already_proposed", "user_reviewing"] | None = None
+
+
+class PendingPlan(Schema):
+    """The proposal waiting for review, for the dashboard badge."""
+
+    id: uuid.UUID
+    title: str
+    automatic: bool
+    item_count: int
+    created_at: datetime

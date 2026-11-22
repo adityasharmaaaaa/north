@@ -3,13 +3,14 @@ import uuid
 from fastapi import APIRouter, Query
 
 from app.modules.auth.deps import DB, CurrentUser
-from app.modules.planner import changes, service, whatif
+from app.modules.planner import changes, replan, service, whatif
 from app.modules.planner.schemas import (
     ChangeRequest,
     ItemsPatch,
     PlanRequest,
     ProposalOut,
     ProposalSummary,
+    ReplanCheckOut,
     WhatIfOut,
     WhatIfRequest,
 )
@@ -37,6 +38,13 @@ async def propose_changes(data: ChangeRequest, user: CurrentUser, db: DB) -> Pro
 async def what_if(data: WhatIfRequest, user: CurrentUser, db: DB) -> WhatIfOut:
     """Simulate a hypothetical against today's plan. Nothing is stored."""
     return await whatif.what_if(db, user, data)
+
+
+@router.post("/planner/replan", response_model=ReplanCheckOut)
+async def replan_now(user: CurrentUser, db: DB) -> ReplanCheckOut:
+    """Run the background re-planning check now: find missed sessions and sessions that
+    clash with the calendar, and prepare (never apply) a proposal for them."""
+    return await replan.check_user(db, user)
 
 
 @router.get("/planner/proposals", response_model=list[ProposalSummary])

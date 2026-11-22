@@ -4,6 +4,7 @@ from typing import Literal
 from pydantic import Field, field_validator
 
 from app.modules.goals.schemas import GoalOut
+from app.modules.planner.schemas import PendingPlan
 from app.modules.sessions.schemas import FeedItem, SessionOut
 from app.modules.tasks.schemas import TaskOut
 from app.shared.schemas import Schema
@@ -70,4 +71,6 @@ class TodayOut(Schema):
     focused_minutes: int
     active_goals: list[GoalOut]
     needs_review: list[SessionOut]
+    # A schedule proposal waiting for review (e.g. prepared by background re-planning).
+    pending_plan: PendingPlan | None = None
     layout: Layout

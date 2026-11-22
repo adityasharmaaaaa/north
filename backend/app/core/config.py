@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     anthropic_api_key: SecretStr | None = None
     goalpilot_model: str = "claude-opus-5-5"
     goalpilot_timeout_seconds: float = 180.0
+    # Background jobs (Celery). Redis is the broker; beat runs re-planning on this interval.
+    redis_url: str = "redis://localhost:6379/0"
+    replan_interval_minutes: int = Field(default=30, ge=5, le=24 * 60)
 
 
 @lru_cache

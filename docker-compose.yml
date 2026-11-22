@@ -1,5 +1,5 @@
-# Local stack: Postgres 18 (pgvector image; the extension is enabled in Phase 5), API, web.
-# Redis + Celery workers join in Phase 2.
+# Local stack: Postgres 18 (pgvector image; the extension is enabled in Phase 5), Redis, API,
+# a Celery worker (with beat) for background re-planning, and web.
 name: command-center
 
 services:
@@ -16,6 +16,14 @@ services:
       interval: 5s
       retries: 10
 
+  redis:
+    image: redis:8-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
   api:
     build: ./backend
     environment:
@@ -29,6 +37,16 @@ services:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/healthz')"]
       interval: 10s
       retries: 6
+
+  worker:
+    build: ./backend
+    command: ["celery", "-A", "app.worker", "worker", "--beat", "--loglevel=INFO", "--concurrency=1"]
+    environment:
+      DATABASE_URL: postgresql+asyncpg://cc:${POSTGRES_PASSWORD:-cc-local-only}@db:5432/command_center
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
 
   web:
     build:
