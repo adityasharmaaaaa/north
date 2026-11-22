@@ -576,19 +576,20 @@ once there is data to show.
 - [x] `/learning`, `/learning/[subject]` and a topic detail sheet; pytest + Vitest + a11y.
   See docs/adr/0012. Tasks and the focus timer pick a topic; GoalPilot can plan around a subject.
 
-**P3.3 — Spaced repetition and active recall**
-- [ ] Cards per topic, written by hand. Review mode hides the answer until you reveal it and
+**P3.3 — Spaced repetition and active recall (done)**
+- [x] Cards per topic, written by hand. Review mode hides the answer until you reveal it and
   then asks for a rating (Again/Hard/Good/Easy). Scheduling uses **FSRS** (`fsrs` package,
   pure and deterministic, `desired_retention` setting). The function is wrapped and tested
   with fixed clocks.
-- [ ] Topic revisions: completing a topic schedules revision 1. After each revision you
+- [x] Topic revisions: completing a topic schedules revision 1. After each revision you
   rate recall, which moves you along the configurable ladder (low recall steps back, high
   recall skips ahead).
-- [ ] Due revisions become "Revise: <topic>" tasks (decision 1), so the planner schedules them.
-- [ ] "Due today" (cards and revisions) on `/learning/review` and a dashboard widget. Weak
+- [x] Due revisions become "Revise: <topic>" tasks (decision 1), so the planner schedules them.
+- [x] "Due today" (cards and revisions) on `/learning/review` and a dashboard widget. Weak
   concepts are topics with high lapse rate or low recall.
-- [ ] "Draft cards from my notes": Claude reads the topic's notes and returns
+- [x] "Draft cards from my notes": Claude reads the topic's notes and returns
   editable draft cards (P2.2 pattern: `ai_runs`, nothing saved until approved).
+  See docs/adr/0013. Completing a Revise task without rating counts as recall 3.
 
 **P3.4 — Habits**
 - [ ] Habits with daily, N-per-week or weekday schedules and a count target; tick or
