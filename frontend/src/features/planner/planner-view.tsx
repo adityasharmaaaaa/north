@@ -18,7 +18,9 @@ import { fmtDate, fmtRelative, fmtTime } from "@/lib/time";
 import { cn, minutesLabel, titleCase } from "@/lib/utils";
 
 import { usePlannerMutations, useProposal, useProposals, type Proposal, type ProposalItem } from "./api";
+import { CommandBox } from "./command-box";
 import { groupByDay, itemMinutes } from "./group";
+import { WhatIfPanel } from "./what-if";
 
 const STATUS_TONE = { pending: "accent", approved: "success", rejected: "neutral", superseded: "neutral" } as const;
 
@@ -50,6 +52,8 @@ export function PlannerView() {
         title="Planner"
         description="Fits your open tasks into free time around your calendar. Nothing changes until you approve."
       />
+
+      <CommandBox onProposal={setSelected} />
 
       <Card>
         <CardBody className="flex flex-wrap items-end gap-4">
@@ -124,6 +128,8 @@ export function PlannerView() {
           </CardBody>
         </Card>
       ) : null}
+
+      <WhatIfPanel />
     </div>
   );
 }
@@ -134,7 +140,10 @@ function ProposalCard({ proposal: p, onDone }: { proposal: Proposal; onDone: () 
   const pending = p.status === "pending";
   const groups = groupByDay(p.items, tz);
   const missed = p.items.filter((i) => i.action === "mark_missed");
+  const moves = p.items.filter((i) => i.action === "move");
   const accepted = p.items.filter((i) => i.action === "create" && i.accepted).length;
+  const acceptedMoves = moves.filter((i) => i.accepted).length;
+  const total = accepted + acceptedMoves;
   const [stale, setStale] = useState<string[] | null>(null);
 
   const toggle = (item: ProposalItem) =>
@@ -145,7 +154,14 @@ function ProposalCard({ proposal: p, onDone }: { proposal: Proposal; onDone: () 
   const approve = () =>
     m.approve.mutate(p.id, {
       onSuccess: () => {
-        toast.success(`Added ${accepted} block${accepted === 1 ? "" : "s"} to your calendar`);
+        toast.success(
+          [
+            accepted ? `Added ${accepted} block${accepted === 1 ? "" : "s"}` : null,
+            acceptedMoves ? `moved ${acceptedMoves} session${acceptedMoves === 1 ? "" : "s"}` : null,
+          ]
+            .filter(Boolean)
+            .join(", ") || "Applied",
+        );
         onDone();
       },
       onError: (e) => {
@@ -186,7 +202,18 @@ function ProposalCard({ proposal: p, onDone }: { proposal: Proposal; onDone: () 
           </section>
         ) : null}
 
-        {groups.length === 0 ? (
+        {moves.length > 0 ? (
+          <section>
+            <h3 className="mb-2 text-xs font-medium tracking-wide text-muted uppercase">Moved sessions</h3>
+            <ul className="space-y-1">
+              {moves.map((i) => (
+                <ItemRow key={i.id} item={i} tz={tz} pending={pending} onToggle={toggle} />
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {groups.length === 0 && moves.length === 0 ? (
           <p className="text-sm text-muted">Nothing to schedule. Every open task is already planned or done.</p>
         ) : (
           groups.map((g) => (
@@ -214,9 +241,11 @@ function ProposalCard({ proposal: p, onDone }: { proposal: Proposal; onDone: () 
             >
               Discard
             </Button>
-            <Button onClick={approve} loading={m.approve.isPending} disabled={accepted === 0 && missed.length === 0}>
+            <Button onClick={approve} loading={m.approve.isPending} disabled={total === 0 && missed.length === 0}>
               <Check className="size-4" aria-hidden />
-              Approve {accepted} block{accepted === 1 ? "" : "s"}
+              {acceptedMoves
+                ? `Approve ${total} change${total === 1 ? "" : "s"}`
+                : `Approve ${accepted} block${accepted === 1 ? "" : "s"}`}
             </Button>
           </div>
         ) : p.status === "approved" ? (
@@ -246,6 +275,7 @@ function ItemRow({
 }) {
   const id = `item-${item.id}`;
   const isMissed = item.action === "mark_missed";
+  const isMove = item.action === "move";
   return (
     <li
       className={cn(
@@ -261,11 +291,13 @@ function ItemRow({
         disabled={!pending}
         onChange={() => onToggle(item)}
       />
-      <label htmlFor={id} className="w-28 shrink-0 text-muted tabular-nums">
+      <label htmlFor={id} className={cn("shrink-0 text-muted tabular-nums", isMove ? "w-44" : "w-28")}>
         {item.start_at && item.end_at
-          ? isMissed
-            ? fmtDate(item.start_at, tz, "EEE HH:mm")
-            : `${fmtTime(item.start_at, tz)}–${fmtTime(item.end_at, tz)}`
+          ? isMove && item.from_start_at
+            ? `${fmtDate(item.from_start_at, tz, "EEE HH:mm")} → ${fmtDate(item.start_at, tz, "EEE HH:mm")}`
+            : isMissed
+              ? fmtDate(item.start_at, tz, "EEE HH:mm")
+              : `${fmtTime(item.start_at, tz)}–${fmtTime(item.end_at, tz)}`
           : null}
       </label>
       <div className="min-w-0 flex-1">

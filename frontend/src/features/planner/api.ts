@@ -54,3 +54,29 @@ export function usePlannerMutations() {
     }),
   };
 }
+
+export type WhatIfRequest = S["WhatIfRequest-Input"];
+export type WhatIf = S["WhatIfOut"];
+export type Outlook = S["Outlook"];
+export type CommandResult = S["CommandOut"];
+
+/** Simulate a hypothetical. Read-only on the server, so nothing to invalidate. */
+export function useWhatIf() {
+  return useMutation({
+    mutationFn: (body: WhatIfRequest) => unwrap(api.POST("/api/v1/planner/what-if", { body })),
+  });
+}
+
+/** Natural-language command → a pending proposal (refetched here) or a what-if result. */
+export function useCommand() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (text: string) => unwrap(api.POST("/api/v1/goalpilot/commands", { body: { text } })),
+    onSuccess: async (out) => {
+      if (out.proposal_id) {
+        await qc.invalidateQueries({ queryKey: ["proposal", out.proposal_id] });
+        await qc.invalidateQueries({ queryKey: ["proposals"] });
+      }
+    },
+  });
+}
