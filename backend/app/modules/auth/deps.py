@@ -10,7 +10,10 @@ from app.core.db import get_db
 from app.modules.auth import service
 from app.modules.users.service import User
 
-DB = Annotated[AsyncSession, Depends(get_db)]
+# scope="function": commit before the response is sent. With the default ("request") the
+# commit ran after the response went out, so a client refetching on success could read the
+# state from before its own write.
+DB = Annotated[AsyncSession, Depends(get_db, scope="function")]
 
 
 async def current_user(request: Request, db: DB) -> User:

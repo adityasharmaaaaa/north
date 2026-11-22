@@ -118,3 +118,11 @@ async def test_soft_deleted_rows_are_hidden(db: AsyncSession, user: User) -> Non
     db.add(t)
     await db.flush()
     assert await db.scalar(sa.select(sa.func.count()).select_from(Task).where(Task.id == t.id))
+
+
+def test_db_session_commits_before_the_response() -> None:
+    """The request's transaction must commit before the response is sent, or a client that
+    refetches on success can read the state from before its own write (seen as flaky e2e)."""
+    from app.modules.auth.deps import DB
+
+    assert DB.__metadata__[0].scope == "function"
