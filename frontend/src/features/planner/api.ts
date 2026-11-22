@@ -29,7 +29,7 @@ export function usePlannerMutations() {
   const path = (id: string) => ({ params: { path: { proposal_id: id } } });
   const store = (p: Proposal) => {
     qc.setQueryData(["proposal", p.id], p);
-    return qc.invalidateQueries({ queryKey: ["proposals"] });
+    return Promise.all(["proposals", "dashboard"].map((k) => qc.invalidateQueries({ queryKey: [k] })));
   };
   return {
     propose: useMutation({
@@ -47,6 +47,11 @@ export function usePlannerMutations() {
         await store(p);
         await invalidatePlanning(qc);
       },
+    }),
+    /** Run the background re-planning check now (it also runs on a schedule). */
+    replan: useMutation({
+      mutationFn: () => unwrap(api.POST("/api/v1/planner/replan")),
+      onSuccess: () => Promise.all(["proposals", "dashboard"].map((k) => qc.invalidateQueries({ queryKey: [k] }))),
     }),
     reject: useMutation({
       mutationFn: (id: string) => unwrap(api.POST("/api/v1/planner/proposals/{proposal_id}/reject", path(id))),

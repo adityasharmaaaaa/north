@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, CalendarCheck, Check, Sparkles, X } from "lucide-react";
+import { AlertTriangle, CalendarCheck, Check, RefreshCw, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -18,6 +18,7 @@ import { fmtDate, fmtRelative, fmtTime } from "@/lib/time";
 import { cn, minutesLabel, titleCase } from "@/lib/utils";
 
 import { usePlannerMutations, useProposal, useProposals, type Proposal, type ProposalItem } from "./api";
+import { replanMessage } from "./pending-plan";
 import { CommandBox } from "./command-box";
 import { groupByDay, itemMinutes } from "./group";
 import { WhatIfPanel } from "./what-if";
@@ -46,11 +47,26 @@ export function PlannerView() {
       },
     );
 
+  const checkNow = () =>
+    m.replan.mutate(undefined, {
+      onSuccess: (r) => {
+        if (r.proposal_id) setSelected(r.proposal_id);
+        toast(replanMessage(r));
+      },
+      onError: (e) => toast.error(errorMessage(e)),
+    });
+
   return (
     <div className="space-y-6">
       <PageHeader
         title="Planner"
         description="Fits your open tasks into free time around your calendar. Nothing changes until you approve."
+        actions={
+          <Button variant="secondary" size="sm" onClick={checkNow} loading={m.replan.isPending}>
+            <RefreshCw className="size-4" aria-hidden />
+            Check for missed sessions
+          </Button>
+        }
       />
 
       <CommandBox onProposal={setSelected} />
@@ -179,6 +195,13 @@ function ProposalCard({ proposal: p, onDone }: { proposal: Proposal; onDone: () 
       />
       <CardBody className="space-y-5">
         {stale ? <ErrorNote message={stale[0]!} /> : null}
+
+        {p.request.kind === "auto" ? (
+          <p className="text-sm text-muted">
+            Prepared automatically after missed sessions or changes to your calendar. Nothing changes until you approve;
+            untick anything you&apos;d rather handle yourself.
+          </p>
+        ) : null}
 
         {p.warnings.length > 0 ? (
           <ul className="space-y-1.5 rounded-md border border-warning/30 bg-warning-soft px-3 py-2.5 text-sm">

@@ -21,6 +21,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { EmptyState, ErrorNote, Skeleton } from "@/components/ui/feedback";
 import { ProgressBar } from "@/components/ui/progress";
 import { GoalCard } from "@/features/goals/goal-bits";
+import { PendingPlanBanner } from "@/features/planner/pending-plan";
 import { useCompleteTask } from "@/features/tasks/complete";
 import { SessionLine } from "@/features/tasks/session-list";
 import { TaskRow } from "@/features/tasks/task-row";
@@ -166,6 +167,8 @@ export function Dashboard() {
           </Button>
         </div>
       </div>
+
+      {data.pending_plan ? <PendingPlanBanner plan={data.pending_plan} /> : null}
 
       {stats.length ? (
         <div className="grid gap-4 sm:grid-cols-3">

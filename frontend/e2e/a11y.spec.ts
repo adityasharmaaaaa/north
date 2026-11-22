@@ -42,5 +42,12 @@ for (const scheme of ["light", "dark"] as const) {
       await page.waitForLoadState("networkidle");
       await audit(page, `${scheme} ${path}`);
     }
+
+    // The dashboard with a plan waiting for review (the re-planning badge).
+    await page.goto("/planner");
+    await page.getByRole("button", { name: "Generate plan" }).click();
+    await page.goto("/dashboard");
+    await expect(page.getByRole("link", { name: /waiting for review/ })).toBeVisible();
+    await audit(page, `${scheme} /dashboard with pending plan`);
   });
 }
