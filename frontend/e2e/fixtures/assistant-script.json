@@ -1,0 +1,23 @@
+[
+  {
+    "match": "passport",
+    "steps": [
+      [
+        { "type": "text", "text": "Let me set that up." },
+        {
+          "type": "tool_use",
+          "name": "create_task",
+          "input": { "title": "Renew passport", "due_date": "2030-01-04", "priority": "high" }
+        }
+      ],
+      [{ "type": "text", "text": "I've prepared a task for you to approve." }]
+    ]
+  },
+  {
+    "match": ".",
+    "steps": [
+      [{ "type": "tool_use", "name": "get_briefing", "input": {} }],
+      [{ "type": "text", "text": "Your day looks clear. Pick one task to start with." }]
+    ]
+  }
+]

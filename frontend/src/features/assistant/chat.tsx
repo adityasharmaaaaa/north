@@ -1,14 +1,16 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowUp, Bot, FileText, Search, Square } from "lucide-react";
+import { ArrowRight, ArrowUp, Bot, Check, FileText, Search, Square, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { ErrorNote, Skeleton } from "@/components/ui/feedback";
 import { Textarea } from "@/components/ui/input";
 import { Markdown } from "@/components/ui/markdown";
+import { Badge } from "@/components/ui/badge";
 import { errorMessage } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
 
@@ -17,10 +19,12 @@ import {
   sendMessage,
   useAssistantStatus,
   useConversation,
+  useActionMutations,
   useConversationMutations,
   withCitations,
   type ChatMessage,
   type LinkRef,
+  type ProposedAction,
   type ToolCall,
 } from "./api";
 
@@ -35,6 +39,7 @@ interface Pending {
   question: string;
   text: string;
   tools: ToolCall[];
+  actions: ProposedAction[];
   error?: string;
 }
 
@@ -79,7 +84,7 @@ export function Chat({
     const question = text.trim();
     if (!question || busy) return;
     setDraft("");
-    setPending({ question, text: "", tools: [] });
+    setPending({ question, text: "", tools: [], actions: [] });
     let id = conversationId;
     try {
       if (!id) {
@@ -96,6 +101,7 @@ export function Chat({
           else if (e.type === "step") setPending((p) => p && { ...p, text: p.text ? p.text + "\n\n" : "" });
           else if (e.type === "tool")
             setPending((p) => p && { ...p, tools: [...p.tools, { name: e.name, label: e.label, error: e.error }] });
+          else if (e.type === "action") setPending((p) => p && { ...p, actions: [...p.actions, e.action] });
           else if (e.type === "done") setLinks(e.links);
           else if (e.type === "error") setPending((p) => p && { ...p, error: e.message });
         },
@@ -180,6 +186,7 @@ export function Chat({
               ) : busy && !pending.tools.length ? (
                 <p className="animate-pulse text-sm text-muted">Thinking…</p>
               ) : null}
+              <ActionCards actions={pending.actions} />
               {pending.error ? <ErrorNote message={pending.error} /> : null}
             </div>
           </>
@@ -217,7 +224,8 @@ export function Chat({
           )}
         </div>
         <p className="mt-1.5 text-[11px] text-muted">
-          Reads your data to answer; it can&apos;t change anything. Enter to send, Shift+Enter for a new line.
+          It reads your data to answer. Changes come as cards that you approve. Enter to send, Shift+Enter for a new
+          line.
         </p>
       </form>
     </div>
@@ -270,6 +278,7 @@ function Reply({ message, links }: { message: ChatMessage; links: Record<string,
     <div className="space-y-2">
       <ToolChips tools={message.tool_calls ?? []} />
       {message.text ? <Markdown source={withCitations(message.text, links)} wikiLink={citation(links)} /> : null}
+      <ActionCards actions={message.actions ?? []} />
       {message.status === "limited" ? (
         <p className="text-[11px] text-muted">Stopped early after the lookup limit; ask a narrower follow-up.</p>
       ) : null}
@@ -318,4 +327,97 @@ function citation(links: Record<string, LinkRef>) {
       </Link>
     );
   };
+}
+
+const STATUS: Record<
+  ProposedAction["status"],
+  { label: string; tone: "neutral" | "success" | "warning" | "danger" | "accent" }
+> = {
+  proposed: { label: "Needs approval", tone: "accent" },
+  approved: { label: "Done", tone: "success" },
+  rejected: { label: "Dismissed", tone: "neutral" },
+  failed: { label: "Couldn't apply", tone: "danger" },
+  stale: { label: "Out of date", tone: "warning" },
+};
+
+function ActionCards({ actions }: { actions: ProposedAction[] }) {
+  if (!actions.length) return null;
+  return (
+    <ul className="space-y-2" aria-label="Proposed changes">
+      {actions.map((a) => (
+        <li key={a.id}>
+          <ActionCard action={a} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A change the assistant proposed. Nothing happens until you approve it; approval runs the
+ * same code as doing it yourself, and links to the result. */
+export function ActionCard({ action }: { action: ProposedAction }) {
+  const { approve, reject } = useActionMutations();
+  // Show the decision right away; the conversation refetch brings the same state.
+  const [decided, setDecided] = useState<ProposedAction | null>(null);
+  const a = decided?.id === action.id ? decided : action;
+  const status = STATUS[a.status];
+  const busy = approve.isPending || reject.isPending;
+  const onError = (e: unknown) => toast.error(errorMessage(e));
+
+  return (
+    <section
+      aria-label={a.summary}
+      className={cn("rounded-lg border bg-surface p-3", a.status === "proposed" ? "border-accent/40" : "border-border")}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <h3 className="text-sm font-medium">{a.summary}</h3>
+        <Badge tone={status.tone} className="shrink-0">
+          {status.label}
+        </Badge>
+      </div>
+      <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs">
+        {a.preview.map((row, i) => (
+          <div key={i} className="contents">
+            <dt className="text-muted">{row.label}</dt>
+            <dd className="min-w-0 break-words">
+              {row.value != null ? (
+                row.value
+              ) : (
+                <span className="inline-flex flex-wrap items-center gap-1">
+                  <span className="text-muted line-through">{row.before ?? "none"}</span>
+                  <ArrowRight className="size-3 text-muted" aria-label="becomes" />
+                  <span className="font-medium">{row.after ?? "none"}</span>
+                </span>
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {a.error ? <p className="mt-2 text-xs text-warning">{a.error}</p> : null}
+      {a.status === "proposed" ? (
+        <div className="mt-3 flex gap-2">
+          <Button
+            size="sm"
+            loading={approve.isPending}
+            disabled={busy}
+            onClick={() => approve.mutate(a.id, { onSuccess: setDecided, onError })}
+          >
+            <Check className="size-3.5" /> Approve
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={busy}
+            onClick={() => reject.mutate(a.id, { onSuccess: setDecided, onError })}
+          >
+            <X className="size-3.5" /> Dismiss
+          </Button>
+        </div>
+      ) : a.result ? (
+        <Link href={a.result.href} className="mt-2 inline-flex items-center gap-1 text-xs text-accent hover:underline">
+          {a.result.label} <ArrowRight className="size-3" aria-hidden />
+        </Link>
+      ) : null}
+    </section>
+  );
 }

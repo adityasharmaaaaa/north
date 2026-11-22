@@ -9,6 +9,7 @@ export type ConversationDetail = S["ConversationDetail"];
 export type ChatMessage = S["MessageOut"];
 export type LinkRef = S["LinkRef"];
 export type ToolCall = S["ToolCall"];
+export type ProposedAction = S["ActionOut"];
 
 export function useAssistantStatus() {
   return useQuery({
@@ -58,10 +59,29 @@ export function useConversationMutations() {
   };
 }
 
+/** Approve or dismiss a proposed action. Approval writes through the owning module, so every
+ * cached view may change: refresh them all. */
+export function useActionMutations() {
+  const qc = useQueryClient();
+  const path = (id: string) => ({ params: { path: { action_id: id } } });
+  const done = () => qc.invalidateQueries();
+  return {
+    approve: useMutation({
+      mutationFn: (id: string) => unwrap(api.POST("/api/v1/assistant/actions/{action_id}/approve", path(id))),
+      onSuccess: done,
+    }),
+    reject: useMutation({
+      mutationFn: (id: string) => unwrap(api.POST("/api/v1/assistant/actions/{action_id}/reject", path(id))),
+      onSuccess: () => qc.invalidateQueries({ queryKey: ["assistant"] }),
+    }),
+  };
+}
+
 export type TurnEvent =
   | { type: "start"; question_id: string }
   | { type: "text"; text: string }
   | { type: "tool"; name: string; label: string; error: boolean }
+  | { type: "action"; action: ProposedAction }
   | { type: "step" }
   | { type: "done"; reply: ChatMessage; links: Record<string, LinkRef> }
   | { type: "error"; message: string; reply?: ChatMessage };

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { linkHref, parseSse, sendMessage, withCitations, type LinkRef } from "@/features/assistant/api";
 import { isPanelShortcut } from "@/features/assistant/assistant-panel";
-import { Chat } from "@/features/assistant/chat";
+import { ActionCard, Chat } from "@/features/assistant/chat";
 import { api, ApiError } from "@/lib/api/client";
 
 vi.mock("next/navigation", () => ({
@@ -158,5 +158,109 @@ describe("Chat", () => {
     await waitFor(() => expect(onConversation).toHaveBeenCalledWith("new1"));
     expect(post).toHaveBeenCalled();
     expect(vi.mocked(fetch).mock.calls[0]![0]).toBe("/api/v1/assistant/conversations/new1/messages");
+  });
+});
+
+describe("ActionCard", () => {
+  const base = {
+    id: "a1",
+    kind: "update_task",
+    summary: "Update task “Write report”",
+    preview: [
+      { label: "Priority", before: "medium", after: "high" },
+      { label: "Due", before: null, after: "Fri 04 Jan 2030, 17:00" },
+    ],
+    status: "proposed" as const,
+    result: null,
+    error: null,
+    code: null,
+    created_at: "2026-11-23T10:00:00Z",
+    decided_at: null,
+  };
+
+  it("shows the diff and links to the result after approval", async () => {
+    const post = vi.spyOn(api, "POST").mockResolvedValue({
+      data: {
+        ...base,
+        status: "approved",
+        decided_at: "2026-11-23T10:01:00Z",
+        result: { kind: "task", id: "t1", href: "/tasks?task=t1", label: "Open task" },
+      },
+      response: new Response(),
+    } as never);
+    wrap(<ActionCard action={base} />);
+    const card = screen.getByRole("region", { name: "Update task “Write report”" });
+    expect(card).toHaveTextContent("medium");
+    expect(card).toHaveTextContent("high");
+    expect(screen.getByText("none")).toBeInTheDocument(); // the due date before
+    expect(screen.getByText("Needs approval")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Approve" }));
+    expect(post.mock.calls[0]![0]).toBe("/api/v1/assistant/actions/{action_id}/approve");
+    expect(await screen.findByRole("link", { name: /Open task/ })).toHaveAttribute("href", "/tasks?task=t1");
+    expect(screen.getByText("Done")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
+  });
+
+  it("explains a stale action and can be dismissed", async () => {
+    vi.spyOn(api, "POST").mockResolvedValue({
+      data: { ...base, id: "a2", status: "rejected", decided_at: "2026-11-23T10:01:00Z" },
+      response: new Response(),
+    } as never);
+    const { rerender } = wrap(
+      <ActionCard action={{ ...base, status: "stale", code: "action_stale", error: "The task changed." }} />,
+    );
+    expect(screen.getByText("Out of date")).toBeInTheDocument();
+    expect(screen.getByText("The task changed.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
+
+    rerender(
+      <QueryClientProvider client={new QueryClient()}>
+        <ActionCard action={{ ...base, id: "a2" }} />
+      </QueryClientProvider>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    expect(await screen.findByText("Dismissed")).toBeInTheDocument();
+  });
+
+  it("shows proposals as they stream in", async () => {
+    vi.spyOn(api, "GET").mockImplementation(((path: string) =>
+      Promise.resolve({
+        data: path.endsWith("/status")
+          ? { configured: true, model: "m", max_tool_calls: 8 }
+          : {
+              id: "c1",
+              title: "t",
+              pinned: false,
+              archived: false,
+              created_at: "",
+              updated_at: "",
+              messages: [],
+              links: {},
+            },
+        response: new Response(),
+      })) as never);
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      streamOf(
+        [
+          sse([
+            {
+              type: "action",
+              action: {
+                ...base,
+                kind: "create_task",
+                summary: "Create task “Renew passport”",
+                preview: [{ label: "Title", value: "Renew passport" }],
+              },
+            },
+          ]),
+        ],
+        true,
+      ),
+    );
+    wrap(<Chat conversationId="c1" onConversation={() => {}} />);
+    await userEvent.type(await screen.findByLabelText("Ask the assistant"), "passport{Enter}");
+    expect(await screen.findByRole("region", { name: "Create task “Renew passport”" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Approve" })).toBeEnabled();
   });
 });

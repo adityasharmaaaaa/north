@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig, devices } from "@playwright/test";
 
 // The e2e run gets its own database, API and web server on separate ports, so it never
@@ -31,6 +32,12 @@ export default defineConfig({
         DATABASE_URL: DB,
         ALLOW_SIGNUP: "true",
         ALLOWED_ORIGINS: JSON.stringify([WEB, `http://127.0.0.1:${WEB_PORT}`]),
+        // No model download and no API key in e2e: a lexical embedder and a scripted
+        // assistant (backend/app/modules/assistant/model.py, ScriptedAssistant).
+        EMBEDDER: "hash",
+        ANTHROPIC_API_KEY: "",
+        ASSISTANT_SCRIPT: fileURLToPath(new URL("e2e/fixtures/assistant-script.json", import.meta.url)),
+        DATA_DIR: fileURLToPath(new URL("test-results/e2e-data", import.meta.url)),
       },
     },
     {

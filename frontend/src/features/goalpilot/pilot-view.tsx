@@ -46,8 +46,10 @@ export function PilotView() {
   const [prompt, setPrompt] = useState("");
   const [details, setDetails] = useState("");
   const subjects = useSubjects();
-  const [subjectId, setSubjectId] = useState(useSearchParams().get("subject") ?? "");
-  const [selected, setSelected] = useState<string | null>(null);
+  const params = useSearchParams();
+  const [subjectId, setSubjectId] = useState(params.get("subject") ?? "");
+  // ?draft= opens a draft directly (the assistant hands approved goal drafts over here).
+  const [selected, setSelected] = useState<string | null>(params.get("draft"));
   const detailsRef = useRef<HTMLTextAreaElement>(null);
   const pendingId = drafts.data?.find((d) => d.status === "pending")?.id;
   const currentId = selected ?? pendingId ?? null;

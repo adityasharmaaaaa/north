@@ -87,3 +87,38 @@ test("API health through the Next.js rewrite", async ({ request }) => {
   expect(res.ok()).toBe(true);
   expect(await res.json()).toEqual({ status: "ok" });
 });
+
+/** Phase 5 exit journey (P5.4): ask the assistant from the quick add, see the proposed
+ * change, approve it, and find what it created. The e2e server runs a scripted assistant. */
+test("assistant proposes, you approve", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: /First time here/ }).click();
+  await page.getByLabel("Name").fill("Ravi");
+  await page.getByLabel("Email").fill(`ravi+${Date.now()}@example.com`);
+  await page.getByLabel("Password").fill("correct-horse-battery");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/dashboard/);
+
+  await page.getByRole("button", { name: "New item" }).click();
+  await page.getByRole("menuitem", { name: "Ask the assistant…" }).click();
+  const panel = page.getByRole("dialog", { name: "Assistant" });
+  await panel.getByLabel("Ask the assistant").fill("Remind me to renew my passport");
+  await panel.getByRole("button", { name: "Send" }).click();
+
+  const card = panel.getByRole("region", { name: "Create task “Renew passport”" });
+  await expect(card).toBeVisible();
+  await expect(panel.getByText("I've prepared a task for you to approve.")).toBeVisible();
+  // Nothing exists until it is approved.
+  await expect(card.getByText("Needs approval")).toBeVisible();
+
+  await card.getByRole("button", { name: "Approve" }).click();
+  await expect(card.getByText("Done")).toBeVisible();
+  await card.getByRole("link", { name: /Open task/ }).click();
+  await expect(page).toHaveURL(/\/tasks\?task=/);
+  await expect(page.getByRole("heading", { name: "Renew passport" }).first()).toBeVisible();
+
+  // The conversation is kept on /assistant.
+  await page.goto("/assistant");
+  const list = page.getByRole("navigation", { name: "Conversations" });
+  await expect(list.getByRole("button", { name: /^Remind me to renew my passport .*ago$/ })).toBeVisible();
+});

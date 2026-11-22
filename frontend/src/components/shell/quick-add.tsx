@@ -1,10 +1,11 @@
 "use client";
 
-import { CalendarPlus, Plus, SquareCheckBig, Target } from "lucide-react";
+import { Bot, CalendarPlus, Plus, SquareCheckBig, Target } from "lucide-react";
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
+import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
+import { useAssistantPanel } from "@/features/assistant/assistant-panel";
 import { EventFormDialog, type EventDefaults } from "@/features/calendar/event-form";
 import { GoalFormDialog } from "@/features/goals/goal-form";
 import { TaskFormDialog, type TaskDefaults } from "@/features/tasks/task-form";
@@ -65,6 +66,7 @@ export function useQuickAdd(): QuickAdd {
 
 export function QuickAddMenu() {
   const add = useQuickAdd();
+  const assistant = useAssistantPanel();
   return (
     <Menu>
       <MenuTrigger asChild>
@@ -82,6 +84,10 @@ export function QuickAddMenu() {
         </MenuItem>
         <MenuItem icon={<CalendarPlus className="size-4" />} onSelect={() => add.event()}>
           Event
+        </MenuItem>
+        <MenuSeparator />
+        <MenuItem icon={<Bot className="size-4" />} onSelect={() => assistant.open()}>
+          Ask the assistant…
         </MenuItem>
       </MenuContent>
     </Menu>

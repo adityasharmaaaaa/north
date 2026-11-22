@@ -30,6 +30,8 @@ test("login page", async ({ page }) => {
 
 for (const scheme of ["light", "dark"] as const) {
   test(`app pages (${scheme})`, async ({ page }) => {
+    // One walk through every page and state; it outgrew the default 60 s.
+    test.setTimeout(180_000);
     await page.emulateMedia({ colorScheme: scheme });
     await signUp(page);
     for (const path of [
@@ -212,13 +214,21 @@ for (const scheme of ["light", "dark"] as const) {
     await expect(page.getByRole("link", { name: "Open today's entry" })).toBeVisible();
     await audit(page, `${scheme} /dashboard with journal and notes`);
 
-    // Assistant: the page and the Ctrl+J panel. The e2e server has no API key, so this is
-    // the not-configured state; the streaming chat is covered by Vitest and pytest.
+    // Assistant (scripted on the e2e server): the empty page, an answer with lookups, a
+    // proposed change and the Ctrl+J panel.
     await page.goto("/assistant");
-    await expect(page.getByText("The assistant needs ANTHROPIC_API_KEY in backend/.env.")).toBeVisible();
-    await audit(page, `${scheme} /assistant`);
+    await expect(page.getByRole("heading", { name: "Ask about your plans" })).toBeVisible();
+    await audit(page, `${scheme} /assistant empty`);
+    await page.getByLabel("Ask the assistant").fill("How is my day?");
+    await page.getByRole("button", { name: "Send" }).click();
+    await expect(page.getByText("Your day looks clear.")).toBeVisible();
+    await page.getByLabel("Ask the assistant").fill("Remind me to renew my passport");
+    await page.getByRole("button", { name: "Send" }).click();
+    await expect(page.getByRole("button", { name: "Approve" })).toBeVisible();
+    await audit(page, `${scheme} /assistant with a proposal`);
+    await page.getByRole("button", { name: "Dismiss" }).click();
     await page.goto("/dashboard");
-    await page.getByRole("button", { name: "Open assistant (Ctrl+J)" }).click();
+    await page.keyboard.press("Control+j");
     await expect(page.getByRole("dialog", { name: "Assistant" })).toBeVisible();
     await audit(page, `${scheme} assistant panel`);
     await page.keyboard.press("Escape");
