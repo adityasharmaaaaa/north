@@ -3,10 +3,12 @@ import uuid
 from fastapi import APIRouter, Query
 
 from app.modules.auth.deps import DB, CurrentUser
-from app.modules.goalpilot import service
+from app.modules.goalpilot import scheduling, service
 from app.modules.goalpilot.schemas import (
     AiStatus,
     ApproveDraft,
+    CommandOut,
+    CommandRequest,
     DecomposeRequest,
     DraftOut,
     DraftPlan,
@@ -59,3 +61,10 @@ async def approve(draft_id: uuid.UUID, data: ApproveDraft, user: CurrentUser, db
 async def discard(draft_id: uuid.UUID, user: CurrentUser, db: DB) -> DraftOut:
     await service.discard(db, user, draft_id)
     return await service.draft_out(db, user, draft_id)
+
+
+@router.post("/goalpilot/commands", response_model=CommandOut)
+async def command(data: CommandRequest, user: CurrentUser, db: DB) -> CommandOut:
+    """Read a natural-language scheduling command. A change becomes a pending planner
+    proposal (approve it there); a what-if question is simulated and nothing is stored."""
+    return await scheduling.run_command(db, user, data)

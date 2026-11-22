@@ -1,9 +1,12 @@
 import uuid
 from datetime import date, datetime
+from enum import StrEnum
+from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
 from app.modules.goalpilot.models import DraftStatus
+from app.modules.planner.schemas import WhatIfOut, WhatIfRequest
 from app.shared.enums import Energy, GoalHorizon, Priority
 from app.shared.schemas import Schema
 
@@ -164,3 +167,90 @@ class ApproveDraft(Schema):
 class AiStatus(Schema):
     configured: bool
     model: str
+
+
+# --- natural-language scheduling (P2.3) --------------------------------------------------
+# What the model returns for a command. Loose on purpose: it refers to goals, tasks and
+# sessions by the short keys from the context (g1, t3, s2), and pure code
+# (`goalpilot/command.py`) maps those to ids, drops what doesn't check out and builds a
+# planner ChangeRequest or WhatIfRequest.
+
+
+class CommandIntent(StrEnum):
+    change = "change"
+    what_if = "what_if"
+    unsupported = "unsupported"
+
+
+class LlmChangeKind(StrEnum):
+    keep_free = "keep_free"
+    move_sessions = "move_sessions"
+    add_time = "add_time"
+    limit_load = "limit_load"
+    finish_earlier = "finish_earlier"
+
+
+class LlmChange(BaseModel):
+    kind: LlmChangeKind
+    dates: list[date] = Field(
+        description="Local dates (YYYY-MM-DD) the change applies to. keep_free: the days to "
+        "keep free; add_time / limit_load: each day it applies to; move_sessions: exactly one "
+        "target date; finish_earlier: empty"
+    )
+    start_time: str | None = Field(
+        default=None, description="Optional local start of a time range, HH:MM (24h)"
+    )
+    end_time: str | None = Field(
+        default=None, description="Optional local end of a time range, HH:MM (24h)"
+    )
+    session_keys: list[str] = Field(description="move_sessions: keys of the sessions to move")
+    task_keys: list[str] = Field(description="add_time: keys of specific tasks, if not a goal")
+    goal_key: str | None = Field(
+        default=None, description="add_time / limit_load / finish_earlier: the goal's key"
+    )
+    minutes_per_day: int | None = Field(
+        default=None, description="add_time: minutes per day; limit_load: daily maximum"
+    )
+    days: int | None = Field(default=None, description="finish_earlier: how many days earlier")
+
+
+class LlmExtraWork(BaseModel):
+    label: str
+    minutes_per_week: int
+
+
+class LlmWhatIf(BaseModel):
+    goal_keys: list[str] = Field(description="Goals the question is about; empty for all")
+    days_off: list[date] = Field(description="Hypothetical days off (YYYY-MM-DD)")
+    extra_work: list[LlmExtraWork] = Field(description="Hypothetical new weekly commitments")
+    finish_earlier_days: int | None = Field(
+        default=None, description="Hypothetically bring deadlines forward by this many days"
+    )
+
+
+class LlmCommand(BaseModel):
+    intent: CommandIntent
+    summary: str = Field(description="One sentence: what you understood, in the user's terms")
+    changes: list[LlmChange] = Field(description="For intent=change; otherwise empty")
+    what_if: LlmWhatIf | None = Field(default=None, description="For intent=what_if")
+    note: str | None = Field(
+        default=None,
+        description="Why it is unsupported, or what part could not be expressed; else null",
+    )
+
+
+class CommandRequest(Schema):
+    text: str = Field(min_length=3, max_length=500)
+    days: int = Field(default=14, ge=1, le=28)
+
+
+class CommandOut(Schema):
+    """The planner's reading of a command. A change becomes a pending proposal (approve it
+    on the planner); a what-if comes back as a simulation and is never stored."""
+
+    intent: Literal["change", "what_if", "unsupported"]
+    summary: str
+    notes: list[str] = []
+    proposal_id: uuid.UUID | None = None
+    what_if_request: WhatIfRequest | None = None
+    what_if: WhatIfOut | None = None
