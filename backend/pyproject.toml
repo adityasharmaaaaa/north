@@ -1,0 +1,77 @@
+[project]
+name = "command-center-api"
+version = "0.1.0"
+description = "Personal OS backend (modular monolith)"
+requires-python = ">=3.13"
+dependencies = [
+    "alembic>=1.20.1",
+    "anthropic>=2.12.0",
+    "argon2-cffi>=25.1.0",
+    "asyncpg>=0.32.0",
+    "fastapi>=0.165.0",
+    "ortools>=9.12",
+    "pydantic-settings>=2.16.3",
+    "pydantic[email]>=2.14.4",
+    "python-dateutil>=4.0.0",
+    "sqlalchemy[asyncio]>=2.1.9",
+    "structlog>=26.1.0",
+    "tzdata>=2026.6",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "hypothesis>=6.170.15",
+    "import-linter>=2.5",
+    "mypy>=1.19",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.14",
+    "types-python-dateutil>=2.9.0.20261116",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC", "RUF"]
+ignore = ["B008", "RUF012"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["app"]
+
+[[tool.mypy.overrides]]
+module = ["dateutil.*"]
+ignore_missing_imports = true
+
+[tool.importlinter]
+root_package = "app"
+
+[[tool.importlinter.contracts]]
+name = "Module layering (higher may import lower, never the reverse)"
+type = "layers"
+containers = ["app.modules"]
+layers = [
+    "dashboard",
+    "goalpilot",
+    "planner",
+    "sessions",
+    "tasks | calendar",
+    "goals",
+    "auth",
+    "users",
+    "activity",
+]
+# Every router authenticates through auth.deps; that is the one allowed upward import.
+ignore_imports = ["app.modules.*.router -> app.modules.auth.deps"]
