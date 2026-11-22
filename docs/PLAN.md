@@ -602,16 +602,17 @@ once there is data to show.
   See docs/adr/0014. Goal health is the worse of the timeline and the linked habits'
   30-day adherence.
 
-**P3.5 — Learning and focus analytics**
-- [ ] Learning: hours per subject per week, topics completed over time, confidence
+**P3.5 — Learning and focus analytics (done)**
+- [x] Learning: hours per subject per week, topics completed over time, confidence
   distribution, card retention and review adherence, study-day consistency. The aim is
   real progress rather than time spent (SPEC §7).
-- [ ] Focus: when you focus best (hour × weekday heatmap of focus rating and minutes),
+- [x] Focus: when you focus best (hour × weekday heatmap of focus rating and minutes),
   planned vs actual, where attention goes (goal and subject).
-- [ ] Dashboard "Learning hours" stat. Charts follow the token palette and get axe checks
+- [x] Dashboard "Learning hours" stat. Charts follow the token palette and get axe checks
   in both themes.
-- [ ] Analytics endpoints are read models in their owning modules; the broader
+- [x] Analytics endpoints are read models in their owning modules; the broader
   Analytics & Reviews page stays in Phase 5.
+  See docs/adr/0015. `/focus/insights` and `/learning/insights`; no chart library.
 
 ### Decisions (confirmed 2026-11-22)
 1. **Due revisions become tasks.** When a revision falls due (3-day lookahead), the system
