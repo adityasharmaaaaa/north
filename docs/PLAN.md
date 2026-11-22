@@ -624,3 +624,128 @@ once there is data to show.
 4. **AI-drafted cards stay in Phase 3** (end of P3.3). They reuse the P2.2 draft → approve
    pattern and only read the topic's own notes; PDFs wait for Phase 5.
 5. **No quiz system:** card reviews plus a "problems solved" counter on resources.
+
+---
+
+# Phase 4 — Personal Management
+
+SPEC §10 (Projects), §11 (Fitness and health), §12 (Finance), the notes part of §13 and the
+daily journal from §16, trimmed for daily personal use. Everything is manual entry and works
+without an API key. Moved to Phase 5: semantic search, attachments and PDFs (they need
+`documents` and `embeddings`), weekly and monthly reviews, and time-allocation analytics.
+Moved to Phase 6: GitHub commits and PRs, and Apple Health or Garmin import.
+
+**Order and why:** projects come first because they extend tasks and goals, which you already
+use every day. Notes and the journal come next because they are a daily habit and cost little.
+Fitness and finance are independent domains and come last. Each milestone ships its own
+charts (reusing `components/ui/chart.tsx`) and dashboard widget, so there is no separate
+analytics milestone.
+
+### Data model additions (all with Alembic migrations)
+- `projects` (name, description, `status` idea/active/paused/shipped/archived, repo URL,
+  deployment URL, `tech_stack text[]`, objectives markdown, area, colour, position).
+  `tasks.project_id NULL` and `goals.project_id NULL`. `tasks.kind` is `task|bug`
+  (decision 1). Project milestones are the milestones of its goals, so nothing is stored twice.
+  Development hours and progress are computed from tasks and sessions.
+- `note_folders` (tree via `parent_id`) → `notes` (title, markdown `body`, `kind`
+  quick/technical/math/paper/book/idea/snippet/link/engineering, `url`, folder, `project_id
+  NULL`, pinned, archived, generated `tsvector` + GIN index) + `note_tags` (the existing
+  `tags`) + `note_links` (from → to, parsed from `[[Title]]` on save, which gives backlinks).
+  The engineering journal is the notes of kind `engineering` on a project.
+- `journal_entries` (local `day`, unique per user; accomplished, learned, challenges,
+  grateful, thoughts as text; `mood 1–5`, `energy 1–5`) + `journal_priorities` (entry, task,
+  position; at most 3): tomorrow's priorities are real tasks (decision 4).
+- `exercises` (name, muscle group, `kind` strength/bodyweight/cardio; seeded quick-add
+  library) → `workout_routines` + `routine_exercises` (target sets, reps, weight) →
+  `workouts` (started/ended, routine, notes) + `workout_sets` (exercise, order, reps,
+  `weight_kg numeric(6,2)`, RPE). `runs` (day, `distance_m`, `duration_s`, notes).
+  `meals` (eaten_at, name, kcal, protein/carbs/fat g) + `saved_meals`; `water_logs` (day,
+  ml; unique per day, absolute PUT like habit logs). `body_metrics` (day, unique: weight,
+  sleep minutes, measurements `jsonb`, recovery notes). Personal records, pace, volume and
+  weekly mileage are computed and never stored.
+- `accounts` (bank/cash/card/wallet/investment, opening balance, archived) →
+  `transactions` (account, local `day`, `kind` income/expense/transfer, `amount_paise bigint
+  > 0`, category, note, `to_account_id` only for transfers, `recurring_id NULL`).
+  `finance_categories` (income/expense, seeded from SPEC §12) + `budgets` (category, monthly
+  amount). `recurring_payments` (name, amount, cadence weekly/monthly/yearly, next due,
+  `is_subscription`, account, category). `savings_goals` (name, target, target date, account,
+  optional `goal_id`). `account_valuations` (investment account, `as_of`, value). Balances
+  are computed (decision 3: INR only, stored as paise).
+- `user_settings` + `weekly_workout_target`, `weekly_run_km_target`, `daily_kcal_target`,
+  `daily_protein_g_target`, `daily_water_ml_target`.
+
+### Module layering (import-linter)
+`dashboard → goalpilot → planner → journal | notes → learning | habits | projects | fitness
+| finance → sessions → tasks | calendar → …`
+- `projects` sits beside `learning`. `tasks` and `goals` check `project_id` through
+  `ref_hooks` (the `topic_id` pattern, ADR 0001), so they never import `projects`.
+- `notes` sits above `projects` so engineering notes can show project context. `journal` reads
+  tasks, sessions, habits and fitness for the day's summary, so it sits there too.
+- `fitness` and `finance` import nothing above `users`. A savings goal linked to a goal
+  feeds goal health through `goals.stats_hooks`, the habits pattern.
+
+**P4.1 — Projects**
+- [ ] Projects CRUD with status, links, tech stack and objectives. A task or goal picks a
+  project, and `tasks.kind` adds bugs (badge and filter).
+- [ ] `/projects` grid of cards: progress, open bugs, hours this week, next milestone.
+- [ ] `/projects/[id]` with three tabs. **Board** is a Kanban by task status (dnd-kit; a drop
+  calls the existing task PATCH). **List** is the task list filtered to the project. **Timeline**
+  shows milestones and dated tasks over weeks (SVG, no new library). The page also shows
+  linked goals, hours per week and the engineering journal (once P4.2 lands).
+- [ ] Development hours come from sessions on the project's tasks. Progress is the
+  estimate-weighted share of done tasks. "Plan this project" calls the planner with the
+  project's tasks.
+- [ ] Sidebar link, dashboard "Active projects" widget, pytest + Vitest + a11y.
+
+**P4.2 — Notes and daily journal**
+- [ ] Notes with folders, tags, kinds, pinning and markdown. The topic-notes renderer moves to
+  `components/ui/markdown` and gains fenced code blocks and `$…$` maths, rendered by KaTeX
+  (one new dependency).
+- [ ] `[[Title]]` links with autocomplete, backlinks, and "related" notes (shared tags and
+  links). Semantic search waits for Phase 5.
+- [ ] Full-text search (`websearch_to_tsquery`, `ts_headline` snippets) across notes, with
+  filters for kind, folder, tag and project. Quick capture from the dashboard.
+- [ ] `/journal/[day]` with the SPEC §16 fields, mood and energy, and dictation through the
+  browser's Web Speech API where available. A read-only "Today" panel shows tasks done, focus
+  minutes, habits and workouts from their own tables. You pick up to 3 of tomorrow's priorities
+  from your tasks, and they appear on tomorrow's dashboard.
+- [ ] Journal streak and mood/energy trend chart. Dashboard "Journal" widget (write today's
+  entry, or see tomorrow's priorities). pytest + Vitest + a11y.
+
+**P4.3 — Fitness and health**
+- [ ] Exercise library (seeded), routines, and logging a workout from a routine or from
+  scratch. Each set is typed once, and "same as last time" prefills from history.
+- [ ] Personal records: heaviest weight, best estimated 1RM (Epley) and most reps per
+  exercise, plus fastest pace over 1, 5 and 10 km from runs. The badge appears when you log the set.
+- [ ] Runs, meals (macros typed in, saved meals for one-tap logging), water and a daily body
+  log (weight, sleep, measurements, recovery notes).
+- [ ] `/fitness` with today's view and weekly targets. Charts: weekly volume, workouts per
+  week, weekly km, pace trend, body weight with a 7-day average, kcal/protein vs target.
+  Dashboard "Fitness today" widget. A goal can count workouts per week toward its health.
+- [ ] pytest (PRs, pace, targets in IST) + Vitest + a11y.
+
+**P4.4 — Finance**
+- [ ] Accounts with computed balances, and transactions (income, expense, transfer) with
+  categories. A quick-add form remembers the last account and category. CSV export.
+- [ ] Monthly budgets per category with spent vs budget. Recurring payments and
+  subscriptions show as "due" with a one-click **Record** (never auto-created, SPEC §12),
+  plus their yearly cost.
+- [ ] Savings goals (progress from the linked account's balance, which feeds goal health) and
+  investment valuations entered by hand.
+- [ ] Purchase check (`POST /finance/purchase-check`, pure and not persisted). It shows the
+  price against free cash after commitments, this month's budget room, how much the purchase
+  delays each savings goal, and months of saving needed. Usefulness and priority are inputs
+  and colour the verdict.
+- [ ] `/finance` charts (income vs expenses vs savings per month, spending by category,
+  monthly pattern) and a "hide amounts" toggle. Dashboard "Spending this month" widget.
+  pytest (balances, transfers, budgets in IST months, purchase check) + Vitest + a11y.
+
+### Decisions (confirmed 2026-11-22)
+1. **Bugs are tasks** (`tasks.kind = bug`), so the planner, Board and dev hours treat them
+   like any task.
+2. **Nutrition is meals with macros typed in by hand**, plus saved meals and water. There is no
+   food database.
+3. **Finance is INR only**, stored as integer paise, with accounts. Balances are computed and
+   transactions are only ever created by an explicit user action.
+4. **The journal owns mood and energy.** Fitness owns sleep, body weight and measurements.
+   Nothing is stored twice.
