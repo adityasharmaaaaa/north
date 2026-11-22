@@ -5,6 +5,7 @@ dates in the past, re-keys tasks, and removes dependency edges that are unknown 
 form a cycle, so a slightly-off answer still becomes a usable draft instead of an error."""
 
 import re
+import uuid
 from datetime import date
 
 from app.modules.goalpilot.schemas import (
@@ -50,7 +51,15 @@ def _key(raw: str, used: set[str]) -> str:
     return key
 
 
-def normalize(raw: LlmPlan, today: date) -> DraftPlan:
+def normalize(
+    raw: LlmPlan,
+    today: date,
+    topics: dict[str, uuid.UUID] | None = None,
+    subject_id: uuid.UUID | None = None,
+) -> DraftPlan:
+    """`topics` maps the topic keys shown to the model to topic ids; unknown keys are
+    dropped."""
+    topics = topics or {}
     target = _future(raw.target_date, today)
     used: set[str] = set()
     renamed: dict[str, str] = {}
@@ -77,6 +86,7 @@ def normalize(raw: LlmPlan, today: date) -> DraftPlan:
                 priority=t.priority,
                 difficulty=max(1, min(5, t.difficulty)) if t.difficulty else None,
                 energy=t.energy,
+                topic_id=topics.get(t.topic) if t.topic else None,
             )
             tasks.append(task)
             pending_deps.append((task, t.depends_on))
@@ -115,4 +125,5 @@ def normalize(raw: LlmPlan, today: date) -> DraftPlan:
         milestones=milestones,
         assumptions=[a for a in (_text(x, 500) for x in raw.assumptions[:20]) if a],
         questions=[q for q in (_text(x, 500) for x in raw.questions[:10]) if q],
+        subject_id=subject_id,
     )

@@ -31,6 +31,7 @@ from app.modules.tasks.schemas import (
     TaskPatch,
     TaskRef,
     TaskSessionOut,
+    TopicLink,
 )
 from app.modules.users import service as users
 from app.modules.users.schemas import TagOut
@@ -40,7 +41,7 @@ from app.shared.graph import reaches
 from app.shared.ordering import key_between
 from app.shared.schemas import decode_cursor, offset_page
 
-__all__ = ["Task", "TaskSessionOut", "register_hooks", "session_hooks"]
+__all__ = ["Task", "TaskSessionOut", "TopicLink", "ref_hooks", "register_hooks", "session_hooks"]
 
 Minutes = tuple[int, int]  # (planned, actual)
 CLOSED = (TaskStatus.completed, TaskStatus.archived)
@@ -65,6 +66,33 @@ class SessionHooks:
 
 session_hooks = SessionHooks()
 
+
+@dataclass
+class RefHooks:
+    # Learning OS topics by id (only the user's own), registered by the learning module.
+    topic_links: (
+        Callable[[AsyncSession, uuid.UUID, set[uuid.UUID]], Awaitable[dict[uuid.UUID, TopicLink]]]
+        | None
+    ) = None
+
+
+ref_hooks = RefHooks()
+
+
+async def topic_links(
+    db: AsyncSession, user_id: uuid.UUID, ids: set[uuid.UUID]
+) -> dict[uuid.UUID, TopicLink]:
+    if not ids or ref_hooks.topic_links is None:
+        return {}
+    return await ref_hooks.topic_links(db, user_id, ids)
+
+
+async def check_topic(db: AsyncSession, user_id: uuid.UUID, topic_id: uuid.UUID | None) -> None:
+    """A topic reference must be one of the user's topics."""
+    if topic_id is not None and topic_id not in await topic_links(db, user_id, {topic_id}):
+        raise NotFound("Topic not found.", code="topic_not_found")
+
+
 TASK_FIELDS = [
     "title",
     "status",
@@ -72,6 +100,7 @@ TASK_FIELDS = [
     "goal_id",
     "milestone_id",
     "parent_task_id",
+    "topic_id",
     "due_at",
     "estimated_minutes",
 ]
@@ -149,6 +178,7 @@ async def decorate(db: AsyncSession, user: users.User, tasks: list[Task]) -> lis
     ms_titles = await goals.milestone_titles(
         db, user.id, {t.milestone_id for t in tasks if t.milestone_id}
     )
+    topics = await topic_links(db, user.id, {t.topic_id for t in tasks if t.topic_id})
     minutes: dict[uuid.UUID, Minutes] = {}
     if session_hooks.minutes_by_task:
         minutes = await session_hooks.minutes_by_task(db, user.id, ids)
@@ -159,6 +189,7 @@ async def decorate(db: AsyncSession, user: users.User, tasks: list[Task]) -> lis
         item.tags = tags.get(t.id, [])
         item.goal = goal_refs.get(t.goal_id) if t.goal_id else None
         item.milestone_title = ms_titles.get(t.milestone_id) if t.milestone_id else None
+        item.topic = topics.get(t.topic_id) if t.topic_id else None
         item.subtask_count, item.subtasks_completed = subs.get(t.id, (0, 0))
         item.planned_minutes, item.actual_minutes = minutes.get(t.id, (0, 0))
         item.overdue = is_overdue(t, now, today_start)
@@ -175,6 +206,7 @@ async def list_tasks(
     goal_id: uuid.UUID | None = None,
     milestone_id: uuid.UUID | None = None,
     area_id: uuid.UUID | None = None,
+    topic_id: uuid.UUID | None = None,
     tag_id: uuid.UUID | None = None,
     parent_id: uuid.UUID | None = None,
     top_level: bool = False,
@@ -202,6 +234,8 @@ async def list_tasks(
         stmt = stmt.where(Task.milestone_id == milestone_id)
     if area_id:
         stmt = stmt.where(Task.area_id == area_id)
+    if topic_id:
+        stmt = stmt.where(Task.topic_id == topic_id)
     if tag_id:
         stmt = stmt.where(Task.id.in_(sa.select(TaskTag.task_id).where(TaskTag.tag_id == tag_id)))
     if parent_id:
@@ -404,6 +438,7 @@ async def create_task(
     goal_id, milestone_id = await _resolve_links(db, user.id, data.goal_id, data.milestone_id)
     await _check_parent(db, user.id, None, data.parent_task_id)
     await users.ensure_area(db, user.id, data.area_id)
+    await check_topic(db, user.id, data.topic_id)
     due_at = _normalize_due(data.due_at, data.due_all_day, user.timezone)
     rule = _check_rule(data.recurrence_rule, due_at, user.timezone)
 
@@ -466,6 +501,8 @@ async def update_task(
         await _check_parent(db, user.id, task.id, data["parent_task_id"])
     if "area_id" in data:
         await users.ensure_area(db, user.id, data["area_id"])
+    if "topic_id" in data:
+        await check_topic(db, user.id, data["topic_id"])
     if "due_at" in data or "due_all_day" in data:
         data["due_at"] = _normalize_due(
             data.get("due_at", task.due_at),

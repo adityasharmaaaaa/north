@@ -76,6 +76,10 @@ async def decorate(
         db, user_id, {s.task_id for s in rows if s.task_id}, include_deleted=True
     )
     goal_refs = await goals.refs(db, user_id, {t.goal_id for t in task_rows.values() if t.goal_id})
+    topic_ids = {s.topic_id for s in rows if s.topic_id} | {
+        t.topic_id for t in task_rows.values() if t.topic_id
+    }
+    topics = await tasks.topic_links(db, user_id, topic_ids)
     out = []
     for s in rows:
         item = SessionOut.model_validate(s)
@@ -84,9 +88,12 @@ async def decorate(
             item.planned_start_at, item.planned_end_at = block.start_at, block.end_at
         item.needs_review = needs_review(s, block, now)
         task = task_rows.get(s.task_id) if s.task_id else None
+        topic_id = s.topic_id
         if task is not None:
             item.task = TaskRef.model_validate(task)
             item.goal = goal_refs.get(task.goal_id) if task.goal_id else None
+            topic_id = task.topic_id
+        item.topic = topics.get(topic_id) if topic_id else None
         out.append(item)
     return out
 
@@ -98,6 +105,7 @@ async def list_sessions(
     start: datetime | None = None,
     end: datetime | None = None,
     task_id: uuid.UUID | None = None,
+    topic_id: uuid.UUID | None = None,
     status: list[SessionStatus] | None = None,
     review_only: bool = False,
     limit: int = 500,
@@ -115,6 +123,14 @@ async def list_sessions(
         stmt = stmt.where(when < end)
     if task_id is not None:
         stmt = stmt.where(WorkSession.task_id == task_id)
+    if topic_id is not None:
+        task = tasks.Task
+        stmt = stmt.where(
+            sa.or_(
+                WorkSession.topic_id == topic_id,
+                WorkSession.task_id.in_(sa.select(task.id).where(task.topic_id == topic_id)),
+            )
+        )
     if status:
         stmt = stmt.where(WorkSession.status.in_(status))
     if review_only:

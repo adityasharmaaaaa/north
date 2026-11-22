@@ -47,6 +47,10 @@ class Task(IdMixin, UserOwnedMixin, TimestampMixin, SoftDeleteMixin, Base):
     area_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), sa.ForeignKey("areas.id", ondelete="SET NULL")
     )
+    # Study work: the Learning OS topic this task is for (Phase 3).
+    topic_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), sa.ForeignKey("topics.id", ondelete="SET NULL"), index=True
+    )
     title: Mapped[str] = mapped_column(sa.Text, nullable=False)
     description: Mapped[str | None] = mapped_column(sa.Text)
     status: Mapped[TaskStatus] = mapped_column(

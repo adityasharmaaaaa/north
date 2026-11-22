@@ -27,6 +27,7 @@ class TaskCreate(Schema):
     milestone_id: uuid.UUID | None = None
     parent_task_id: uuid.UUID | None = None
     area_id: uuid.UUID | None = None
+    topic_id: uuid.UUID | None = None
     due_at: datetime | None = None
     due_all_day: bool = False
     estimated_minutes: int | None = Field(default=None, gt=0, le=100 * 60)
@@ -52,6 +53,7 @@ class TaskPatch(Schema):
     milestone_id: uuid.UUID | None = None
     parent_task_id: uuid.UUID | None = None
     area_id: uuid.UUID | None = None
+    topic_id: uuid.UUID | None = None
     due_at: datetime | None = None
     due_all_day: bool | None = None
     estimated_minutes: int | None = Field(default=None, gt=0, le=100 * 60)
@@ -85,6 +87,16 @@ class TaskRef(Schema):
     status: TaskStatus
 
 
+class TopicLink(Schema):
+    """The Learning OS topic a task (or ad-hoc session) is for. Filled in through
+    `ref_hooks`, since the learning module sits above tasks."""
+
+    id: uuid.UUID
+    title: str
+    subject_id: uuid.UUID
+    subject_name: str
+
+
 class TaskOut(Schema):
     id: uuid.UUID
     title: str
@@ -96,6 +108,7 @@ class TaskOut(Schema):
     milestone_id: uuid.UUID | None
     parent_task_id: uuid.UUID | None
     area_id: uuid.UUID | None
+    topic_id: uuid.UUID | None
     due_at: datetime | None
     due_all_day: bool
     estimated_minutes: int | None
@@ -112,6 +125,7 @@ class TaskOut(Schema):
     tags: list[TagOut] = []
     goal: GoalRef | None = None
     milestone_title: str | None = None
+    topic: TopicLink | None = None
     subtask_count: int = 0
     subtasks_completed: int = 0
     planned_minutes: int = 0

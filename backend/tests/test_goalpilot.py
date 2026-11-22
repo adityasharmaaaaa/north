@@ -383,3 +383,54 @@ async def test_claude_provider_maps_outcomes(monkeypatch: pytest.MonkeyPatch) ->
     with pytest.raises(AppError) as e:
         await _claude(monkeypatch, auth).decompose("s", "p")
     assert e.value.code == "ai_auth_failed" and e.value.status == 502
+
+
+async def test_draft_for_a_subject_links_topics_and_goal(
+    client: AsyncClient, fake: FakeDecomposer
+) -> None:
+    s = (await client.post("/subjects", json={"name": "PostgreSQL"})).json()
+    arch = (await client.post(f"/subjects/{s['id']}/topics", json={"title": "Architecture"})).json()
+    idx = (await client.post(f"/subjects/{s['id']}/topics", json={"title": "Indexing"})).json()
+    r = await client.post(
+        f"/topics/{idx['id']}/prerequisites", json={"prerequisite_id": arch["id"]}
+    )
+    assert r.status_code == 201
+    plan = llm_plan()
+    plan.milestones[0].tasks[0].topic = "p1"
+    plan.milestones[1].tasks[0].topic = "p2"
+    plan.milestones[0].tasks[1].topic = "p99"  # unknown key: dropped
+    fake.plan = plan
+
+    r = await client.post("/goalpilot/drafts", json={"prompt": "Postgres", "subject_id": s["id"]})
+    assert r.status_code == 201, r.text
+    d = r.json()
+    # The model saw the topics by key, with prerequisites, and no ids.
+    _, prompt = fake.calls[0]
+    assert '"key": "p2"' in prompt and '"prerequisites": [\n' in prompt
+    assert arch["id"] not in prompt
+    t1, t2 = d["plan"]["milestones"][0]["tasks"]
+    assert t1["topic_id"] == arch["id"] and t2["topic_id"] is None
+    assert d["plan"]["subject_id"] == s["id"]
+
+    r = await client.post(f"/goalpilot/drafts/{d['id']}/approve", json={"schedule": False})
+    assert r.status_code == 200, r.text
+    goal_id = r.json()["goal_id"]
+    tasks = (await client.get("/tasks", params={"goal_id": goal_id})).json()["items"]
+    assert {t["title"]: t["topic_id"] for t in tasks} == {
+        "Read the architecture chapter": arch["id"],
+        "Set up a local cluster": None,
+        "Benchmark B-tree vs GIN": idx["id"],
+    }
+    assert (await client.get(f"/subjects/{s['id']}")).json()["goal_id"] == goal_id
+
+
+def test_normalize_maps_topic_keys() -> None:
+    import uuid
+
+    topic = uuid.uuid4()
+    raw = llm_plan()
+    raw.milestones[0].tasks[0].topic = "p1"
+    raw.milestones[0].tasks[1].topic = "nope"
+    plan = normalize(raw, TODAY, {"p1": topic})
+    a, b = plan.milestones[0].tasks
+    assert a.topic_id == topic and b.topic_id is None

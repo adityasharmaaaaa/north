@@ -7,7 +7,7 @@ from pydantic import Field, field_validator, model_validator
 from app.core.time import ensure_aware
 from app.modules.goals.schemas import GoalRef
 from app.modules.sessions.models import FocusMode
-from app.modules.tasks.schemas import TaskRef
+from app.modules.tasks.schemas import TaskRef, TopicLink
 from app.shared.enums import EventKind, Flexibility, SessionStatus, TaskStatus
 from app.shared.schemas import Schema
 
@@ -77,6 +77,7 @@ class SessionPatch(Schema):
 class SessionOut(Schema):
     id: uuid.UUID
     task_id: uuid.UUID | None
+    topic_id: uuid.UUID | None = None
     calendar_event_id: uuid.UUID | None
     status: SessionStatus
     planned_start_at: datetime | None = None
@@ -89,6 +90,8 @@ class SessionOut(Schema):
     needs_review: bool = False
     task: TaskRef | None = None
     goal: GoalRef | None = None
+    # The session's own topic (ad-hoc study) or its task's topic.
+    topic: TopicLink | None = None
     # Focus timer and reflection (Phase 3)
     mode: FocusMode | None = None
     target_minutes: int | None = None
@@ -151,6 +154,8 @@ class FocusStart(Schema):
 
     session_id: uuid.UUID | None = None
     task_id: uuid.UUID | None = None
+    # Ad-hoc study of a topic, without a task. With a task, the topic comes from the task.
+    topic_id: uuid.UUID | None = None
     mode: FocusMode = FocusMode.pomodoro
     # Countdown length; for pomodoro the work-interval length (defaults to your settings).
     target_minutes: int | None = Field(default=None, ge=1, le=12 * 60)
@@ -160,6 +165,8 @@ class FocusStart(Schema):
     def _one_target(self) -> "FocusStart":
         if self.session_id and self.task_id:
             raise ValueError("give session_id or task_id, not both")
+        if self.topic_id and (self.session_id or self.task_id):
+            raise ValueError("topic_id is only for a session without a task")
         if self.mode == FocusMode.countdown and self.target_minutes is None:
             raise ValueError("a countdown needs target_minutes")
         return self

@@ -55,10 +55,16 @@ class WorkSession(IdMixin, UserOwnedMixin, TimestampMixin, Base):
         sa.CheckConstraint(
             "target_minutes IS NULL OR target_minutes > 0", name="target_minutes_positive"
         ),
+        # With a task, the topic comes from the task; it is never stored twice.
+        sa.CheckConstraint("task_id IS NULL OR topic_id IS NULL", name="topic_or_task"),
     )
 
     task_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), sa.ForeignKey("tasks.id", ondelete="CASCADE"), index=True
+    )
+    # Ad-hoc study without a task (Phase 3).
+    topic_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), sa.ForeignKey("topics.id", ondelete="SET NULL"), index=True
     )
     calendar_event_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True),

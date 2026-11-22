@@ -12,6 +12,8 @@ from app.modules.calendar.router import router as calendar_router
 from app.modules.dashboard.router import router as dashboard_router
 from app.modules.goalpilot.router import router as goalpilot_router
 from app.modules.goals.router import router as goals_router
+from app.modules.learning.router import router as learning_router
+from app.modules.learning.service import register_hooks as register_learning_hooks
 from app.modules.planner.router import router as planner_router
 from app.modules.sessions.focus_router import router as focus_router
 from app.modules.sessions.router import router as sessions_router
@@ -26,9 +28,10 @@ API_PREFIX = "/api/v1"
 def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging(settings.log_json)
-    # Lower modules (goals, calendar) learn about tasks/sessions only through these hooks.
+    # Lower modules learn about higher ones (tasks, sessions, learning) only through hooks.
     register_task_hooks()
     register_session_hooks()
+    register_learning_hooks()
 
     app = FastAPI(
         title="Personal OS API",
@@ -55,6 +58,7 @@ def create_app() -> FastAPI:
         calendar_router,
         sessions_router,
         focus_router,
+        learning_router,
         planner_router,
         goalpilot_router,
         dashboard_router,

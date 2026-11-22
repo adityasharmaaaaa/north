@@ -29,6 +29,8 @@ from app.modules.goalpilot.schemas import (
 )
 from app.modules.goals import service as goals
 from app.modules.goals.schemas import GoalCreate, MilestoneCreate
+from app.modules.learning import service as learning
+from app.modules.learning.schemas import SubjectPatch
 from app.modules.planner import service as planner
 from app.modules.planner.schemas import PlanRequest
 from app.modules.tasks import service as tasks
@@ -75,6 +77,41 @@ async def _context(db: AsyncSession, user: users.User) -> dict[str, object]:
     }
 
 
+MAX_CONTEXT_TOPICS = 150
+
+
+async def _subject_context(
+    db: AsyncSession, user: users.User, subject_id: uuid.UUID
+) -> tuple[dict[str, object], dict[str, uuid.UUID]]:
+    """The subject's topic tree for the model, keyed p1, p2 … (no ids), and the key → id
+    map used to link the drafted tasks back to topics."""
+    detail = await learning.subject_detail(db, user, subject_id)
+    shown = detail.topic_list[:MAX_CONTEXT_TOPICS]
+    keys = {t.id: f"p{i + 1}" for i, t in enumerate(shown)}
+    elsewhere = {r.id: f"{r.title} ({r.subject_name})" for r in detail.external_prerequisites}
+    topics = [
+        {
+            "key": keys[t.id],
+            "title": t.title,
+            "parent": keys.get(t.parent_topic_id) if t.parent_topic_id else None,
+            "status": t.status.value,
+            "confidence_1_to_5": t.confidence,
+            "prerequisites": [keys[p] for p in t.prerequisite_ids if p in keys],
+            "prerequisites_in_other_subjects": [
+                elsewhere[p] for p in t.prerequisite_ids if p in elsewhere
+            ],
+            "studied_minutes": t.study_minutes,
+        }
+        for t in shown
+    ]
+    context: dict[str, object] = {
+        "name": detail.name,
+        "description": detail.description,
+        "topics": topics,
+    }
+    return context, {k: tid for tid, k in keys.items()}
+
+
 def _user_message(req: DecomposeRequest, context: dict[str, object]) -> str:
     parts = [
         "<context>",
@@ -96,6 +133,9 @@ def _user_message(req: DecomposeRequest, context: dict[str, object]) -> str:
 async def decompose(db: AsyncSession, user: users.User, req: DecomposeRequest) -> GoalDraft:
     decomposer = provider.get_decomposer()
     context = await _context(db, user)
+    topic_keys: dict[str, uuid.UUID] = {}
+    if req.subject_id is not None:
+        context["subject"], topic_keys = await _subject_context(db, user, req.subject_id)
     message = _user_message(req, context)
     result = await decomposer.decompose(provider.SYSTEM_PROMPT, message)
     run = AiRun(
@@ -113,7 +153,12 @@ async def decompose(db: AsyncSession, user: users.User, req: DecomposeRequest) -
     db.add(run)
     await db.flush()
     try:
-        plan = normalize(result.plan, date.fromisoformat(str(context["today"])))
+        plan = normalize(
+            result.plan,
+            date.fromisoformat(str(context["today"])),
+            topic_keys,
+            req.subject_id,
+        )
     except EmptyPlan as exc:
         raise provider.AiUnavailable(str(exc), code="ai_invalid_output") from exc
     draft = GoalDraft(
@@ -243,6 +288,20 @@ async def discard(db: AsyncSession, user: users.User, draft_id: uuid.UUID) -> No
     )
 
 
+async def _link_subject(
+    db: AsyncSession, user: users.User, subject_id: uuid.UUID, goal_id: uuid.UUID
+) -> None:
+    """Link the subject to the new goal, unless it already serves another one."""
+    try:
+        subject = await learning.get_subject(db, user.id, subject_id)
+    except NotFound:
+        return
+    if subject.goal_id is None:
+        await learning.update_subject(
+            db, user, subject_id, SubjectPatch(goal_id=goal_id), actor=Actor.ai
+        )
+
+
 async def approve(
     db: AsyncSession, user: users.User, draft_id: uuid.UUID, opts: ApproveDraft
 ) -> None:
@@ -267,6 +326,10 @@ async def approve(
             source=Source.ai,
         ),
         actor=Actor.ai,
+    )
+    # A topic may have been deleted since the draft was made; such tasks lose the link.
+    live_topics = await tasks.topic_links(
+        db, user.id, {t.topic_id for m in plan.milestones for t in m.tasks if t.topic_id}
     )
     ids: dict[str, uuid.UUID] = {}
     for m in plan.milestones:
@@ -300,6 +363,7 @@ async def approve(
                     estimated_minutes=t.estimated_minutes,
                     difficulty=t.difficulty,
                     energy=t.energy,
+                    topic_id=t.topic_id if t.topic_id in live_topics else None,
                     source=Source.ai,
                 ),
                 actor=Actor.ai,
@@ -309,6 +373,9 @@ async def approve(
         for t in m.tasks:
             for dep in t.depends_on:
                 await tasks.add_dependency(db, user, ids[t.key], ids[dep], actor=Actor.ai)
+
+    if plan.subject_id is not None:
+        await _link_subject(db, user, plan.subject_id, goal.id)
 
     d.status, d.decided_at, d.goal_id = DraftStatus.approved, utcnow(), goal.id
     if opts.schedule:

@@ -23,6 +23,8 @@ class DraftTask(Schema):
     difficulty: int | None = Field(default=None, ge=1, le=5)
     energy: Energy | None = None
     depends_on: list[str] = Field(default_factory=list, max_length=20)
+    # The Learning OS topic this task studies (drafts made for a subject).
+    topic_id: uuid.UUID | None = None
 
 
 class DraftMilestone(Schema):
@@ -45,6 +47,8 @@ class DraftPlan(Schema):
     # What the AI assumed (shown so the user can correct it) and what it would need to know.
     assumptions: list[str] = Field(default_factory=list, max_length=20)
     questions: list[str] = Field(default_factory=list, max_length=10)
+    # The subject this plan was drafted for; approving links the new goal to it.
+    subject_id: uuid.UUID | None = None
 
     @model_validator(mode="after")
     def _graph(self) -> "DraftPlan":
@@ -98,6 +102,9 @@ class LlmTask(BaseModel):
     difficulty: int | None = Field(default=None, description="1 (easy) to 5 (hard)")
     energy: Energy | None = None
     depends_on: list[str] = Field(description="Keys of tasks that must be finished first")
+    topic: str | None = Field(
+        default=None, description="Key of the subject topic this task studies, if any"
+    )
 
 
 class LlmMilestone(BaseModel):
@@ -130,6 +137,8 @@ class DecomposeRequest(Schema):
     prompt: str = Field(min_length=3, max_length=2000)
     # Extra context: current level, available time, answers to the AI's questions.
     details: str | None = Field(default=None, max_length=2000)
+    # Plan around a Learning OS subject: its topics and prerequisites go to the model.
+    subject_id: uuid.UUID | None = None
 
 
 class DraftOut(Schema):

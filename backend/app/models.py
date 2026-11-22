@@ -7,6 +7,7 @@ def load_all_models() -> None:
     from app.modules.calendar import models as _calendar  # noqa: F401
     from app.modules.goalpilot import models as _goalpilot  # noqa: F401
     from app.modules.goals import models as _goals  # noqa: F401
+    from app.modules.learning import models as _learning  # noqa: F401
     from app.modules.planner import models as _planner  # noqa: F401
     from app.modules.sessions import models as _sessions  # noqa: F401
     from app.modules.tasks import models as _tasks  # noqa: F401

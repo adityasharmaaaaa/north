@@ -29,6 +29,7 @@ from app.modules.sessions.service import (
     focused_minutes,
     get_session,
 )
+from app.modules.tasks import service as tasks
 from app.modules.users import service as users
 from app.shared.enums import ActivityAction, Actor, SessionStatus
 
@@ -117,9 +118,12 @@ async def start(
         await _open_task(db, user.id, data.task_id)
         s = await _running_block_session(db, user.id, data.task_id, now)
 
+    elif data.topic_id is not None:
+        await tasks.check_topic(db, user.id, data.topic_id)
+
     created = s is None
     if s is None:
-        s = WorkSession(user_id=user.id, task_id=data.task_id)
+        s = WorkSession(user_id=user.id, task_id=data.task_id, topic_id=data.topic_id)
         db.add(s)
     s.status = SessionStatus.in_progress
     s.actual_start_at, s.actual_end_at, s.actual_minutes = now, None, None

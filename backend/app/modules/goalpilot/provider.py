@@ -90,7 +90,12 @@ goal is about learning or skill.
 scope) in `assumptions`. Put a question in `questions` only when a missing fact would change \
 the plan substantially; otherwise leave it empty and make a sensible assumption.
 - Horizon: daily/weekly/monthly/quarterly/annual/life, by the length of time to the \
-target date."""
+target date.
+- When the context has a `subject` with topics, build the study tasks around those topics: \
+cover unfinished topics (skip completed ones unless revision is asked for), respect their \
+prerequisites when ordering, spend more time on low-confidence topics, and set `topic` to \
+the key of the topic a task studies. Leave `topic` empty for tasks that cover no single \
+topic."""
 
 
 class ClaudeDecomposer:
