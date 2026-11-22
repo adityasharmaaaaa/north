@@ -111,5 +111,22 @@ for (const scheme of ["light", "dark"] as const) {
     await page.goto("/dashboard");
     await expect(page.getByRole("link", { name: /Review 1 card/ })).toBeVisible();
     await audit(page, `${scheme} /dashboard with review`);
+
+    // Habits: empty page, the form, then a habit ticked today (grid, today list, widget).
+    await page.goto("/habits");
+    await expect(page.getByText("No habits yet")).toBeVisible();
+    await audit(page, `${scheme} /habits empty`);
+    await page.getByRole("button", { name: "Add a habit" }).click();
+    await page.getByText("Times a week", { exact: true }).click();
+    await audit(page, `${scheme} /habits form`);
+    await page.getByLabel("Habit", { exact: true }).fill("Stretch");
+    await page.getByText("Every day", { exact: true }).click();
+    await page.getByRole("button", { name: "Create habit" }).click();
+    await page.getByRole("checkbox", { name: "Stretch done today" }).first().click();
+    await expect(page.getByText("1 of 1 done")).toBeVisible();
+    await audit(page, `${scheme} /habits`);
+    await page.goto("/dashboard");
+    await expect(page.getByRole("link", { name: "All habits" })).toBeVisible();
+    await audit(page, `${scheme} /dashboard with habits`);
   });
 }

@@ -10,6 +10,7 @@ export const WIDGET_META: Record<WidgetId, { label: string; kind: "stat" | "pane
   needs_review: { label: "Sessions to review", kind: "panel" },
   overdue: { label: "Overdue", kind: "panel" },
   upcoming: { label: "Upcoming deadlines", kind: "panel" },
+  habits: { label: "Habits today", kind: "panel" },
   review: { label: "Review today", kind: "panel" },
   goals: { label: "Active goals", kind: "panel" },
 };

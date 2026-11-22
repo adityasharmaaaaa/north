@@ -10,6 +10,7 @@ import {
   Clock,
   Hourglass,
   Layers,
+  ListChecks,
   SlidersHorizontal,
   Target,
 } from "lucide-react";
@@ -23,6 +24,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { EmptyState, ErrorNote, Skeleton } from "@/components/ui/feedback";
 import { ProgressBar } from "@/components/ui/progress";
 import { GoalCard } from "@/features/goals/goal-bits";
+import { HabitLine } from "@/features/habits/habit-check";
 import { PendingPlanBanner } from "@/features/planner/pending-plan";
 import { useCompleteTask } from "@/features/tasks/complete";
 import { SessionLine } from "@/features/tasks/session-list";
@@ -126,6 +128,7 @@ export function Dashboard() {
         )}
       </Panel>
     ),
+    habits: <HabitsPanel habits={data.habits} />,
     review: <ReviewPanel review={data.review} />,
     goals: (
       <Panel
@@ -209,6 +212,47 @@ export function Dashboard() {
       <CustomizeDialog open={customizing} onOpenChange={setCustomizing} layout={data.layout} />
       {dialog}
     </div>
+  );
+}
+
+/** "Habits today": the habits on today's list, ticked off in place. */
+function HabitsPanel({ habits: h }: { habits: S["HabitsToday"] }) {
+  return (
+    <Panel
+      title="Habits today"
+      description={h.total ? `${h.done} of ${h.total} done` : undefined}
+      action={
+        <Link href="/habits" className="text-xs text-accent hover:underline">
+          All habits
+        </Link>
+      }
+    >
+      {h.total ? (
+        <>
+          <ProgressBar
+            value={h.done / h.total}
+            label="Habits done today"
+            tone={h.done === h.total ? "success" : "accent"}
+            className="mb-1"
+          />
+          <ul className="divide-y divide-border">
+            {h.habits.map((habit) => (
+              <HabitLine key={habit.id} habit={habit} today={h.date} />
+            ))}
+          </ul>
+        </>
+      ) : (
+        <EmptyState
+          icon={<ListChecks className="size-5" />}
+          title="No habits for today"
+          action={
+            <Link href="/habits" className="text-xs text-accent hover:underline">
+              Set up habits
+            </Link>
+          }
+        />
+      )}
+    </Panel>
   );
 }
 
