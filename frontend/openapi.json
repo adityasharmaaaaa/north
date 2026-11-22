@@ -503,6 +503,136 @@
         "title": "AvailabilityWindowOut",
         "type": "object"
       },
+      "BodyIn": {
+        "description": "The whole day's body log. Saving it empty removes it.",
+        "properties": {
+          "measurements": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measurements"
+          },
+          "recovery_notes": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recovery Notes"
+          },
+          "sleep_minutes": {
+            "anyOf": [
+              {
+                "maximum": 1440.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sleep Minutes"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "maximum": 400.0,
+                "minimum": 20.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
+          }
+        },
+        "title": "BodyIn",
+        "type": "object"
+      },
+      "BodyOut": {
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "exists": {
+            "default": false,
+            "title": "Exists",
+            "type": "boolean"
+          },
+          "measurements": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measurements"
+          },
+          "recovery_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recovery Notes"
+          },
+          "sleep_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sleep Minutes"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
+          }
+        },
+        "required": [
+          "day",
+          "weight_kg",
+          "sleep_minutes",
+          "measurements",
+          "recovery_notes",
+          "exists"
+        ],
+        "title": "BodyOut",
+        "type": "object"
+      },
       "CardBatch": {
         "description": "Several cards at once, e.g. approved AI drafts (`source: ai` with the run's id).",
         "properties": {
@@ -957,6 +1087,11 @@
             ],
             "title": "Habits Total"
           },
+          "run_km": {
+            "default": 0,
+            "title": "Run Km",
+            "type": "number"
+          },
           "tasks_completed": {
             "default": [],
             "items": {
@@ -964,13 +1099,23 @@
             },
             "title": "Tasks Completed",
             "type": "array"
+          },
+          "workouts": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Workouts",
+            "type": "array"
           }
         },
         "required": [
           "tasks_completed",
           "focus_minutes",
           "habits_done",
-          "habits_total"
+          "habits_total",
+          "workouts",
+          "run_km"
         ],
         "title": "DaySummary",
         "type": "object"
@@ -2297,6 +2442,177 @@
         "title": "EventSource",
         "type": "string"
       },
+      "ExerciseCreate": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ExerciseKind",
+            "default": "strength"
+          },
+          "muscle_group": {
+            "$ref": "#/components/schemas/MuscleGroup"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "muscle_group"
+        ],
+        "title": "ExerciseCreate",
+        "type": "object"
+      },
+      "ExerciseDetail": {
+        "properties": {
+          "exercise": {
+            "$ref": "#/components/schemas/ExerciseOut"
+          },
+          "last_time": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LastTime"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "records": {
+            "$ref": "#/components/schemas/RecordsOut"
+          }
+        },
+        "required": [
+          "exercise",
+          "records",
+          "last_time"
+        ],
+        "title": "ExerciseDetail",
+        "type": "object"
+      },
+      "ExerciseKind": {
+        "enum": [
+          "strength",
+          "bodyweight",
+          "cardio"
+        ],
+        "title": "ExerciseKind",
+        "type": "string"
+      },
+      "ExerciseOut": {
+        "properties": {
+          "archived_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ExerciseKind"
+          },
+          "muscle_group": {
+            "$ref": "#/components/schemas/MuscleGroup"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "set_count": {
+            "default": 0,
+            "title": "Set Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "muscle_group",
+          "kind",
+          "archived_at",
+          "set_count"
+        ],
+        "title": "ExerciseOut",
+        "type": "object"
+      },
+      "ExercisePatch": {
+        "properties": {
+          "archived": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExerciseKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "muscle_group": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MuscleGroup"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "title": "ExercisePatch",
+        "type": "object"
+      },
+      "ExerciseRecord": {
+        "properties": {
+          "exercise": {
+            "$ref": "#/components/schemas/ExerciseOut"
+          },
+          "records": {
+            "$ref": "#/components/schemas/RecordsOut"
+          }
+        },
+        "required": [
+          "exercise",
+          "records"
+        ],
+        "title": "ExerciseRecord",
+        "type": "object"
+      },
       "ExtraOutlook": {
         "properties": {
           "label": {
@@ -2647,6 +2963,148 @@
           "days"
         ],
         "title": "FinishEarlier",
+        "type": "object"
+      },
+      "FitnessInsights": {
+        "properties": {
+          "exercise_records": {
+            "items": {
+              "$ref": "#/components/schemas/ExerciseRecord"
+            },
+            "title": "Exercise Records",
+            "type": "array"
+          },
+          "nutrition": {
+            "items": {
+              "$ref": "#/components/schemas/NutritionPoint"
+            },
+            "title": "Nutrition",
+            "type": "array"
+          },
+          "pace": {
+            "items": {
+              "$ref": "#/components/schemas/PacePoint"
+            },
+            "title": "Pace",
+            "type": "array"
+          },
+          "run_records": {
+            "items": {
+              "$ref": "#/components/schemas/RunRecord"
+            },
+            "title": "Run Records",
+            "type": "array"
+          },
+          "targets": {
+            "$ref": "#/components/schemas/TargetsOut"
+          },
+          "weeks": {
+            "items": {
+              "$ref": "#/components/schemas/WeekPoint"
+            },
+            "title": "Weeks",
+            "type": "array"
+          },
+          "weight": {
+            "items": {
+              "$ref": "#/components/schemas/WeightPoint"
+            },
+            "title": "Weight",
+            "type": "array"
+          }
+        },
+        "required": [
+          "weeks",
+          "pace",
+          "weight",
+          "nutrition",
+          "exercise_records",
+          "run_records",
+          "targets"
+        ],
+        "title": "FitnessInsights",
+        "type": "object"
+      },
+      "FitnessToday": {
+        "properties": {
+          "body": {
+            "$ref": "#/components/schemas/BodyOut"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "meals": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/MealOut"
+            },
+            "title": "Meals",
+            "type": "array"
+          },
+          "open_workout": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkoutSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "runs": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/RunOut"
+            },
+            "title": "Runs",
+            "type": "array"
+          },
+          "targets": {
+            "$ref": "#/components/schemas/TargetsOut"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/Totals"
+          },
+          "water_ml": {
+            "default": 0,
+            "title": "Water Ml",
+            "type": "integer"
+          },
+          "week_run_km": {
+            "default": 0,
+            "title": "Week Run Km",
+            "type": "number"
+          },
+          "week_workouts": {
+            "default": 0,
+            "title": "Week Workouts",
+            "type": "integer"
+          },
+          "workouts": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/WorkoutSummary"
+            },
+            "title": "Workouts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "date",
+          "targets",
+          "week_workouts",
+          "week_run_km",
+          "workouts",
+          "runs",
+          "meals",
+          "totals",
+          "water_ml",
+          "body",
+          "open_workout"
+        ],
+        "title": "FitnessToday",
         "type": "object"
       },
       "Flexibility": {
@@ -3650,6 +4108,17 @@
             "format": "date-time",
             "title": "Updated At",
             "type": "string"
+          },
+          "workout_adherence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workout Adherence"
           }
         },
         "required": [
@@ -3680,6 +4149,7 @@
           "expected_progress",
           "forecast_date",
           "habit_adherence",
+          "workout_adherence",
           "project",
           "milestones",
           "children",
@@ -3942,6 +4412,17 @@
             "format": "date-time",
             "title": "Updated At",
             "type": "string"
+          },
+          "workout_adherence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workout Adherence"
           }
         },
         "required": [
@@ -3972,6 +4453,7 @@
           "expected_progress",
           "forecast_date",
           "habit_adherence",
+          "workout_adherence",
           "project"
         ],
         "title": "GoalOut",
@@ -5349,13 +5831,42 @@
         "title": "KeepFree",
         "type": "object"
       },
+      "LastTime": {
+        "description": "The sets of the most recent earlier workout with this exercise.",
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "sets": {
+            "items": {
+              "$ref": "#/components/schemas/SetOut"
+            },
+            "title": "Sets",
+            "type": "array"
+          },
+          "workout_id": {
+            "format": "uuid",
+            "title": "Workout Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workout_id",
+          "day",
+          "sets"
+        ],
+        "title": "LastTime",
+        "type": "object"
+      },
       "Layout-Input": {
         "properties": {
           "widgets": {
             "items": {
               "$ref": "#/components/schemas/Widget-Input"
             },
-            "maxItems": 14,
+            "maxItems": 15,
             "title": "Widgets",
             "type": "array"
           }
@@ -5372,7 +5883,7 @@
             "items": {
               "$ref": "#/components/schemas/Widget-Output"
             },
-            "maxItems": 14,
+            "maxItems": 15,
             "title": "Widgets",
             "type": "array"
           }
@@ -5701,6 +6212,194 @@
           "password"
         ],
         "title": "LoginIn",
+        "type": "object"
+      },
+      "MealCreate": {
+        "properties": {
+          "carbs_g": {
+            "default": 0,
+            "maximum": 2000.0,
+            "minimum": 0.0,
+            "title": "Carbs G",
+            "type": "number"
+          },
+          "eaten_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eaten At"
+          },
+          "fat_g": {
+            "default": 0,
+            "maximum": 2000.0,
+            "minimum": 0.0,
+            "title": "Fat G",
+            "type": "number"
+          },
+          "kcal": {
+            "default": 0,
+            "maximum": 20000.0,
+            "minimum": 0.0,
+            "title": "Kcal",
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "protein_g": {
+            "default": 0,
+            "maximum": 2000.0,
+            "minimum": 0.0,
+            "title": "Protein G",
+            "type": "number"
+          },
+          "save": {
+            "default": false,
+            "title": "Save",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "MealCreate",
+        "type": "object"
+      },
+      "MealOut": {
+        "properties": {
+          "carbs_g": {
+            "title": "Carbs G",
+            "type": "number"
+          },
+          "eaten_at": {
+            "format": "date-time",
+            "title": "Eaten At",
+            "type": "string"
+          },
+          "fat_g": {
+            "title": "Fat G",
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kcal": {
+            "title": "Kcal",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "protein_g": {
+            "title": "Protein G",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "eaten_at",
+          "kcal",
+          "protein_g",
+          "carbs_g",
+          "fat_g"
+        ],
+        "title": "MealOut",
+        "type": "object"
+      },
+      "MealPatch": {
+        "properties": {
+          "carbs_g": {
+            "anyOf": [
+              {
+                "maximum": 2000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carbs G"
+          },
+          "eaten_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eaten At"
+          },
+          "fat_g": {
+            "anyOf": [
+              {
+                "maximum": 2000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fat G"
+          },
+          "kcal": {
+            "anyOf": [
+              {
+                "maximum": 20000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kcal"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "protein_g": {
+            "anyOf": [
+              {
+                "maximum": 2000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protein G"
+          }
+        },
+        "title": "MealPatch",
         "type": "object"
       },
       "MilestoneCreate": {
@@ -6086,6 +6785,20 @@
         ],
         "title": "MoveSessions",
         "type": "object"
+      },
+      "MuscleGroup": {
+        "enum": [
+          "chest",
+          "back",
+          "shoulders",
+          "arms",
+          "legs",
+          "core",
+          "full_body",
+          "cardio"
+        ],
+        "title": "MuscleGroup",
+        "type": "string"
       },
       "NextDue": {
         "description": "When the card comes back for each rating.",
@@ -6638,6 +7351,30 @@
         "title": "NoteRef",
         "type": "object"
       },
+      "NutritionPoint": {
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "kcal": {
+            "title": "Kcal",
+            "type": "integer"
+          },
+          "protein_g": {
+            "title": "Protein G",
+            "type": "number"
+          }
+        },
+        "required": [
+          "day",
+          "kcal",
+          "protein_g"
+        ],
+        "title": "NutritionPoint",
+        "type": "object"
+      },
       "OutLink": {
         "description": "A `[[Title]]` in the body. `note` is null when no note has that title yet.",
         "properties": {
@@ -6701,6 +7438,30 @@
           "extra"
         ],
         "title": "Outlook",
+        "type": "object"
+      },
+      "PacePoint": {
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "distance_km": {
+            "title": "Distance Km",
+            "type": "number"
+          },
+          "pace_s_per_km": {
+            "title": "Pace S Per Km",
+            "type": "number"
+          }
+        },
+        "required": [
+          "day",
+          "distance_km",
+          "pace_s_per_km"
+        ],
+        "title": "PacePoint",
         "type": "object"
       },
       "Page_ActivityOut_": {
@@ -8009,6 +8770,50 @@
         "title": "QueueCard",
         "type": "object"
       },
+      "RecordsOut": {
+        "properties": {
+          "best_e1rm_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best E1Rm Kg"
+          },
+          "max_reps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Reps"
+          },
+          "max_weight_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Weight Kg"
+          }
+        },
+        "required": [
+          "max_weight_kg",
+          "best_e1rm_kg",
+          "max_reps"
+        ],
+        "title": "RecordsOut",
+        "type": "object"
+      },
       "RegisterIn": {
         "properties": {
           "display_name": {
@@ -8579,6 +9384,529 @@
         "title": "RevisionOut",
         "type": "object"
       },
+      "RoutineCreate": {
+        "properties": {
+          "exercises": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/RoutineItemIn"
+            },
+            "maxItems": 30,
+            "title": "Exercises",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "RoutineCreate",
+        "type": "object"
+      },
+      "RoutineItemIn": {
+        "properties": {
+          "exercise_id": {
+            "format": "uuid",
+            "title": "Exercise Id",
+            "type": "string"
+          },
+          "target_reps": {
+            "anyOf": [
+              {
+                "maximum": 1000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Reps"
+          },
+          "target_sets": {
+            "default": 3,
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Target Sets",
+            "type": "integer"
+          },
+          "target_weight_kg": {
+            "anyOf": [
+              {
+                "maximum": 1000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Weight Kg"
+          }
+        },
+        "required": [
+          "exercise_id"
+        ],
+        "title": "RoutineItemIn",
+        "type": "object"
+      },
+      "RoutineItemOut": {
+        "properties": {
+          "exercise": {
+            "$ref": "#/components/schemas/ExerciseOut"
+          },
+          "target_reps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Reps"
+          },
+          "target_sets": {
+            "title": "Target Sets",
+            "type": "integer"
+          },
+          "target_weight_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Weight Kg"
+          }
+        },
+        "required": [
+          "exercise",
+          "target_sets",
+          "target_reps",
+          "target_weight_kg"
+        ],
+        "title": "RoutineItemOut",
+        "type": "object"
+      },
+      "RoutineOut": {
+        "properties": {
+          "archived_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          },
+          "exercises": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/RoutineItemOut"
+            },
+            "title": "Exercises",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_done": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Done"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "notes",
+          "archived_at",
+          "exercises",
+          "last_done"
+        ],
+        "title": "RoutineOut",
+        "type": "object"
+      },
+      "RoutinePatch": {
+        "properties": {
+          "archived": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived"
+          },
+          "exercises": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RoutineItemIn"
+                },
+                "maxItems": 30,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exercises"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "title": "RoutinePatch",
+        "type": "object"
+      },
+      "RunCreate": {
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "distance_m": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 500000.0,
+            "title": "Distance M",
+            "type": "integer"
+          },
+          "duration_s": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 172800.0,
+            "title": "Duration S",
+            "type": "integer"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "required": [
+          "day",
+          "distance_m",
+          "duration_s"
+        ],
+        "title": "RunCreate",
+        "type": "object"
+      },
+      "RunOut": {
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "distance_m": {
+            "title": "Distance M",
+            "type": "integer"
+          },
+          "duration_s": {
+            "title": "Duration S",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "pace_s_per_km": {
+            "default": 0,
+            "title": "Pace S Per Km",
+            "type": "number"
+          },
+          "records": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Records",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "day",
+          "distance_m",
+          "duration_s",
+          "notes",
+          "pace_s_per_km",
+          "records"
+        ],
+        "title": "RunOut",
+        "type": "object"
+      },
+      "RunPatch": {
+        "properties": {
+          "day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day"
+          },
+          "distance_m": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 500000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance M"
+          },
+          "duration_s": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 172800.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration S"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "title": "RunPatch",
+        "type": "object"
+      },
+      "RunRecord": {
+        "properties": {
+          "distance": {
+            "title": "Distance",
+            "type": "string"
+          },
+          "pace_s_per_km": {
+            "title": "Pace S Per Km",
+            "type": "number"
+          },
+          "time_s": {
+            "title": "Time S",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "distance",
+          "pace_s_per_km",
+          "time_s"
+        ],
+        "title": "RunRecord",
+        "type": "object"
+      },
+      "SavedMealCreate": {
+        "properties": {
+          "carbs_g": {
+            "default": 0,
+            "maximum": 2000.0,
+            "minimum": 0.0,
+            "title": "Carbs G",
+            "type": "number"
+          },
+          "fat_g": {
+            "default": 0,
+            "maximum": 2000.0,
+            "minimum": 0.0,
+            "title": "Fat G",
+            "type": "number"
+          },
+          "kcal": {
+            "default": 0,
+            "maximum": 20000.0,
+            "minimum": 0.0,
+            "title": "Kcal",
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "protein_g": {
+            "default": 0,
+            "maximum": 2000.0,
+            "minimum": 0.0,
+            "title": "Protein G",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "SavedMealCreate",
+        "type": "object"
+      },
+      "SavedMealLog": {
+        "properties": {
+          "eaten_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eaten At"
+          }
+        },
+        "title": "SavedMealLog",
+        "type": "object"
+      },
+      "SavedMealOut": {
+        "properties": {
+          "carbs_g": {
+            "title": "Carbs G",
+            "type": "number"
+          },
+          "fat_g": {
+            "title": "Fat G",
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kcal": {
+            "title": "Kcal",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "protein_g": {
+            "title": "Protein G",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kcal",
+          "protein_g",
+          "carbs_g",
+          "fat_g"
+        ],
+        "title": "SavedMealOut",
+        "type": "object"
+      },
       "ScheduleIn": {
         "properties": {
           "end_at": {
@@ -9000,6 +10328,218 @@
         ],
         "title": "SessionStatus",
         "type": "string"
+      },
+      "SetCreate": {
+        "properties": {
+          "duration_s": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 86400.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration S"
+          },
+          "exercise_id": {
+            "format": "uuid",
+            "title": "Exercise Id",
+            "type": "string"
+          },
+          "reps": {
+            "anyOf": [
+              {
+                "maximum": 1000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reps"
+          },
+          "rpe": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 1.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rpe"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "maximum": 1000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
+          }
+        },
+        "required": [
+          "exercise_id"
+        ],
+        "title": "SetCreate",
+        "type": "object"
+      },
+      "SetOut": {
+        "properties": {
+          "duration_s": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration S"
+          },
+          "exercise_id": {
+            "format": "uuid",
+            "title": "Exercise Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "records": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Records",
+            "type": "array"
+          },
+          "reps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reps"
+          },
+          "rpe": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rpe"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
+          },
+          "workout_id": {
+            "format": "uuid",
+            "title": "Workout Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "workout_id",
+          "exercise_id",
+          "position",
+          "reps",
+          "weight_kg",
+          "rpe",
+          "duration_s",
+          "records"
+        ],
+        "title": "SetOut",
+        "type": "object"
+      },
+      "SetPatch": {
+        "properties": {
+          "duration_s": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 86400.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration S"
+          },
+          "reps": {
+            "anyOf": [
+              {
+                "maximum": 1000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reps"
+          },
+          "rpe": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 1.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rpe"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "maximum": 1000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
+          }
+        },
+        "title": "SetPatch",
+        "type": "object"
       },
       "SettingsOut": {
         "properties": {
@@ -9910,6 +11450,181 @@
           "color"
         ],
         "title": "TagOut",
+        "type": "object"
+      },
+      "TargetsOut": {
+        "properties": {
+          "daily_kcal_target": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Kcal Target"
+          },
+          "daily_protein_g_target": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Protein G Target"
+          },
+          "daily_water_ml_target": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Water Ml Target"
+          },
+          "weekly_run_km_target": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weekly Run Km Target"
+          },
+          "weekly_workout_target": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weekly Workout Target"
+          },
+          "workout_goal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GoalRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workout_goal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workout Goal Id"
+          }
+        },
+        "required": [
+          "weekly_workout_target",
+          "weekly_run_km_target",
+          "daily_kcal_target",
+          "daily_protein_g_target",
+          "daily_water_ml_target",
+          "workout_goal_id",
+          "workout_goal"
+        ],
+        "title": "TargetsOut",
+        "type": "object"
+      },
+      "TargetsPatch": {
+        "properties": {
+          "daily_kcal_target": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 20000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Kcal Target"
+          },
+          "daily_protein_g_target": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 1000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Protein G Target"
+          },
+          "daily_water_ml_target": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 20000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Water Ml Target"
+          },
+          "weekly_run_km_target": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 500.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weekly Run Km Target"
+          },
+          "weekly_workout_target": {
+            "anyOf": [
+              {
+                "maximum": 21.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weekly Workout Target"
+          },
+          "workout_goal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workout Goal Id"
+          }
+        },
+        "title": "TargetsPatch",
         "type": "object"
       },
       "TaskCounts": {
@@ -11373,6 +13088,9 @@
             "title": "Display Name",
             "type": "string"
           },
+          "fitness": {
+            "$ref": "#/components/schemas/FitnessToday"
+          },
           "focused_minutes": {
             "title": "Focused Minutes",
             "type": "integer"
@@ -11481,6 +13199,7 @@
           "pending_plan",
           "review",
           "habits",
+          "fitness",
           "projects",
           "journal",
           "recent_notes",
@@ -12102,6 +13821,38 @@
         "title": "TopicStatus",
         "type": "string"
       },
+      "Totals": {
+        "properties": {
+          "carbs_g": {
+            "default": 0,
+            "title": "Carbs G",
+            "type": "number"
+          },
+          "fat_g": {
+            "default": 0,
+            "title": "Fat G",
+            "type": "number"
+          },
+          "kcal": {
+            "default": 0,
+            "title": "Kcal",
+            "type": "integer"
+          },
+          "protein_g": {
+            "default": 0,
+            "title": "Protein G",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kcal",
+          "protein_g",
+          "carbs_g",
+          "fat_g"
+        ],
+        "title": "Totals",
+        "type": "object"
+      },
       "UserOut": {
         "properties": {
           "created_at": {
@@ -12209,6 +13960,41 @@
         "title": "Warning_",
         "type": "object"
       },
+      "WaterOut": {
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "ml": {
+            "title": "Ml",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "day",
+          "ml"
+        ],
+        "title": "WaterOut",
+        "type": "object"
+      },
+      "WaterSet": {
+        "description": "Water drunk that day in ml; 0 clears it.",
+        "properties": {
+          "ml": {
+            "maximum": 20000.0,
+            "minimum": 0.0,
+            "title": "Ml",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ml"
+        ],
+        "title": "WaterSet",
+        "type": "object"
+      },
       "WeakTopic": {
         "properties": {
           "reason": {
@@ -12243,6 +14029,62 @@
           "minutes"
         ],
         "title": "WeekMinutes",
+        "type": "object"
+      },
+      "WeekPoint": {
+        "properties": {
+          "run_km": {
+            "default": 0,
+            "title": "Run Km",
+            "type": "number"
+          },
+          "volume_kg": {
+            "default": 0,
+            "title": "Volume Kg",
+            "type": "number"
+          },
+          "week_start": {
+            "format": "date",
+            "title": "Week Start",
+            "type": "string"
+          },
+          "workouts": {
+            "default": 0,
+            "title": "Workouts",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "week_start",
+          "workouts",
+          "volume_kg",
+          "run_km"
+        ],
+        "title": "WeekPoint",
+        "type": "object"
+      },
+      "WeightPoint": {
+        "properties": {
+          "avg_7": {
+            "title": "Avg 7",
+            "type": "number"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "weight_kg": {
+            "title": "Weight Kg",
+            "type": "number"
+          }
+        },
+        "required": [
+          "day",
+          "weight_kg",
+          "avg_7"
+        ],
+        "title": "WeightPoint",
         "type": "object"
       },
       "WhatIfOut": {
@@ -12425,7 +14267,8 @@
               "habits",
               "projects",
               "journal",
-              "notes"
+              "notes",
+              "fitness"
             ],
             "title": "Id",
             "type": "string"
@@ -12459,7 +14302,8 @@
               "habits",
               "projects",
               "journal",
-              "notes"
+              "notes",
+              "fitness"
             ],
             "title": "Id",
             "type": "string"
@@ -12475,6 +14319,398 @@
           "visible"
         ],
         "title": "Widget",
+        "type": "object"
+      },
+      "WorkoutCreate": {
+        "properties": {
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "routine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Routine Id"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          }
+        },
+        "title": "WorkoutCreate",
+        "type": "object"
+      },
+      "WorkoutDetail": {
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "exercise_names": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Exercise Names",
+            "type": "array"
+          },
+          "exercises": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/WorkoutExercise"
+            },
+            "title": "Exercises",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "record_count": {
+            "default": 0,
+            "title": "Record Count",
+            "type": "integer"
+          },
+          "routine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Routine Id"
+          },
+          "set_count": {
+            "default": 0,
+            "title": "Set Count",
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "volume_kg": {
+            "default": 0,
+            "title": "Volume Kg",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "routine_id",
+          "started_at",
+          "ended_at",
+          "notes",
+          "day",
+          "set_count",
+          "volume_kg",
+          "exercise_names",
+          "record_count",
+          "exercises"
+        ],
+        "title": "WorkoutDetail",
+        "type": "object"
+      },
+      "WorkoutExercise": {
+        "description": "One exercise of the workout: its sets so far, the routine's targets and last time.",
+        "properties": {
+          "exercise": {
+            "$ref": "#/components/schemas/ExerciseOut"
+          },
+          "last_time": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LastTime"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sets": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/SetOut"
+            },
+            "title": "Sets",
+            "type": "array"
+          },
+          "target_reps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Reps"
+          },
+          "target_sets": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Sets"
+          },
+          "target_weight_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Weight Kg"
+          }
+        },
+        "required": [
+          "exercise",
+          "sets",
+          "target_sets",
+          "target_reps",
+          "target_weight_kg",
+          "last_time"
+        ],
+        "title": "WorkoutExercise",
+        "type": "object"
+      },
+      "WorkoutPatch": {
+        "properties": {
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          }
+        },
+        "title": "WorkoutPatch",
+        "type": "object"
+      },
+      "WorkoutSummary": {
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "exercise_names": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Exercise Names",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "record_count": {
+            "default": 0,
+            "title": "Record Count",
+            "type": "integer"
+          },
+          "routine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Routine Id"
+          },
+          "set_count": {
+            "default": 0,
+            "title": "Set Count",
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "volume_kg": {
+            "default": 0,
+            "title": "Volume Kg",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "routine_id",
+          "started_at",
+          "ended_at",
+          "notes",
+          "day",
+          "set_count",
+          "volume_kg",
+          "exercise_names",
+          "record_count"
+        ],
+        "title": "WorkoutSummary",
         "type": "object"
       },
       "app__modules__goals__schemas__DependencyIn": {
@@ -13441,6 +15677,1677 @@
         "summary": "Today",
         "tags": [
           "dashboard"
+        ]
+      }
+    },
+    "/api/v1/fitness/body": {
+      "get": {
+        "operationId": "list_body_api_v1_fitness_body_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "To",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BodyOut"
+                  },
+                  "title": "Response List Body Api V1 Fitness Body Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Body",
+        "tags": [
+          "fitness"
+        ]
+      }
+    },
+    "/api/v1/fitness/body/{day}": {
+      "get": {
+        "operationId": "get_body_api_v1_fitness_body__day__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "day",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Day",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BodyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Body",
+        "tags": [
+          "fitness"
+        ]
+      },
+      "put": {
+        "operationId": "put_body_api_v1_fitness_body__day__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "day",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Day",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BodyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BodyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Body",
+        "tags": [
+          "fitness"
+        ]
+      }
+    },
+    "/api/v1/fitness/exercises": {
+      "get": {
+        "operationId": "list_exercises_api_v1_fitness_exercises_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "include_archived",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Archived",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ExerciseOut"
+                  },
+                  "title": "Response List Exercises Api V1 Fitness Exercises Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Exercises",
+        "tags": [
+          "fitness"
+        ]
+      },
+      "post": {
+        "operationId": "create_exercise_api_v1_fitness_exercises_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExerciseCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Exercise",
+        "tags": [
+          "fitness"
+        ]
+      }
+    },
+    "/api/v1/fitness/exercises/{exercise_id}": {
+      "delete": {
+        "operationId": "delete_exercise_api_v1_fitness_exercises__exercise_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "exercise_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Exercise Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Exercise",
+        "tags": [
+          "fitness"
+        ]
+      },
+      "get": {
+        "operationId": "get_exercise_api_v1_fitness_exercises__exercise_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "exercise_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Exercise Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Exercise",
+        "tags": [
+          "fitness"
+        ]
+      },
+      "patch": {
+        "operationId": "update_exercise_api_v1_fitness_exercises__exercise_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "exercise_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Exercise Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExercisePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Exercise",
+        "tags": [
+          "fitness"
+        ]
+      }
+    },
+    "/api/v1/fitness/insights": {
+      "get": {
+        "operationId": "fitness_insights_api_v1_fitness_insights_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "weeks",
+            "required": false,
+            "schema": {
+              "default": 12,
+              "maximum": 52,
+              "minimum": 1,
+              "title": "Weeks",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FitnessInsights"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Fitness Insights",
+        "tags": [
+          "fitness"
+        ]
+      }
+    },
+    "/api/v1/fitness/meals": {
+      "get": {
+        "operationId": "list_meals_api_v1_fitness_meals_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "day",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Day",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MealOut"
+                  },
+                  "title": "Response List Meals Api V1 Fitness Meals Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Meals",
+        "tags": [
+          "fitness"
+        ]
+      },
+      "post": {
+        "operationId": "create_meal_api_v1_fitness_meals_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Meal",
+        "tags": [
+          "fitness"
+        ]
+      }
+    },
+    "/api/v1/fitness/meals/{meal_id}": {
+      "delete": {
+        "operationId": "delete_meal_api_v1_fitness_meals__meal_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Meal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Meal",
+        "tags": [
+          "fitness"
+        ]
+      },
+      "patch": {
+        "operationId": "update_meal_api_v1_fitness_meals__meal_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Meal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Meal",
+        "tags": [
+          "fitness"
+        ]
+      }
+    },
+    "/api/v1/fitness/routines": {
+      "get": {
+        "operationId": "list_routines_api_v1_fitness_routines_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "include_archived",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Archived",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RoutineOut"
+                  },
+                  "title": "Response List Routines Api V1 Fitness Routines Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Routines",
+        "tags": [
+          "fitness"
+        ]
+      },
+      "post": {
+        "operationId": "create_routine_api_v1_fitness_routines_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutineCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutineOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Routine",
+        "tags": [
+          "fitness"
+        ]
+      }
+    },
+    "/api/v1/fitness/routines/{routine_id}": {
+      "delete": {
+        "operationId": "delete_routine_api_v1_fitness_routines__routine_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "routine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Routine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Routine",
+        "tags": [
+          "fitness"
+        ]
+      },
+      "get": {
+        "operationId": "get_routine_api_v1_fitness_routines__routine_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "routine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Routine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutineOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Routine",
+        "tags": [
+          "fitness"
+        ]
+      },
+      "patch": {
+        "operationId": "update_routine_api_v1_fitness_routines__routine_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "routine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Routine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutinePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutineOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Routine",
+        "tags": [
+          "fitness"
+        ]
+      }
+    },
+    "/api/v1/fitness/runs": {
+      "get": {
+        "operationId": "list_runs_api_v1_fitness_runs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RunOut"
+                  },
+                  "title": "Response List Runs Api V1 Fitness Runs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Runs",
+        "tags": [
+          "fitness"
+        ]
+      },
+      "post": {
+        "operationId": "create_run_api_v1_fitness_runs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Run",
+        "tags": [
+          "fitness"
+        ]
+      }
+    },
+    "/api/v1/fitness/runs/{run_id}": {
+      "delete": {
+        "operationId": "delete_run_api_v1_fitness_runs__run_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Run",
+        "tags": [
+          "fitness"
+        ]
+      },
+      "patch": {
+        "operationId": "update_run_api_v1_fitness_runs__run_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Run",
+        "tags": [
+          "fitness"
+        ]
+      }
+    },
+    "/api/v1/fitness/saved-meals": {
+      "get": {
+        "operationId": "list_saved_meals_api_v1_fitness_saved_meals_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SavedMealOut"
+                  },
+                  "title": "Response List Saved Meals Api V1 Fitness Saved Meals Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Saved Meals",
+        "tags": [
+          "fitness"
+        ]
+      },
+      "post": {
+        "operationId": "create_saved_meal_api_v1_fitness_saved_meals_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavedMealCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedMealOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Saved Meal",
+        "tags": [
+          "fitness"
+        ]
+      }
+    },
+    "/api/v1/fitness/saved-meals/{saved_id}": {
+      "delete": {
+        "operationId": "delete_saved_meal_api_v1_fitness_saved_meals__saved_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "saved_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Saved Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Saved Meal",
+        "tags": [
+          "fitness"
+        ]
+      }
+    },
+    "/api/v1/fitness/saved-meals/{saved_id}/log": {
+      "post": {
+        "operationId": "log_saved_meal_api_v1_fitness_saved_meals__saved_id__log_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "saved_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Saved Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavedMealLog"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Log Saved Meal",
+        "tags": [
+          "fitness"
+        ]
+      }
+    },
+    "/api/v1/fitness/sets/{set_id}": {
+      "delete": {
+        "operationId": "delete_set_api_v1_fitness_sets__set_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "set_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Set Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Set",
+        "tags": [
+          "fitness"
+        ]
+      },
+      "patch": {
+        "operationId": "update_set_api_v1_fitness_sets__set_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "set_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Set Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Set",
+        "tags": [
+          "fitness"
+        ]
+      }
+    },
+    "/api/v1/fitness/targets": {
+      "get": {
+        "operationId": "get_targets_api_v1_fitness_targets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TargetsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Targets",
+        "tags": [
+          "fitness"
+        ]
+      },
+      "patch": {
+        "operationId": "update_targets_api_v1_fitness_targets_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TargetsPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TargetsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Targets",
+        "tags": [
+          "fitness"
+        ]
+      }
+    },
+    "/api/v1/fitness/today": {
+      "get": {
+        "operationId": "fitness_today_api_v1_fitness_today_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FitnessToday"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Fitness Today",
+        "tags": [
+          "fitness"
+        ]
+      }
+    },
+    "/api/v1/fitness/water/{day}": {
+      "put": {
+        "operationId": "set_water_api_v1_fitness_water__day__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "day",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Day",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WaterSet"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaterOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Water",
+        "tags": [
+          "fitness"
+        ]
+      }
+    },
+    "/api/v1/fitness/workouts": {
+      "get": {
+        "operationId": "list_workouts_api_v1_fitness_workouts_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WorkoutSummary"
+                  },
+                  "title": "Response List Workouts Api V1 Fitness Workouts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Workouts",
+        "tags": [
+          "fitness"
+        ]
+      },
+      "post": {
+        "operationId": "create_workout_api_v1_fitness_workouts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkoutCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkoutDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Workout",
+        "tags": [
+          "fitness"
+        ]
+      }
+    },
+    "/api/v1/fitness/workouts/{workout_id}": {
+      "delete": {
+        "operationId": "delete_workout_api_v1_fitness_workouts__workout_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workout_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workout Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Workout",
+        "tags": [
+          "fitness"
+        ]
+      },
+      "get": {
+        "operationId": "get_workout_api_v1_fitness_workouts__workout_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workout_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workout Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkoutDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Workout",
+        "tags": [
+          "fitness"
+        ]
+      },
+      "patch": {
+        "operationId": "update_workout_api_v1_fitness_workouts__workout_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workout_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workout Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkoutPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkoutDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Workout",
+        "tags": [
+          "fitness"
+        ]
+      }
+    },
+    "/api/v1/fitness/workouts/{workout_id}/sets": {
+      "post": {
+        "operationId": "add_set_api_v1_fitness_workouts__workout_id__sets_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workout_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workout Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Set",
+        "tags": [
+          "fitness"
         ]
       }
     },
