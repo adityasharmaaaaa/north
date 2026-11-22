@@ -563,17 +563,18 @@ once there is data to show.
   timer reducer (pure, time injected); a11y audit of `/focus`.
   See docs/adr/0011. Ad-hoc study `topic_id` moves to P3.2 with the topics table.
 
-**P3.2 — Learning OS core**
-- [ ] Subjects (quick-add from the SPEC §7 list), topic tree with drag reorder, prerequisites,
+**P3.2 — Learning OS core (done)**
+- [x] Subjects (quick-add from the SPEC §7 list), topic tree with drag reorder, prerequisites,
   resources, markdown notes, status and confidence.
-- [ ] "Study this" on a topic creates a linked task or starts a focus session. Study time
+- [x] "Study this" on a topic creates a linked task or starts a focus session. Study time
   per topic and subject is computed from sessions.
-- [ ] **Next up:** topics whose prerequisites are all completed, ordered by subject position,
+- [x] **Next up:** topics whose prerequisites are all completed, ordered by subject position,
   then confidence, then staleness. A goal can be linked to a subject so GoalPilot drafts
   can create topic-linked tasks.
-- [ ] Dependency graph view per subject (layered DAG in SVG, no new library), with locked,
+- [x] Dependency graph view per subject (layered DAG in SVG, no new library), with locked,
   ready and done states.
-- [ ] `/learning`, `/learning/[subject]` and a topic detail sheet; pytest + Vitest + a11y.
+- [x] `/learning`, `/learning/[subject]` and a topic detail sheet; pytest + Vitest + a11y.
+  See docs/adr/0012. Tasks and the focus timer pick a topic; GoalPilot can plan around a subject.
 
 **P3.3 — Spaced repetition and active recall**
 - [ ] Cards per topic, written by hand. Review mode hides the answer until you reveal it and
