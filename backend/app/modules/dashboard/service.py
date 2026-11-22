@@ -18,6 +18,7 @@ from app.modules.dashboard.schemas import (
 )
 from app.modules.goals import service as goals
 from app.modules.habits import service as habits
+from app.modules.learning import analytics as learning_analytics
 from app.modules.learning import review
 from app.modules.planner import service as planner
 from app.modules.sessions import service as sessions
@@ -102,6 +103,7 @@ async def today(db: AsyncSession, user: users.User) -> TodayOut:
         daily_focus_target_minutes=(
             await users.get_settings(db, user.id)
         ).daily_focus_target_minutes,
+        learning_week_minutes=await learning_analytics.week_minutes(db, user),
         active_goals=active,
         needs_review=await sessions.list_sessions(db, user, review_only=True, limit=50),
         pending_plan=await planner.pending_plan(db, user.id),

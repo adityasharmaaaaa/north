@@ -18,6 +18,7 @@ WidgetId = Literal[
     "upcoming",
     "free_time",
     "focus",
+    "learning",
     "goals",
     "needs_review",
     "review",
@@ -31,6 +32,7 @@ WIDGET_IDS: list[WidgetId] = [
     "upcoming",
     "free_time",
     "focus",
+    "learning",
     "habits",
     "review",
     "goals",
@@ -76,6 +78,8 @@ class TodayOut(Schema):
     planned_minutes: int
     focused_minutes: int
     daily_focus_target_minutes: int | None = None
+    # Study minutes this week (sessions on a topic), the "Learning hours" stat.
+    learning_week_minutes: int = 0
     active_goals: list[GoalOut]
     needs_review: list[SessionOut]
     # A schedule proposal waiting for review (e.g. prepared by background re-planning).

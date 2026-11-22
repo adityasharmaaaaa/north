@@ -1,10 +1,16 @@
 import uuid
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Query, Response
 
 from app.modules.auth.deps import DB, CurrentUser
-from app.modules.sessions import focus, service
-from app.modules.sessions.schemas import FocusStart, FocusStop, FocusSummary, SessionOut
+from app.modules.sessions import analytics, focus, service
+from app.modules.sessions.schemas import (
+    FocusAnalytics,
+    FocusStart,
+    FocusStop,
+    FocusSummary,
+    SessionOut,
+)
 
 router = APIRouter(prefix="/focus", tags=["focus"])
 
@@ -19,6 +25,14 @@ async def current(user: CurrentUser, db: DB) -> SessionOut | None:
 @router.get("/summary", response_model=FocusSummary)
 async def summary(user: CurrentUser, db: DB) -> FocusSummary:
     return await focus.summary(db, user)
+
+
+@router.get("/analytics", response_model=FocusAnalytics)
+async def focus_analytics(
+    user: CurrentUser, db: DB, weeks: int = Query(default=12, ge=1, le=52)
+) -> FocusAnalytics:
+    """When you focus best, planned vs actual per week, and where attention goes."""
+    return await analytics.analytics(db, user, weeks)
 
 
 @router.post("/start", response_model=SessionOut, status_code=201)

@@ -309,4 +309,63 @@ class ReviewSummary(Schema):
     weak_topics: list[WeakTopic]
 
 
+# --- analytics (P3.5) -----------------------------------------------------------------
+
+
+class SubjectMinutes(Schema):
+    subject_id: uuid.UUID
+    minutes: int
+
+
+class LearningWeek(Schema):
+    week_start: date
+    minutes: int
+    by_subject: list[SubjectMinutes]
+    topics_completed: int
+    card_reviews: int
+    # Share of recall attempts on review-state cards rated Hard or better.
+    retention: float | None
+
+
+class StudyDay(Schema):
+    day: date
+    minutes: int
+
+
+class ConfidenceBucket(Schema):
+    confidence: int | None  # None: not rated yet
+    topics: int
+
+
+class Adherence(Schema):
+    """Reviews done by the day they were due, out of those done in the window."""
+
+    on_time: int
+    total: int
+
+
+class LearningAnalytics(Schema):
+    start: date
+    end: date
+    weeks: int
+    subjects: list[SubjectRef]
+    weekly: list[LearningWeek]
+    total_minutes: int
+    week_minutes: int
+    topics_total: int
+    topics_completed: int
+    topics_completed_before: int
+    confidence: list[ConfidenceBucket]
+    card_reviews: int
+    retention: float | None
+    card_adherence: Adherence
+    revision_adherence: Adherence
+    overdue_cards: int
+    overdue_revisions: int
+    days: list[StudyDay]
+    study_days: int
+    current_streak: int
+    longest_streak: int
+
+
 TopicDetail.model_rebuild()

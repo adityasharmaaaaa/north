@@ -194,3 +194,45 @@ class FocusSummary(Schema):
     weekly_target_minutes: int | None
     sessions_today: int
     avg_focus_rating_7d: float | None
+
+
+# --- focus analytics (P3.5) ------------------------------------------------------------
+
+
+class HeatCell(Schema):
+    """Focus in one local weekday (0 = Monday) by hour cell of the window."""
+
+    weekday: int
+    hour: int
+    minutes: int
+    sessions: int
+    # Minutes-weighted focus rating of the rated sessions in this cell.
+    avg_rating: float | None
+    rated_minutes: int
+
+
+class FocusWeek(Schema):
+    week_start: date
+    planned_minutes: int
+    actual_minutes: int
+    # Work blocks that have ended and been resolved, and how many of them were kept.
+    blocks_resolved: int
+    blocks_kept: int
+
+
+class AttentionSlice(Schema):
+    goal: GoalRef | None  # None: sessions with no goal (ad-hoc, or a task without one)
+    minutes: int
+
+
+class FocusAnalytics(Schema):
+    start: date
+    end: date
+    weeks: int
+    total_minutes: int
+    sessions: int
+    avg_rating: float | None
+    best_hour: int | None
+    heatmap: list[HeatCell]
+    weekly: list[FocusWeek]
+    by_goal: list[AttentionSlice]

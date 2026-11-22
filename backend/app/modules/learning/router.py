@@ -3,13 +3,14 @@ import uuid
 from fastapi import APIRouter, Query, Response
 
 from app.modules.auth.deps import DB, CurrentUser
-from app.modules.learning import review, service
+from app.modules.learning import analytics, review, service
 from app.modules.learning.models import CardSource
 from app.modules.learning.schemas import (
     CardBatch,
     CardCreate,
     CardOut,
     CardPatch,
+    LearningAnalytics,
     Move,
     NextTopic,
     PrerequisiteIn,
@@ -146,6 +147,14 @@ async def remove_prerequisite(
 ) -> Response:
     await service.remove_prerequisite(db, user, topic_id, prerequisite_id)
     return Response(status_code=204)
+
+
+@router.get("/learning/analytics", response_model=LearningAnalytics)
+async def learning_analytics(
+    user: CurrentUser, db: DB, weeks: int = Query(default=12, ge=1, le=52)
+) -> LearningAnalytics:
+    """Hours per subject, topics completed, confidence, retention, adherence, consistency."""
+    return await analytics.analytics(db, user, weeks)
 
 
 @router.get("/learning/next", response_model=list[NextTopic])
