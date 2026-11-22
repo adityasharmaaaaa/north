@@ -1081,6 +1081,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Projects */
+        get: operations["list_projects_api_v1_projects_get"];
+        put?: never;
+        /** Create Project */
+        post: operations["create_project_api_v1_projects_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Project */
+        get: operations["get_project_api_v1_projects__project_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Project */
+        delete: operations["delete_project_api_v1_projects__project_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Project */
+        patch: operations["update_project_api_v1_projects__project_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move Project */
+        post: operations["move_project_api_v1_projects__project_id__move_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/resources/{resource_id}": {
         parameters: {
             query?: never;
@@ -2525,6 +2579,8 @@ export interface components {
             priority?: components["schemas"]["Priority"];
             /** @default tasks */
             progress_mode?: components["schemas"]["ProgressMode"];
+            /** Project Id */
+            project_id?: string | null;
             /** @default user */
             source?: components["schemas"]["Source"];
             /** Start Date */
@@ -2615,6 +2671,9 @@ export interface components {
              */
             progress: number;
             progress_mode: components["schemas"]["ProgressMode"];
+            project: components["schemas"]["ProjectRef"] | null;
+            /** Project Id */
+            project_id: string | null;
             source: components["schemas"]["Source"];
             /**
              * Start Date
@@ -2694,6 +2753,9 @@ export interface components {
              */
             progress: number;
             progress_mode: components["schemas"]["ProgressMode"];
+            project: components["schemas"]["ProjectRef"] | null;
+            /** Project Id */
+            project_id: string | null;
             source: components["schemas"]["Source"];
             /**
              * Start Date
@@ -2752,6 +2814,8 @@ export interface components {
             parent_goal_id?: string | null;
             priority?: components["schemas"]["Priority"] | null;
             progress_mode?: components["schemas"]["ProgressMode"] | null;
+            /** Project Id */
+            project_id?: string | null;
             /** Start Date */
             start_date?: string | null;
             status?: components["schemas"]["GoalStatus"] | null;
@@ -3352,6 +3416,8 @@ export interface components {
              * @default 30
              */
             min_block_minutes?: number;
+            /** Project Id */
+            project_id?: string | null;
             /** Task Ids */
             task_ids?: string[] | null;
         };
@@ -3380,6 +3446,264 @@ export interface components {
          * @enum {string}
          */
         ProgressMode: "tasks" | "manual" | "metric";
+        /** ProjectCreate */
+        ProjectCreate: {
+            /** Area Id */
+            area_id?: string | null;
+            /**
+             * Color
+             * @default slate
+             * @enum {string}
+             */
+            color?: "amber" | "sage" | "clay" | "slate" | "plum" | "teal";
+            /** Deploy Url */
+            deploy_url?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Name */
+            name: string;
+            /** Objectives */
+            objectives?: string | null;
+            /** Repo Url */
+            repo_url?: string | null;
+            /** @default active */
+            status?: components["schemas"]["ProjectStatus"];
+            /** Tech Stack */
+            tech_stack?: string[] | null;
+        };
+        /** ProjectDetail */
+        ProjectDetail: {
+            /** Area Id */
+            area_id: string | null;
+            /** Color */
+            color: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Deploy Url */
+            deploy_url: string | null;
+            /** Description */
+            description: string | null;
+            /**
+             * Goal Count
+             * @default 0
+             */
+            goal_count: number;
+            /**
+             * Goals
+             * @default []
+             */
+            goals: components["schemas"]["GoalRef"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Milestones
+             * @default []
+             */
+            milestones: components["schemas"]["ProjectMilestone"][];
+            /**
+             * Minutes This Week
+             * @default 0
+             */
+            minutes_this_week: number;
+            /** Name */
+            name: string;
+            next_milestone: components["schemas"]["ProjectMilestone"] | null;
+            /** Objectives */
+            objectives: string | null;
+            /**
+             * Open Bugs
+             * @default 0
+             */
+            open_bugs: number;
+            /** Position */
+            position: string;
+            /**
+             * Progress
+             * @default 0
+             */
+            progress: number;
+            /** Repo Url */
+            repo_url: string | null;
+            status: components["schemas"]["ProjectStatus"];
+            /**
+             * Task Count
+             * @default 0
+             */
+            task_count: number;
+            /**
+             * Tasks Done
+             * @default 0
+             */
+            tasks_done: number;
+            /** Tech Stack */
+            tech_stack: string[];
+            /**
+             * Total Minutes
+             * @default 0
+             */
+            total_minutes: number;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * Weekly Minutes
+             * @default []
+             */
+            weekly_minutes: components["schemas"]["WeekMinutes"][];
+        };
+        /**
+         * ProjectMilestone
+         * @description A milestone of one of the project's goals (stored once, on the goal).
+         */
+        ProjectMilestone: {
+            /**
+             * Goal Id
+             * Format: uuid
+             */
+            goal_id: string;
+            /** Goal Title */
+            goal_title: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            status: components["schemas"]["MilestoneStatus"];
+            /** Target Date */
+            target_date: string | null;
+            /** Title */
+            title: string;
+        };
+        /** ProjectMove */
+        ProjectMove: {
+            /** After Id */
+            after_id?: string | null;
+            /** Before Id */
+            before_id?: string | null;
+        };
+        /** ProjectOut */
+        ProjectOut: {
+            /** Area Id */
+            area_id: string | null;
+            /** Color */
+            color: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Deploy Url */
+            deploy_url: string | null;
+            /** Description */
+            description: string | null;
+            /**
+             * Goal Count
+             * @default 0
+             */
+            goal_count: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Minutes This Week
+             * @default 0
+             */
+            minutes_this_week: number;
+            /** Name */
+            name: string;
+            next_milestone: components["schemas"]["ProjectMilestone"] | null;
+            /** Objectives */
+            objectives: string | null;
+            /**
+             * Open Bugs
+             * @default 0
+             */
+            open_bugs: number;
+            /** Position */
+            position: string;
+            /**
+             * Progress
+             * @default 0
+             */
+            progress: number;
+            /** Repo Url */
+            repo_url: string | null;
+            status: components["schemas"]["ProjectStatus"];
+            /**
+             * Task Count
+             * @default 0
+             */
+            task_count: number;
+            /**
+             * Tasks Done
+             * @default 0
+             */
+            tasks_done: number;
+            /** Tech Stack */
+            tech_stack: string[];
+            /**
+             * Total Minutes
+             * @default 0
+             */
+            total_minutes: number;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** ProjectPatch */
+        ProjectPatch: {
+            /** Area Id */
+            area_id?: string | null;
+            /** Color */
+            color?: ("amber" | "sage" | "clay" | "slate" | "plum" | "teal") | null;
+            /** Deploy Url */
+            deploy_url?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Objectives */
+            objectives?: string | null;
+            /** Repo Url */
+            repo_url?: string | null;
+            status?: components["schemas"]["ProjectStatus"] | null;
+            /** Tech Stack */
+            tech_stack?: string[] | null;
+        };
+        /**
+         * ProjectRef
+         * @description The project a goal or task belongs to. Filled in through `ref_hooks`, since the
+         *     projects module sits above goals and tasks.
+         */
+        ProjectRef: {
+            /** Color */
+            color: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            status: components["schemas"]["ProjectStatus"];
+        };
+        /**
+         * ProjectStatus
+         * @enum {string}
+         */
+        ProjectStatus: "idea" | "active" | "paused" | "shipped" | "archived";
         /** ProposalItemOut */
         ProposalItemOut: {
             /** Accepted */
@@ -4134,12 +4458,16 @@ export interface components {
             estimated_minutes?: number | null;
             /** Goal Id */
             goal_id?: string | null;
+            /** @default task */
+            kind?: components["schemas"]["TaskKind"];
             /** Milestone Id */
             milestone_id?: string | null;
             /** Parent Task Id */
             parent_task_id?: string | null;
             /** @default medium */
             priority?: components["schemas"]["Priority"];
+            /** Project Id */
+            project_id?: string | null;
             /** Recurrence Rule */
             recurrence_rule?: string | null;
             /** @default user */
@@ -4205,6 +4533,7 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            kind: components["schemas"]["TaskKind"];
             /** Milestone Id */
             milestone_id: string | null;
             /** Milestone Title */
@@ -4225,6 +4554,9 @@ export interface components {
              */
             planned_minutes: number;
             priority: components["schemas"]["Priority"];
+            project: components["schemas"]["ProjectRef"] | null;
+            /** Project Id */
+            project_id: string | null;
             /** Recurrence Parent Id */
             recurrence_parent_id: string | null;
             /** Recurrence Rule */
@@ -4271,6 +4603,11 @@ export interface components {
              */
             updated_at: string;
         };
+        /**
+         * TaskKind
+         * @enum {string}
+         */
+        TaskKind: "task" | "bug";
         /** TaskMove */
         TaskMove: {
             /**
@@ -4327,6 +4664,7 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            kind: components["schemas"]["TaskKind"];
             /** Milestone Id */
             milestone_id: string | null;
             /** Milestone Title */
@@ -4344,6 +4682,9 @@ export interface components {
              */
             planned_minutes: number;
             priority: components["schemas"]["Priority"];
+            project: components["schemas"]["ProjectRef"] | null;
+            /** Project Id */
+            project_id: string | null;
             /** Recurrence Parent Id */
             recurrence_parent_id: string | null;
             /** Recurrence Rule */
@@ -4404,11 +4745,14 @@ export interface components {
             estimated_minutes?: number | null;
             /** Goal Id */
             goal_id?: string | null;
+            kind?: components["schemas"]["TaskKind"] | null;
             /** Milestone Id */
             milestone_id?: string | null;
             /** Parent Task Id */
             parent_task_id?: string | null;
             priority?: components["schemas"]["Priority"] | null;
+            /** Project Id */
+            project_id?: string | null;
             /** Recurrence Rule */
             recurrence_rule?: string | null;
             status?: components["schemas"]["TaskStatus"] | null;
@@ -4829,6 +5173,16 @@ export interface components {
             /** Reason */
             reason: string;
             topic: components["schemas"]["TopicRef"];
+        };
+        /** WeekMinutes */
+        WeekMinutes: {
+            /** Minutes */
+            minutes: number;
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
         };
         /** WhatIfOut */
         WhatIfOut: {
@@ -6092,6 +6446,7 @@ export interface operations {
                 parent_id?: string | null;
                 top_level?: boolean;
                 area_id?: string | null;
+                project_id?: string | null;
             };
             header?: never;
             path?: never;
@@ -7271,6 +7626,201 @@ export interface operations {
             };
         };
     };
+    list_projects_api_v1_projects_get: {
+        parameters: {
+            query?: {
+                /** @description Default: all but archived */
+                status?: components["schemas"]["ProjectStatus"][] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_project_api_v1_projects_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_project_api_v1_projects__project_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_project_api_v1_projects__project_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_project_api_v1_projects__project_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    move_project_api_v1_projects__project_id__move_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectMove"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     delete_resource_api_v1_resources__resource_id__delete: {
         parameters: {
             query?: never;
@@ -7857,6 +8407,8 @@ export interface operations {
                 milestone_id?: string | null;
                 area_id?: string | null;
                 topic_id?: string | null;
+                project_id?: string | null;
+                kind?: components["schemas"]["TaskKind"] | null;
                 /** @description Tag id */
                 tag?: string | null;
                 parent_id?: string | null;
