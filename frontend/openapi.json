@@ -3970,6 +3970,42 @@
         "title": "Page[TaskOut]",
         "type": "object"
       },
+      "PendingPlan": {
+        "description": "The proposal waiting for review, for the dashboard badge.",
+        "properties": {
+          "automatic": {
+            "title": "Automatic",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "item_count": {
+            "title": "Item Count",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "automatic",
+          "item_count",
+          "created_at"
+        ],
+        "title": "PendingPlan",
+        "type": "object"
+      },
       "PlanRequest": {
         "description": "Ask the scheduler for a plan. Nothing is written to the calendar until approval.",
         "properties": {
@@ -4400,6 +4436,55 @@
           "password"
         ],
         "title": "RegisterIn",
+        "type": "object"
+      },
+      "ReplanCheckOut": {
+        "description": "Result of a re-planning check: what was found, and the proposal it prepared (if any).\n`skipped` says why no proposal was made: `nothing_to_do`, `already_proposed` (the same\nproblems were proposed before) or `user_reviewing` (a plan you asked for is pending).",
+        "properties": {
+          "conflicts": {
+            "title": "Conflicts",
+            "type": "integer"
+          },
+          "missed": {
+            "title": "Missed",
+            "type": "integer"
+          },
+          "proposal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposal Id"
+          },
+          "skipped": {
+            "anyOf": [
+              {
+                "enum": [
+                  "nothing_to_do",
+                  "already_proposed",
+                  "user_reviewing"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skipped"
+          }
+        },
+        "required": [
+          "missed",
+          "conflicts",
+          "proposal_id",
+          "skipped"
+        ],
+        "title": "ReplanCheckOut",
         "type": "object"
       },
       "ScheduleIn": {
@@ -6164,6 +6249,16 @@
             "title": "Overdue",
             "type": "array"
           },
+          "pending_plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PendingPlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "planned_minutes": {
             "title": "Planned Minutes",
             "type": "integer"
@@ -6197,6 +6292,7 @@
           "focused_minutes",
           "active_goals",
           "needs_review",
+          "pending_plan",
           "layout"
         ],
         "title": "TodayOut",
@@ -8801,6 +8897,28 @@
           }
         },
         "summary": "Reject",
+        "tags": [
+          "planner"
+        ]
+      }
+    },
+    "/api/v1/planner/replan": {
+      "post": {
+        "description": "Run the background re-planning check now: find missed sessions and sessions that\nclash with the calendar, and prepare (never apply) a proposal for them.",
+        "operationId": "replan_now_api_v1_planner_replan_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplanCheckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Replan Now",
         "tags": [
           "planner"
         ]

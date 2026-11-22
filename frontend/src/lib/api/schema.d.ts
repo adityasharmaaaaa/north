@@ -667,6 +667,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/planner/replan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Replan Now
+         * @description Run the background re-planning check now: find missed sessions and sessions that
+         *     clash with the calendar, and prepare (never apply) a proposal for them.
+         */
+        post: operations["replan_now_api_v1_planner_replan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/planner/what-if": {
         parameters: {
             query?: never;
@@ -2112,6 +2133,28 @@ export interface components {
             next_cursor?: string | null;
         };
         /**
+         * PendingPlan
+         * @description The proposal waiting for review, for the dashboard badge.
+         */
+        PendingPlan: {
+            /** Automatic */
+            automatic: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Item Count */
+            item_count: number;
+            /** Title */
+            title: string;
+        };
+        /**
          * PlanRequest
          * @description Ask the scheduler for a plan. Nothing is written to the calendar until approval.
          */
@@ -2279,6 +2322,22 @@ export interface components {
              * @default Asia/Kolkata
              */
             timezone?: string;
+        };
+        /**
+         * ReplanCheckOut
+         * @description Result of a re-planning check: what was found, and the proposal it prepared (if any).
+         *     `skipped` says why no proposal was made: `nothing_to_do`, `already_proposed` (the same
+         *     problems were proposed before) or `user_reviewing` (a plan you asked for is pending).
+         */
+        ReplanCheckOut: {
+            /** Conflicts */
+            conflicts: number;
+            /** Missed */
+            missed: number;
+            /** Proposal Id */
+            proposal_id: string | null;
+            /** Skipped */
+            skipped: ("nothing_to_do" | "already_proposed" | "user_reviewing") | null;
         };
         /** ScheduleIn */
         ScheduleIn: {
@@ -2802,6 +2861,7 @@ export interface components {
             now: string;
             /** Overdue */
             overdue: components["schemas"]["TaskOut"][];
+            pending_plan: components["schemas"]["PendingPlan"] | null;
             /** Planned Minutes */
             planned_minutes: number;
             progress: components["schemas"]["DayProgress"];
@@ -4510,6 +4570,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replan_now_api_v1_planner_replan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReplanCheckOut"];
                 };
             };
         };
