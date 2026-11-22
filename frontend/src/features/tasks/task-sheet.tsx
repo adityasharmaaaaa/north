@@ -129,6 +129,17 @@ export function TaskSheet({
               )}
             </Meta>
             <Meta label="Milestone">{task.milestone_title ?? "—"}</Meta>
+            {task.topic ? (
+              <Meta label="Topic">
+                <Link
+                  className="text-accent hover:underline"
+                  href={`/learning/${task.topic.subject_id}?topic=${task.topic.id}`}
+                >
+                  {task.topic.title}
+                </Link>
+                <span className="text-muted"> · {task.topic.subject_name}</span>
+              </Meta>
+            ) : null}
             <Meta label="Due">{task.due_at ? fmtDue(task.due_at, tz, task.due_all_day) : "—"}</Meta>
             <Meta label="Estimate">{task.estimated_minutes ? minutesLabel(task.estimated_minutes) : "—"}</Meta>
             <Meta label="Planned">{minutesLabel(task.planned_minutes)}</Meta>

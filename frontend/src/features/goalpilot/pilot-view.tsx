@@ -1,8 +1,8 @@
 "use client";
 
-import { ArrowRight, Check, HelpCircle, Info, Plus, Sparkles, Trash2, Wand2 } from "lucide-react";
+import { ArrowRight, Check, GraduationCap, HelpCircle, Info, Plus, Sparkles, Trash2, Wand2 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { EmptyState, ErrorNote, PageHeader, Skeleton } from "@/components/ui/feedback";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
+import { useSubject, useSubjects } from "@/features/learning/api";
 import { HORIZONS, PRIORITIES } from "@/features/shared/options";
 import { ApiError, errorMessage } from "@/lib/api/client";
 import { fmtRelative } from "@/lib/time";
@@ -44,6 +45,8 @@ export function PilotView() {
   const m = useDraftMutations();
   const [prompt, setPrompt] = useState("");
   const [details, setDetails] = useState("");
+  const subjects = useSubjects();
+  const [subjectId, setSubjectId] = useState(useSearchParams().get("subject") ?? "");
   const [selected, setSelected] = useState<string | null>(null);
   const detailsRef = useRef<HTMLTextAreaElement>(null);
   const pendingId = drafts.data?.find((d) => d.status === "pending")?.id;
@@ -55,7 +58,7 @@ export function PilotView() {
     e.preventDefault();
     if (prompt.trim().length < 3) return;
     m.decompose.mutate(
-      { prompt: prompt.trim(), details: details.trim() || undefined },
+      { prompt: prompt.trim(), details: details.trim() || undefined, subject_id: subjectId || undefined },
       {
         onSuccess: (d) => setSelected(d.id),
         onError: (err) => toast.error(errorMessage(err)),
@@ -130,6 +133,22 @@ export function PilotView() {
                 maxLength={2000}
               />
             </Field>
+            {subjects.data?.length ? (
+              <Field
+                id="pilot-subject"
+                label="Plan around a subject (optional)"
+                hint="GoalPilot reads its topics, prerequisites and confidence, and links each study task to its topic."
+              >
+                <Select id="pilot-subject" value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
+                  <option value="">No subject</option>
+                  {subjects.data.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name} ({s.topics.completed}/{s.topics.total} topics done)
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            ) : null}
             <div className="flex flex-wrap items-center justify-end gap-3">
               {m.decompose.isPending ? (
                 <span className="mr-auto text-xs text-muted" role="status">
@@ -205,6 +224,8 @@ function DraftEditor({ draft, onRedraft }: { draft: Draft; onRedraft: (d: Draft)
   const pending = draft.status === "pending";
   const problems = planProblems(plan);
   const titleOf = new Map(plan.milestones.flatMap((ms) => ms.tasks.map((t) => [t.key, t.title] as const)));
+  const subject = useSubject(plan.subject_id ?? "");
+  const topicTitle = new Map((subject.data?.topic_list ?? []).map((t) => [t.id, t.title] as const));
 
   const edit = (next: Plan) => {
     setPlan(next);
@@ -384,6 +405,11 @@ function DraftEditor({ draft, onRedraft }: { draft: Draft; onRedraft: (d: Draft)
                         onChange={(e) => edit(updateTask(plan, mi, ti, { title: e.target.value }))}
                         className="h-8 border-transparent bg-transparent hover:border-border focus:bg-surface"
                       />
+                      {t.topic_id && topicTitle.get(t.topic_id) ? (
+                        <p className="flex items-center gap-1 truncate px-3 text-xs text-accent">
+                          <GraduationCap className="size-3" aria-hidden /> {topicTitle.get(t.topic_id)}
+                        </p>
+                      ) : null}
                       {t.depends_on.length > 0 ? (
                         <p className="truncate px-3 text-xs text-muted">
                           After: {t.depends_on.map((k) => titleOf.get(k) ?? k).join(", ")}

@@ -17,7 +17,11 @@ import {
 } from "@/features/goalpilot/plan-edit";
 import { PilotView } from "@/features/goalpilot/pilot-view";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/goals/pilot" }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
+  usePathname: () => "/goals/pilot",
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 const task = (key: string, title: string, minutes: number, deps: string[] = []) => ({
   key,
@@ -28,6 +32,7 @@ const task = (key: string, title: string, minutes: number, deps: string[] = []) 
   difficulty: null,
   energy: null,
   depends_on: deps,
+  topic_id: null,
 });
 
 const plan = (): Plan => ({
@@ -39,6 +44,7 @@ const plan = (): Plan => ({
   target_date: "2026-12-21",
   assumptions: ["You know basic SQL."],
   questions: ["How many hours a day can you give this?"],
+  subject_id: null,
   milestones: [
     {
       title: "Fundamentals",

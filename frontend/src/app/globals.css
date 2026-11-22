@@ -23,6 +23,13 @@
   --danger-soft: oklch(0.945 0.03 30);
   --ring: oklch(0.55 0.09 70);
   --radius: 0.5rem;
+  /* Subject colours (Learning OS): muted, warm-leaning, distinct at a glance. */
+  --subject-amber: oklch(0.62 0.12 70);
+  --subject-sage: oklch(0.58 0.07 150);
+  --subject-clay: oklch(0.56 0.11 40);
+  --subject-slate: oklch(0.52 0.04 250);
+  --subject-plum: oklch(0.5 0.08 340);
+  --subject-teal: oklch(0.55 0.07 195);
 }
 
 .dark {
@@ -42,6 +49,12 @@
   --danger: oklch(0.71 0.15 28);
   --danger-soft: oklch(0.3 0.055 28);
   --ring: oklch(0.78 0.08 82);
+  --subject-amber: oklch(0.78 0.11 78);
+  --subject-sage: oklch(0.74 0.07 150);
+  --subject-clay: oklch(0.72 0.1 42);
+  --subject-slate: oklch(0.72 0.04 250);
+  --subject-plum: oklch(0.7 0.08 340);
+  --subject-teal: oklch(0.74 0.07 195);
 }
 
 @theme inline {
@@ -61,6 +74,12 @@
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-ring: var(--ring);
+  --color-subject-amber: var(--subject-amber);
+  --color-subject-sage: var(--subject-sage);
+  --color-subject-clay: var(--subject-clay);
+  --color-subject-slate: var(--subject-slate);
+  --color-subject-plum: var(--subject-plum);
+  --color-subject-teal: var(--subject-teal);
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) + 0.25rem);
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -148,4 +167,24 @@ body {
     flex-direction: column;
     gap: 0.5rem;
   }
+}
+
+/* Toasts use the app's tokens, not sonner's built-in palette (which fails contrast).
+ * `html` raises specificity above the styles sonner injects at runtime. */
+html [data-sonner-toaster][data-sonner-theme] {
+  --normal-bg: var(--surface);
+  --normal-border: var(--border);
+  --normal-text: var(--text);
+  --success-bg: var(--success-soft);
+  --success-border: var(--success);
+  --success-text: var(--text);
+  --info-bg: var(--accent-soft);
+  --info-border: var(--accent);
+  --info-text: var(--text);
+  --warning-bg: var(--warning-soft);
+  --warning-border: var(--warning);
+  --warning-text: var(--text);
+  --error-bg: var(--danger-soft);
+  --error-border: var(--danger);
+  --error-text: var(--text);
 }

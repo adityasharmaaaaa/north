@@ -64,6 +64,7 @@ export function addTask(plan: Plan, mi: number, title = "New task"): Plan {
     difficulty: null,
     energy: null,
     depends_on: [],
+    topic_id: null,
   };
   const m = plan.milestones[mi]!;
   return updateMilestone(plan, mi, { tasks: [...m.tasks, task] });

@@ -11,6 +11,7 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { EmptyState, ErrorNote, PageHeader, Skeleton } from "@/components/ui/feedback";
 import { Field, Input, Select } from "@/components/ui/input";
 import { ProgressBar } from "@/components/ui/progress";
+import { TopicSelect } from "@/features/learning/topic-select";
 import { useSettings, useTimezone } from "@/features/me/api";
 import { useTasks } from "@/features/tasks/api";
 import { errorMessage } from "@/lib/api/client";
@@ -89,6 +90,8 @@ function StartTimer() {
   const [mode, setMode] = useState<FocusMode>("pomodoro");
   const [minutes, setMinutes] = useState(45);
   const [taskId, setTaskId] = useState(params.get("task") ?? "");
+  // Ad-hoc study of a topic, only without a task (a task carries its own topic).
+  const [topicId, setTopicId] = useState(params.get("topic") ?? "");
   const work = pomodoroConfig(settings).work;
 
   const start = () =>
@@ -96,6 +99,7 @@ function StartTimer() {
       {
         mode,
         task_id: taskId || null,
+        topic_id: taskId ? null : topicId || null,
         target_minutes: mode === "countdown" ? minutes : null,
       },
       { onError: (e) => toast.error(errorMessage(e)) },
@@ -141,6 +145,11 @@ function StartTimer() {
               ))}
             </Select>
           </Field>
+          {!taskId ? (
+            <Field id="focus-topic" label="Studying" className="min-w-0 flex-1 sm:min-w-56">
+              <TopicSelect id="focus-topic" value={topicId} onChange={setTopicId} emptyLabel="No topic" />
+            </Field>
+          ) : null}
           {mode === "countdown" ? (
             <Field id="focus-minutes" label="Minutes" className="w-28">
               <Input
@@ -182,7 +191,8 @@ function RunningTimer({ session }: { session: FocusSession }) {
       <CardBody className="flex flex-col items-center gap-5 py-8 text-center">
         <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-muted">
           <Badge tone={paused ? "neutral" : "accent"}>{view.label}</Badge>
-          <span>{session.task?.title ?? "Free focus"}</span>
+          <span>{session.task?.title ?? session.topic?.title ?? "Free focus"}</span>
+          {session.topic && session.task ? <span>· {session.topic.title}</span> : null}
           {session.goal ? <span>· {session.goal.title}</span> : null}
         </div>
         <p
@@ -343,7 +353,7 @@ function History() {
                   ) : null}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">{s.task?.title ?? "Free focus"}</p>
+                  <p className="truncate font-medium">{s.task?.title ?? s.topic?.title ?? "Free focus"}</p>
                   {s.work_done ? <p className="line-clamp-2 text-xs text-muted">{s.work_done}</p> : null}
                   <Meta session={s} />
                 </div>
@@ -359,6 +369,7 @@ function History() {
 
 function Meta({ session: s }: { session: FocusSession }) {
   const bits: ReactNode[] = [];
+  if (s.topic && s.task) bits.push(s.topic.title);
   if (s.focus_rating !== null && s.focus_rating !== undefined) bits.push(`Focus ${s.focus_rating}/10`);
   if (s.distractions) bits.push(`${s.distractions} distraction${s.distractions === 1 ? "" : "s"}`);
   if (s.status === "partial") bits.push("Partial");

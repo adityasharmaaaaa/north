@@ -63,5 +63,31 @@ for (const scheme of ["light", "dark"] as const) {
     await audit(page, `${scheme} /focus reflection`);
     await page.getByRole("button", { name: "Save session" }).click();
     await expect(page.getByRole("button", { name: "Start focusing" })).toBeVisible();
+
+    // Learning OS: the empty home, then a subject's topics, topic sheet, graph and resources.
+    await page.goto("/learning");
+    await expect(page.getByText("No subjects yet")).toBeVisible();
+    await audit(page, `${scheme} /learning empty`);
+    await page.getByRole("button", { name: "New subject" }).click();
+    await page.getByRole("dialog").getByLabel("Name").fill("Probability");
+    await page.getByRole("button", { name: "Create subject" }).click();
+    await page.getByRole("link", { name: /Probability/ }).click();
+    for (const title of ["Random variables", "Expectation"]) {
+      await page.getByLabel("New topic").fill(title);
+      await page.getByLabel("New topic").press("Enter");
+      await expect(page.getByRole("button", { name: title, exact: true })).toBeVisible();
+    }
+    await audit(page, `${scheme} /learning/[subject] topics`);
+    await page.getByRole("button", { name: "Expectation", exact: true }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await audit(page, `${scheme} /learning topic sheet`);
+    await page.keyboard.press("Escape");
+    await page.getByRole("tab", { name: "Dependency graph" }).click();
+    await audit(page, `${scheme} /learning/[subject] graph`);
+    await page.getByRole("tab", { name: /Resources/ }).click();
+    await audit(page, `${scheme} /learning/[subject] resources`);
+    await page.goto("/learning");
+    await expect(page.getByRole("link", { name: /Probability/ })).toBeVisible();
+    await audit(page, `${scheme} /learning`);
   });
 }

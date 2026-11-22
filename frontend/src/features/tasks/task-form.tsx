@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { useGoal, useGoals } from "@/features/goals/api";
+import { TopicSelect } from "@/features/learning/topic-select";
 import { useAreas, useTags, useTimezone } from "@/features/me/api";
 import { PRIORITIES, TASK_STATUSES } from "@/features/shared/options";
 import { RecurrenceField } from "@/features/shared/recurrence-field";
@@ -19,6 +20,7 @@ export interface TaskDefaults {
   goal_id?: string | null;
   milestone_id?: string | null;
   parent_task_id?: string | null;
+  topic_id?: string | null;
   status?: S["TaskStatus"];
 }
 
@@ -30,6 +32,7 @@ type Draft = {
   goal_id: string;
   milestone_id: string;
   area_id: string;
+  topic_id: string;
   due_date: string;
   due_time: string;
   due_all_day: boolean;
@@ -51,6 +54,7 @@ function initial(task: S["TaskOut"] | undefined, defaults: TaskDefaults, tz: str
     goal_id: task?.goal_id ?? defaults.goal_id ?? "",
     milestone_id: task?.milestone_id ?? defaults.milestone_id ?? "",
     area_id: task?.area_id ?? "",
+    topic_id: task?.topic_id ?? defaults.topic_id ?? "",
     due_date: due.slice(0, 10),
     due_time: task?.due_all_day ? "" : due.slice(11, 16),
     due_all_day: task?.due_all_day ?? false,
@@ -127,6 +131,7 @@ function TaskForm({
       goal_id: d.goal_id || null,
       milestone_id: d.milestone_id || null,
       area_id: d.area_id || null,
+      topic_id: d.topic_id || null,
       due_at: dueAt(),
       due_all_day: allDay,
       estimated_minutes: d.estimated_minutes ? Number(d.estimated_minutes) : null,
@@ -253,6 +258,9 @@ function TaskForm({
           <option value="medium">Medium</option>
           <option value="high">High</option>
         </Select>
+      </Field>
+      <Field id="t-topic" label="Learning topic">
+        <TopicSelect id="t-topic" value={d.topic_id} onChange={(v) => set("topic_id", v)} />
       </Field>
       <Field id="t-area" label="Area">
         <Select id="t-area" value={d.area_id} onChange={(e) => set("area_id", e.target.value)}>
