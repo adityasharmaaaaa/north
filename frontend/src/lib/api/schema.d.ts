@@ -230,6 +230,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/goalpilot/commands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Command
+         * @description Read a natural-language scheduling command. A change becomes a pending planner
+         *     proposal (approve it there); a what-if question is simulated and nothing is stored.
+         */
+        post: operations["command_api_v1_goalpilot_commands_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/goalpilot/drafts": {
         parameters: {
             query?: never;
@@ -535,6 +556,27 @@ export interface paths {
         patch: operations["patch_milestone_api_v1_milestones__milestone_id__patch"];
         trace?: never;
     };
+    "/api/v1/planner/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Propose Changes
+         * @description Turn structured schedule changes (keep days free, move sessions, add time, limit a
+         *     goal's load, finish a goal earlier) into a pending proposal.
+         */
+        post: operations["propose_changes_api_v1_planner_changes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/planner/proposals": {
         parameters: {
             query?: never;
@@ -619,6 +661,26 @@ export interface paths {
         put?: never;
         /** Reject */
         post: operations["reject_api_v1_planner_proposals__proposal_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planner/what-if": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * What If
+         * @description Simulate a hypothetical against today's plan. Nothing is stored.
+         */
+        post: operations["what_if_api_v1_planner_what_if_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -872,6 +934,29 @@ export interface components {
          * @enum {string}
          */
         Actor: "user" | "ai" | "system";
+        /**
+         * AddTime
+         * @description Give a goal (or some tasks) `minutes_per_day` on each listed date.
+         */
+        AddTime: {
+            /** Dates */
+            dates: string[];
+            /** End Time */
+            end_time?: string | null;
+            /** Goal Id */
+            goal_id?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "add_time";
+            /** Minutes Per Day */
+            minutes_per_day: number;
+            /** Start Time */
+            start_time?: string | null;
+            /** Task Ids */
+            task_ids?: string[] | null;
+        };
         /** AiStatus */
         AiStatus: {
             /** Configured */
@@ -991,6 +1076,51 @@ export interface components {
              * @description 0 = Monday … 6 = Sunday
              */
             weekday: number;
+        };
+        /** ChangeRequest */
+        ChangeRequest: {
+            /** Changes */
+            changes: (components["schemas"]["KeepFree"] | components["schemas"]["MoveSessions"] | components["schemas"]["AddTime"] | components["schemas"]["LimitLoad"] | components["schemas"]["FinishEarlier"])[];
+            /**
+             * Days
+             * @default 14
+             */
+            days?: number;
+            /** Title */
+            title?: string | null;
+        };
+        /**
+         * CommandOut
+         * @description The planner's reading of a command. A change becomes a pending proposal (approve it
+         *     on the planner); a what-if comes back as a simulation and is never stored.
+         */
+        CommandOut: {
+            /**
+             * Intent
+             * @enum {string}
+             */
+            intent: "change" | "what_if" | "unsupported";
+            /**
+             * Notes
+             * @default []
+             */
+            notes: string[];
+            /** Proposal Id */
+            proposal_id: string | null;
+            /** Summary */
+            summary: string;
+            what_if: components["schemas"]["WhatIfOut"] | null;
+            what_if_request: components["schemas"]["WhatIfRequest-Output"] | null;
+        };
+        /** CommandRequest */
+        CommandRequest: {
+            /**
+             * Days
+             * @default 14
+             */
+            days?: number;
+            /** Text */
+            text: string;
         };
         /** DayProgress */
         DayProgress: {
@@ -1330,6 +1460,22 @@ export interface components {
          * @enum {string}
          */
         EventSource: "user" | "goalpilot" | "import";
+        /** ExtraOutlook */
+        ExtraOutlook: {
+            /** Label */
+            label: string;
+            /** Placed Minutes */
+            placed_minutes: number;
+            /** Requested Minutes */
+            requested_minutes: number;
+        };
+        /** ExtraWork */
+        ExtraWork: {
+            /** Label */
+            label: string;
+            /** Minutes Per Week */
+            minutes_per_week: number;
+        };
         /**
          * FeedItem
          * @description One item in the unified calendar feed. `virtual` items (task due dates) are not
@@ -1406,6 +1552,24 @@ export interface components {
              * @default false
              */
             virtual: boolean;
+        };
+        /**
+         * FinishEarlier
+         * @description Aim to finish a goal `days` earlier than its target date (or its tasks' deadlines).
+         */
+        FinishEarlier: {
+            /** Days */
+            days: number;
+            /**
+             * Goal Id
+             * Format: uuid
+             */
+            goal_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "finish_earlier";
         };
         /**
          * Flexibility
@@ -1642,6 +1806,24 @@ export interface components {
              */
             updated_at: string;
         };
+        /** GoalOutlook */
+        GoalOutlook: {
+            /** Finish At */
+            finish_at: string | null;
+            goal: components["schemas"]["GoalRef"];
+            /** Late Tasks */
+            late_tasks: number;
+            /** On Track */
+            on_track: boolean | null;
+            /** Placed Minutes */
+            placed_minutes: number;
+            /** Remaining Minutes */
+            remaining_minutes: number;
+            /** Target Date */
+            target_date: string | null;
+            /** Unplaced Minutes */
+            unplaced_minutes: number;
+        };
         /** GoalPatch */
         GoalPatch: {
             /** Area Id */
@@ -1689,6 +1871,14 @@ export interface components {
          * @enum {string}
          */
         GoalStatus: "draft" | "active" | "paused" | "completed" | "abandoned";
+        /** GoalTime */
+        GoalTime: {
+            goal: components["schemas"]["GoalRef"];
+            /** Logged Minutes */
+            logged_minutes: number;
+            /** Planned Minutes */
+            planned_minutes: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1698,7 +1888,7 @@ export interface components {
          * ItemAction
          * @enum {string}
          */
-        ItemAction: "create" | "mark_missed";
+        ItemAction: "create" | "mark_missed" | "move";
         /**
          * ItemsPatch
          * @description Untick (or re-tick) items before approving.
@@ -1709,6 +1899,24 @@ export interface components {
                 [key: string]: boolean;
             };
         };
+        /**
+         * KeepFree
+         * @description Keep these days (or part of them) free: nothing new goes there, and planned sessions
+         *     already there are moved elsewhere.
+         */
+        KeepFree: {
+            /** Dates */
+            dates: string[];
+            /** End Time */
+            end_time?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "keep_free";
+            /** Start Time */
+            start_time?: string | null;
+        };
         /** Layout */
         "Layout-Input": {
             /** Widgets */
@@ -1718,6 +1926,27 @@ export interface components {
         "Layout-Output": {
             /** Widgets */
             widgets: components["schemas"]["Widget-Output"][];
+        };
+        /**
+         * LimitLoad
+         * @description At most `max_minutes_per_day` of a goal's work on the listed dates; the excess is
+         *     moved to other days.
+         */
+        LimitLoad: {
+            /** Dates */
+            dates: string[];
+            /**
+             * Goal Id
+             * Format: uuid
+             */
+            goal_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "limit_load";
+            /** Max Minutes Per Day */
+            max_minutes_per_day: number;
         };
         /** LogIn */
         LogIn: {
@@ -1830,6 +2059,44 @@ export interface components {
          * @enum {string}
          */
         MilestoneStatus: "pending" | "in_progress" | "completed" | "skipped";
+        /**
+         * MoveSessions
+         * @description Move specific planned sessions to another day (and optionally time range).
+         */
+        MoveSessions: {
+            /** End Time */
+            end_time?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "move_sessions";
+            /** Session Ids */
+            session_ids: string[];
+            /** Start Time */
+            start_time?: string | null;
+            /**
+             * To Date
+             * Format: date
+             */
+            to_date: string;
+        };
+        /** Outlook */
+        Outlook: {
+            /**
+             * Extra
+             * @default []
+             */
+            extra: components["schemas"]["ExtraOutlook"][];
+            /** Free Minutes */
+            free_minutes: number;
+            /** Goals */
+            goals: components["schemas"]["GoalOutlook"][];
+            /** Placed Minutes */
+            placed_minutes: number;
+            /** Unplaced Minutes */
+            unplaced_minutes: number;
+        };
         /** Page[ActivityOut] */
         Page_ActivityOut_: {
             /** Items */
@@ -1900,6 +2167,10 @@ export interface components {
             created_session_id: string | null;
             /** End At */
             end_at: string | null;
+            /** From End At */
+            from_end_at: string | null;
+            /** From Start At */
+            from_start_at: string | null;
             goal: components["schemas"]["GoalRef"] | null;
             /**
              * Id
@@ -2583,6 +2854,71 @@ export interface components {
             /** Task Id */
             task_id: string | null;
         };
+        /** WhatIfOut */
+        WhatIfOut: {
+            /** Additional Minutes Needed */
+            additional_minutes_needed: number;
+            baseline: components["schemas"]["Outlook"];
+            scenario: components["schemas"]["Outlook"] | null;
+            /** Time By Goal */
+            time_by_goal: components["schemas"]["GoalTime"][];
+            /**
+             * Window End
+             * Format: date-time
+             */
+            window_end: string;
+            /**
+             * Window Start
+             * Format: date-time
+             */
+            window_start: string;
+        };
+        /**
+         * WhatIfRequest
+         * @description A hypothetical: run the planner with these changes and compare with today's reality.
+         *     Nothing is stored.
+         */
+        "WhatIfRequest-Input": {
+            /**
+             * Days
+             * @default 14
+             */
+            days?: number;
+            /** Days Off */
+            days_off?: string[];
+            /** Extra Work */
+            extra_work?: components["schemas"]["ExtraWork"][];
+            /**
+             * Finish Earlier Days
+             * @default 0
+             */
+            finish_earlier_days?: number;
+            /** Goal Ids */
+            goal_ids?: string[] | null;
+        };
+        /**
+         * WhatIfRequest
+         * @description A hypothetical: run the planner with these changes and compare with today's reality.
+         *     Nothing is stored.
+         */
+        "WhatIfRequest-Output": {
+            /**
+             * Days
+             * @default 14
+             */
+            days: number;
+            /** Days Off */
+            days_off: string[];
+            /** Extra Work */
+            extra_work: components["schemas"]["ExtraWork"][];
+            /**
+             * Finish Earlier Days
+             * @default 0
+             */
+            finish_earlier_days: number;
+            /** Goal Ids */
+            goal_ids: string[] | null;
+        };
         /** Widget */
         "Widget-Input": {
             /**
@@ -3157,6 +3493,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TodayOut"];
+                };
+            };
+        };
+    };
+    command_api_v1_goalpilot_commands_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommandRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -3920,6 +4289,39 @@ export interface operations {
             };
         };
     };
+    propose_changes_api_v1_planner_changes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_proposals_api_v1_planner_proposals_get: {
         parameters: {
             query?: {
@@ -4099,6 +4501,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProposalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    what_if_api_v1_planner_what_if_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WhatIfRequest-Input"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatIfOut"];
                 };
             };
             /** @description Validation Error */

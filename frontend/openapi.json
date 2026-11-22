@@ -72,6 +72,91 @@
         "title": "Actor",
         "type": "string"
       },
+      "AddTime": {
+        "description": "Give a goal (or some tasks) `minutes_per_day` on each listed date.",
+        "properties": {
+          "dates": {
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "maxItems": 28,
+            "minItems": 1,
+            "title": "Dates",
+            "type": "array"
+          },
+          "end_time": {
+            "anyOf": [
+              {
+                "format": "time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Time"
+          },
+          "goal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal Id"
+          },
+          "kind": {
+            "const": "add_time",
+            "default": "add_time",
+            "title": "Kind",
+            "type": "string"
+          },
+          "minutes_per_day": {
+            "maximum": 720.0,
+            "minimum": 15.0,
+            "title": "Minutes Per Day",
+            "type": "integer"
+          },
+          "start_time": {
+            "anyOf": [
+              {
+                "format": "time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Time"
+          },
+          "task_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Task Ids"
+          }
+        },
+        "required": [
+          "minutes_per_day",
+          "dates"
+        ],
+        "title": "AddTime",
+        "type": "object"
+      },
       "AiStatus": {
         "properties": {
           "configured": {
@@ -373,6 +458,159 @@
           "id"
         ],
         "title": "AvailabilityWindowOut",
+        "type": "object"
+      },
+      "ChangeRequest": {
+        "properties": {
+          "changes": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "add_time": "#/components/schemas/AddTime",
+                  "finish_earlier": "#/components/schemas/FinishEarlier",
+                  "keep_free": "#/components/schemas/KeepFree",
+                  "limit_load": "#/components/schemas/LimitLoad",
+                  "move_sessions": "#/components/schemas/MoveSessions"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/KeepFree"
+                },
+                {
+                  "$ref": "#/components/schemas/MoveSessions"
+                },
+                {
+                  "$ref": "#/components/schemas/AddTime"
+                },
+                {
+                  "$ref": "#/components/schemas/LimitLoad"
+                },
+                {
+                  "$ref": "#/components/schemas/FinishEarlier"
+                }
+              ]
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Changes",
+            "type": "array"
+          },
+          "days": {
+            "default": 14,
+            "maximum": 28.0,
+            "minimum": 1.0,
+            "title": "Days",
+            "type": "integer"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "changes"
+        ],
+        "title": "ChangeRequest",
+        "type": "object"
+      },
+      "CommandOut": {
+        "description": "The planner's reading of a command. A change becomes a pending proposal (approve it\non the planner); a what-if comes back as a simulation and is never stored.",
+        "properties": {
+          "intent": {
+            "enum": [
+              "change",
+              "what_if",
+              "unsupported"
+            ],
+            "title": "Intent",
+            "type": "string"
+          },
+          "notes": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "proposal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposal Id"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "what_if": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WhatIfOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "what_if_request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WhatIfRequest-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "intent",
+          "summary",
+          "notes",
+          "proposal_id",
+          "what_if_request",
+          "what_if"
+        ],
+        "title": "CommandOut",
+        "type": "object"
+      },
+      "CommandRequest": {
+        "properties": {
+          "days": {
+            "default": 14,
+            "maximum": 28.0,
+            "minimum": 1.0,
+            "title": "Days",
+            "type": "integer"
+          },
+          "text": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "CommandRequest",
         "type": "object"
       },
       "DayProgress": {
@@ -1612,6 +1850,51 @@
         "title": "EventSource",
         "type": "string"
       },
+      "ExtraOutlook": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "placed_minutes": {
+            "title": "Placed Minutes",
+            "type": "integer"
+          },
+          "requested_minutes": {
+            "title": "Requested Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "requested_minutes",
+          "placed_minutes"
+        ],
+        "title": "ExtraOutlook",
+        "type": "object"
+      },
+      "ExtraWork": {
+        "properties": {
+          "label": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "minutes_per_week": {
+            "maximum": 3600.0,
+            "minimum": 15.0,
+            "title": "Minutes Per Week",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "minutes_per_week"
+        ],
+        "title": "ExtraWork",
+        "type": "object"
+      },
       "FeedItem": {
         "description": "One item in the unified calendar feed. `virtual` items (task due dates) are not\ncalendar events and cannot be moved on the calendar (invariant 3).",
         "properties": {
@@ -1889,6 +2172,34 @@
           "overdue"
         ],
         "title": "FeedItem",
+        "type": "object"
+      },
+      "FinishEarlier": {
+        "description": "Aim to finish a goal `days` earlier than its target date (or its tasks' deadlines).",
+        "properties": {
+          "days": {
+            "maximum": 90.0,
+            "minimum": 1.0,
+            "title": "Days",
+            "type": "integer"
+          },
+          "goal_id": {
+            "format": "uuid",
+            "title": "Goal Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "finish_earlier",
+            "default": "finish_earlier",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "goal_id",
+          "days"
+        ],
+        "title": "FinishEarlier",
         "type": "object"
       },
       "Flexibility": {
@@ -2677,6 +2988,76 @@
         "title": "GoalOut",
         "type": "object"
       },
+      "GoalOutlook": {
+        "properties": {
+          "finish_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finish At"
+          },
+          "goal": {
+            "$ref": "#/components/schemas/GoalRef"
+          },
+          "late_tasks": {
+            "title": "Late Tasks",
+            "type": "integer"
+          },
+          "on_track": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Track"
+          },
+          "placed_minutes": {
+            "title": "Placed Minutes",
+            "type": "integer"
+          },
+          "remaining_minutes": {
+            "title": "Remaining Minutes",
+            "type": "integer"
+          },
+          "target_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Date"
+          },
+          "unplaced_minutes": {
+            "title": "Unplaced Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "goal",
+          "target_date",
+          "remaining_minutes",
+          "placed_minutes",
+          "unplaced_minutes",
+          "finish_at",
+          "on_track",
+          "late_tasks"
+        ],
+        "title": "GoalOutlook",
+        "type": "object"
+      },
       "GoalPatch": {
         "properties": {
           "area_id": {
@@ -2909,6 +3290,28 @@
         "title": "GoalStatus",
         "type": "string"
       },
+      "GoalTime": {
+        "properties": {
+          "goal": {
+            "$ref": "#/components/schemas/GoalRef"
+          },
+          "logged_minutes": {
+            "title": "Logged Minutes",
+            "type": "integer"
+          },
+          "planned_minutes": {
+            "title": "Planned Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "goal",
+          "logged_minutes",
+          "planned_minutes"
+        ],
+        "title": "GoalTime",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -2925,7 +3328,8 @@
       "ItemAction": {
         "enum": [
           "create",
-          "mark_missed"
+          "mark_missed",
+          "move"
         ],
         "title": "ItemAction",
         "type": "string"
@@ -2948,6 +3352,56 @@
           "accepted"
         ],
         "title": "ItemsPatch",
+        "type": "object"
+      },
+      "KeepFree": {
+        "description": "Keep these days (or part of them) free: nothing new goes there, and planned sessions\nalready there are moved elsewhere.",
+        "properties": {
+          "dates": {
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "maxItems": 28,
+            "minItems": 1,
+            "title": "Dates",
+            "type": "array"
+          },
+          "end_time": {
+            "anyOf": [
+              {
+                "format": "time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Time"
+          },
+          "kind": {
+            "const": "keep_free",
+            "default": "keep_free",
+            "title": "Kind",
+            "type": "string"
+          },
+          "start_time": {
+            "anyOf": [
+              {
+                "format": "time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Time"
+          }
+        },
+        "required": [
+          "dates"
+        ],
+        "title": "KeepFree",
         "type": "object"
       },
       "Layout-Input": {
@@ -2982,6 +3436,45 @@
           "widgets"
         ],
         "title": "Layout",
+        "type": "object"
+      },
+      "LimitLoad": {
+        "description": "At most `max_minutes_per_day` of a goal's work on the listed dates; the excess is\nmoved to other days.",
+        "properties": {
+          "dates": {
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "maxItems": 28,
+            "minItems": 1,
+            "title": "Dates",
+            "type": "array"
+          },
+          "goal_id": {
+            "format": "uuid",
+            "title": "Goal Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "limit_load",
+            "default": "limit_load",
+            "title": "Kind",
+            "type": "string"
+          },
+          "max_minutes_per_day": {
+            "maximum": 720.0,
+            "minimum": 0.0,
+            "title": "Max Minutes Per Day",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "goal_id",
+          "max_minutes_per_day",
+          "dates"
+        ],
+        "title": "LimitLoad",
         "type": "object"
       },
       "LogIn": {
@@ -3327,6 +3820,102 @@
         "title": "MilestoneStatus",
         "type": "string"
       },
+      "MoveSessions": {
+        "description": "Move specific planned sessions to another day (and optionally time range).",
+        "properties": {
+          "end_time": {
+            "anyOf": [
+              {
+                "format": "time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Time"
+          },
+          "kind": {
+            "const": "move_sessions",
+            "default": "move_sessions",
+            "title": "Kind",
+            "type": "string"
+          },
+          "session_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Session Ids",
+            "type": "array"
+          },
+          "start_time": {
+            "anyOf": [
+              {
+                "format": "time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Time"
+          },
+          "to_date": {
+            "format": "date",
+            "title": "To Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_ids",
+          "to_date"
+        ],
+        "title": "MoveSessions",
+        "type": "object"
+      },
+      "Outlook": {
+        "properties": {
+          "extra": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ExtraOutlook"
+            },
+            "title": "Extra",
+            "type": "array"
+          },
+          "free_minutes": {
+            "title": "Free Minutes",
+            "type": "integer"
+          },
+          "goals": {
+            "items": {
+              "$ref": "#/components/schemas/GoalOutlook"
+            },
+            "title": "Goals",
+            "type": "array"
+          },
+          "placed_minutes": {
+            "title": "Placed Minutes",
+            "type": "integer"
+          },
+          "unplaced_minutes": {
+            "title": "Unplaced Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "placed_minutes",
+          "unplaced_minutes",
+          "free_minutes",
+          "goals",
+          "extra"
+        ],
+        "title": "Outlook",
+        "type": "object"
+      },
       "Page_ActivityOut_": {
         "properties": {
           "items": {
@@ -3523,6 +4112,30 @@
             ],
             "title": "End At"
           },
+          "from_end_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From End At"
+          },
+          "from_start_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Start At"
+          },
           "goal": {
             "anyOf": [
               {
@@ -3601,6 +4214,8 @@
           "session_id",
           "start_at",
           "end_at",
+          "from_start_at",
+          "from_end_at",
           "reason",
           "accepted",
           "created_session_id",
@@ -5694,6 +6309,169 @@
         "title": "Warning_",
         "type": "object"
       },
+      "WhatIfOut": {
+        "properties": {
+          "additional_minutes_needed": {
+            "title": "Additional Minutes Needed",
+            "type": "integer"
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/Outlook"
+          },
+          "scenario": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Outlook"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "time_by_goal": {
+            "items": {
+              "$ref": "#/components/schemas/GoalTime"
+            },
+            "title": "Time By Goal",
+            "type": "array"
+          },
+          "window_end": {
+            "format": "date-time",
+            "title": "Window End",
+            "type": "string"
+          },
+          "window_start": {
+            "format": "date-time",
+            "title": "Window Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "window_start",
+          "window_end",
+          "baseline",
+          "scenario",
+          "additional_minutes_needed",
+          "time_by_goal"
+        ],
+        "title": "WhatIfOut",
+        "type": "object"
+      },
+      "WhatIfRequest-Input": {
+        "description": "A hypothetical: run the planner with these changes and compare with today's reality.\nNothing is stored.",
+        "properties": {
+          "days": {
+            "default": 14,
+            "maximum": 28.0,
+            "minimum": 1.0,
+            "title": "Days",
+            "type": "integer"
+          },
+          "days_off": {
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "maxItems": 28,
+            "title": "Days Off",
+            "type": "array"
+          },
+          "extra_work": {
+            "items": {
+              "$ref": "#/components/schemas/ExtraWork"
+            },
+            "maxItems": 5,
+            "title": "Extra Work",
+            "type": "array"
+          },
+          "finish_earlier_days": {
+            "default": 0,
+            "maximum": 90.0,
+            "minimum": 0.0,
+            "title": "Finish Earlier Days",
+            "type": "integer"
+          },
+          "goal_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal Ids"
+          }
+        },
+        "title": "WhatIfRequest",
+        "type": "object"
+      },
+      "WhatIfRequest-Output": {
+        "description": "A hypothetical: run the planner with these changes and compare with today's reality.\nNothing is stored.",
+        "properties": {
+          "days": {
+            "default": 14,
+            "maximum": 28.0,
+            "minimum": 1.0,
+            "title": "Days",
+            "type": "integer"
+          },
+          "days_off": {
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "maxItems": 28,
+            "title": "Days Off",
+            "type": "array"
+          },
+          "extra_work": {
+            "items": {
+              "$ref": "#/components/schemas/ExtraWork"
+            },
+            "maxItems": 5,
+            "title": "Extra Work",
+            "type": "array"
+          },
+          "finish_earlier_days": {
+            "default": 0,
+            "maximum": 90.0,
+            "minimum": 0.0,
+            "title": "Finish Earlier Days",
+            "type": "integer"
+          },
+          "goal_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal Ids"
+          }
+        },
+        "required": [
+          "days",
+          "goal_ids",
+          "days_off",
+          "extra_work",
+          "finish_earlier_days"
+        ],
+        "title": "WhatIfRequest",
+        "type": "object"
+      },
       "Widget-Input": {
         "properties": {
           "id": {
@@ -6575,6 +7353,48 @@
         "summary": "Today",
         "tags": [
           "dashboard"
+        ]
+      }
+    },
+    "/api/v1/goalpilot/commands": {
+      "post": {
+        "description": "Read a natural-language scheduling command. A change becomes a pending planner\nproposal (approve it there); a what-if question is simulated and nothing is stored.",
+        "operationId": "command_api_v1_goalpilot_commands_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommandRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Command",
+        "tags": [
+          "goalpilot"
         ]
       }
     },
@@ -7673,6 +8493,48 @@
         ]
       }
     },
+    "/api/v1/planner/changes": {
+      "post": {
+        "description": "Turn structured schedule changes (keep days free, move sessions, add time, limit a\ngoal's load, finish a goal earlier) into a pending proposal.",
+        "operationId": "propose_changes_api_v1_planner_changes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Propose Changes",
+        "tags": [
+          "planner"
+        ]
+      }
+    },
     "/api/v1/planner/proposals": {
       "get": {
         "operationId": "list_proposals_api_v1_planner_proposals_get",
@@ -7939,6 +8801,48 @@
           }
         },
         "summary": "Reject",
+        "tags": [
+          "planner"
+        ]
+      }
+    },
+    "/api/v1/planner/what-if": {
+      "post": {
+        "description": "Simulate a hypothetical against today's plan. Nothing is stored.",
+        "operationId": "what_if_api_v1_planner_what_if_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatIfRequest-Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatIfOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "What If",
         "tags": [
           "planner"
         ]
