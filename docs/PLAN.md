@@ -857,19 +857,22 @@ come last, once reading is trustworthy.
   ownership) and the Claude adapter against a stubbed SDK stream + Vitest + a11y. See
   docs/adr/0022.
 
-**P5.4 — Natural-language actions**
-- [ ] Write tools that only *propose*: `create_task`, `update_task`, `create_goal_draft`
+**P5.4 — Natural-language actions (done)**
+- [x] Write tools that only *propose*: `create_task`, `update_task`, `create_goal_draft`
   (GoalPilot), `schedule_change` (the planner's structured changes), `create_note`,
   `log_expense`, `log_workout`, `add_event`, `add_habit`. Each is validated by the owning
   module's schema and shown as an action card (a diff for updates). Nothing changes until you
   press Approve.
-- [ ] Approval runs the module's normal service with actor `ai`, so it gets an activity log
-  row and a link to what it created. It refuses with `action_stale` if the target changed.
-  Planner and GoalPilot actions hand off to their own proposal and draft screens.
-- [ ] "Ask the assistant" from the dashboard's quick add. The assistant can answer "add
-  swimming twice a week" with free slots from the planner and an `add_habit` + schedule-change
-  pair. pytest (validation, approval, stale, no write without approval) + Vitest + a11y + an
-  e2e journey.
+- [x] Approval runs the module's normal service with actor `ai`, so it gets an activity log
+  row and a link to what it created. A changed target makes the action `stale` (code
+  `action_stale`); a refusing service leaves it `failed` with nothing written. Planner and
+  GoalPilot actions hand off to their own proposal and draft screens.
+- [x] "Ask the assistant…" in the header's New menu (the dashboard's quick add) opens the
+  panel. The assistant can answer "add swimming twice a week" with free slots from
+  `get_calendar` and an `add_habit` + repeating `add_event` pair (ADR 0023 explains why not a
+  schedule change). pytest (validation, approval, stale, failure, handoffs, no write without
+  approval, privacy) + Vitest + a11y + an e2e journey on a scripted assistant. See
+  docs/adr/0023.
 
 ### Decisions (confirmed 2026-11-23)
 1. **Embeddings run locally** with fastembed (`bge-small-en-v1.5`, 384 dimensions, ~70 MB,
