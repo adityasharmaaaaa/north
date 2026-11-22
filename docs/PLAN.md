@@ -501,3 +501,120 @@ without any API key; the LLM pieces then only *feed* it.
   min; clashes with new events or availability become `move` items; it never overrides a plan
   the user is reviewing and never repeats the same problems. `POST /planner/replan` ("Check
   for missed sessions") runs it on demand. See docs/adr/0010.
+
+---
+
+# Phase 3 — Learning and Productivity
+
+SPEC §7 (Learning OS), §8 (Deep Work), habit tracking and the learning part of §15. Trimmed
+for daily personal use: everything works without an API key; AI only drafts things you
+approve. Document-grounded features (questions from PDFs, the RAG learning assistant) move
+to Phase 5, where `documents` and `embeddings` arrive.
+
+**Order and why:** focus first, because it extends sessions that already exist and you'll use
+it every day. Next comes the Learning OS core that everything else hangs off, then spaced
+repetition, which needs topics. Habits are independent of the rest. Analytics come last,
+once there is data to show.
+
+### Data model additions (all with Alembic migrations)
+- `work_sessions` + `focus_rating 1–10`, `distractions int`, `distraction_notes`,
+  `difficulty 1–5`, `productivity 1–5`, `work_done text`, `mode` (pomodoro/custom/stopwatch)
+  and `topic_id NULL`, used only for ad-hoc study without a task. With a task, the topic comes
+  from `tasks.topic_id`, so it is never stored twice. Partial unique index: at most one
+  `in_progress` session per user.
+- `subjects` (name, colour, area, position, archived) → `topics` (tree via
+  `parent_topic_id`, status `not_started/learning/completed`, `confidence 1–5`, `notes`
+  markdown, position) → `topic_prerequisites` (DAG, cycle check via `shared/graph.py`) and
+  `learning_resources` (book/course/video/article/problem set, url, status, progress).
+- `tasks.topic_id NULL`: study work is ordinary tasks, so the planner, calendar and
+  dashboard need no changes.
+- `review_cards` (topic, prompt, answer, source `user|ai`, FSRS state: due, stability,
+  difficulty, reps, lapses) + `card_reviews` (rating 1–4, reviewed_at, elapsed days).
+- `topic_revisions` (topic, due_on, done_at, recall 1–5, interval_days): the topic-level
+  revision ladder.
+- `habits` (name, area, optional goal, schedule: daily, N per week or specific weekdays,
+  target count per day, archived) + `habit_logs` (habit, local `day`, count; unique per
+  habit and day). Streaks and adherence are computed and never stored.
+- `user_settings` + `daily_focus_target_minutes`, `weekly_focus_target_minutes`,
+  `pomodoro_work/short_break/long_break_minutes`, `revision_intervals int[]` (default
+  1, 3, 7, 14, 30, 60), `desired_retention` (FSRS, default 0.9).
+
+### Module layering (import-linter)
+`dashboard → goalpilot → planner → learning | habits → sessions → tasks | calendar → …`
+- `learning` owns subjects, topics, resources, cards and revisions. It reads sessions and
+  tasks for study time. `tasks` validates `topic_id` through a `tasks.ref_hooks` hook
+  registered in `main.create_app` (ADR 0001), so it never imports `learning`.
+- Focus lives in `sessions`, which owns the table. The timer is a session state, not a
+  new entity.
+
+**P3.1 — Deep Work: focus timer and reflection**
+- [ ] Start a focus session for a task, a topic or nothing (`POST /sessions/focus`). It is
+  stored as `in_progress` with `actual_start_at`, so the timer survives a reload or a
+  second tab; stop, pause (sum of segments) and discard.
+- [ ] Pomodoro (work/short/long cycles), custom countdown and stopwatch modes. Break
+  reminders in the page (sound plus the browser Notification API when allowed). System
+  notifications come in Phase 6.
+- [ ] Reflection on stop: focus 1–10, distractions (count and notes), difficulty,
+  productivity, work completed. It completes the session (`completed`/`partial`), and a
+  planned block that is running becomes that session (no duplicate).
+- [ ] Daily/weekly focus targets; `/focus` page with the timer, today vs target, and
+  history (filters: task, goal, topic, rating). Dashboard "Deep work" stat shows the target.
+- [ ] Tests: timer state machine, one-active invariant, reflection validation; Vitest for the
+  timer reducer (pure, time injected); a11y audit of `/focus`.
+
+**P3.2 — Learning OS core**
+- [ ] Subjects (quick-add from the SPEC §7 list), topic tree with drag reorder, prerequisites,
+  resources, markdown notes, status and confidence.
+- [ ] "Study this" on a topic creates a linked task or starts a focus session. Study time
+  per topic and subject is computed from sessions.
+- [ ] **Next up:** topics whose prerequisites are all completed, ordered by subject position,
+  then confidence, then staleness. A goal can be linked to a subject so GoalPilot drafts
+  can create topic-linked tasks.
+- [ ] Dependency graph view per subject (layered DAG in SVG, no new library), with locked,
+  ready and done states.
+- [ ] `/learning`, `/learning/[subject]` and a topic detail sheet; pytest + Vitest + a11y.
+
+**P3.3 — Spaced repetition and active recall**
+- [ ] Cards per topic, written by hand. Review mode hides the answer until you reveal it and
+  then asks for a rating (Again/Hard/Good/Easy). Scheduling uses **FSRS** (`fsrs` package,
+  pure and deterministic, `desired_retention` setting). The function is wrapped and tested
+  with fixed clocks.
+- [ ] Topic revisions: completing a topic schedules revision 1. After each revision you
+  rate recall, which moves you along the configurable ladder (low recall steps back, high
+  recall skips ahead).
+- [ ] Due revisions become "Revise: <topic>" tasks (decision 1), so the planner schedules them.
+- [ ] "Due today" (cards and revisions) on `/learning/review` and a dashboard widget. Weak
+  concepts are topics with high lapse rate or low recall.
+- [ ] "Draft cards from my notes": Claude reads the topic's notes and returns
+  editable draft cards (P2.2 pattern: `ai_runs`, nothing saved until approved).
+
+**P3.4 — Habits**
+- [ ] Habits with daily, N-per-week or weekday schedules and a count target; tick or
+  increment for today (and edit past days within 7 days).
+- [ ] Streaks and 30/90-day adherence computed in the user's timezone; a habit can count
+  toward a goal's health.
+- [ ] `/habits` page (grid of the last weeks) and a "Habits today" dashboard widget, which
+  covers the "Habits completed" item from SPEC §3. The Habits page goes in the sidebar
+  next to Deep Work.
+
+**P3.5 — Learning and focus analytics**
+- [ ] Learning: hours per subject per week, topics completed over time, confidence
+  distribution, card retention and review adherence, study-day consistency. The aim is
+  real progress rather than time spent (SPEC §7).
+- [ ] Focus: when you focus best (hour × weekday heatmap of focus rating and minutes),
+  planned vs actual, where attention goes (goal and subject).
+- [ ] Dashboard "Learning hours" stat. Charts follow the token palette and get axe checks
+  in both themes.
+- [ ] Analytics endpoints are read models in their owning modules; the broader
+  Analytics & Reviews page stays in Phase 5.
+
+### Decisions (confirmed 2026-11-22)
+1. **Due revisions become tasks.** When a revision falls due (3-day lookahead), the system
+   creates "Revise: <topic>" (`topic_id`, due date, actor `system`). The planner and background
+   re-planning handle it like any task; completing it asks for the recall rating.
+2. **FSRS** (`fsrs` package) schedules cards.
+3. **Habits are tick-boxes**, never calendar blocks. Anything that needs time is a recurring
+   event.
+4. **AI-drafted cards stay in Phase 3** (end of P3.3). They reuse the P2.2 draft → approve
+   pattern and only read the topic's own notes; PDFs wait for Phase 5.
+5. **No quiz system:** card reviews plus a "problems solved" counter on resources.
