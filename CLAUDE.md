@@ -15,6 +15,7 @@ Next.js + TypeScript + Tailwind | FastAPI + Pydantic + SQLAlchemy | PostgreSQL |
 
 ## Commands (see Makefile)
 - `make dev` — API :8000 + web :3000 (local Postgres `command_center`); `make seed` for demo data
+- `make redis` + `make worker` — Celery worker + beat for background re-planning (optional for dev)
 - `make test` — `pytest` (real Postgres `command_center_test`) + `npm test` (Vitest)
 - `make e2e` — Playwright journey + axe a11y audit (own DB `command_center_e2e`, ports 8010/3010; stop `next dev` first, Next allows one dev server per project)
 - `make lint` — ruff, mypy strict, import-linter, `alembic check`; eslint, tsc, prettier
@@ -27,4 +28,4 @@ Next.js + TypeScript + Tailwind | FastAPI + Pydantic + SQLAlchemy | PostgreSQL |
 - Frontend: features in `src/features/*`, primitives in `src/components/ui`, colours only via tokens in `globals.css`; render dates with `src/lib/time.ts` in the user's timezone
 
 ## Current phase
-Phase 2 in progress (docs/PLAN.md, "Phase 2"). P2.1 planner + proposals, P2.2 GoalPilot AI drafts and P2.3 natural-language scheduling + what-if done; next P2.4 background re-planning (Celery/Redis). Built for personal daily use: stay pragmatic
+Phase 2 done (docs/PLAN.md, "Phase 2"): planner + proposals, GoalPilot AI drafts, natural-language scheduling + what-if, background re-planning (`make redis` + `make worker`). Next: Phase 3 (Learning & Productivity) needs a plan in docs/PLAN.md first. Built for personal daily use: stay pragmatic

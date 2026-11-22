@@ -495,6 +495,9 @@ without any API key; the LLM pieces then only *feed* it.
 - [x] Planner page: "Ask the planner" box, what-if panel (works without AI), moved-session
   items; pytest + Vitest + a11y audit.
 
-**P2.4 — Background re-planning**
-- [ ] Celery/Redis job that notices missed sessions / changed availability and prepares (not
-  applies) a proposal; badge on the dashboard.
+**P2.4 — Background re-planning (done)**
+- [x] Celery/Redis job that notices missed sessions / changed availability and prepares (not
+  applies) a proposal; badge on the dashboard. Celery beat runs `planner.replan_all` every 30
+  min; clashes with new events or availability become `move` items; it never overrides a plan
+  the user is reviewing and never repeats the same problems. `POST /planner/replan` ("Check
+  for missed sessions") runs it on demand. See docs/adr/0010.

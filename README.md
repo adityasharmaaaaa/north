@@ -16,6 +16,7 @@ createdb command_center && createdb command_center_test
 make migrate                 # alembic upgrade head
 make seed                    # optional demo data: demo@example.com / demo-password-123
 make dev                     # API on :8000, web on http://localhost:3000
+make redis && make worker    # optional: background re-planning (Celery + Redis in Docker)
 ```
 
 Or everything in Docker: `make up` (Postgres 18 with pgvector, API, web on :3000).
