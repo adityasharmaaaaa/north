@@ -7,6 +7,7 @@ from app.modules.goals.schemas import GoalOut
 from app.modules.habits.schemas import HabitsToday
 from app.modules.learning.schemas import ReviewSummary
 from app.modules.planner.schemas import PendingPlan
+from app.modules.projects.schemas import ProjectOut
 from app.modules.sessions.schemas import FeedItem, SessionOut
 from app.modules.tasks.schemas import TaskOut
 from app.shared.schemas import Schema
@@ -23,6 +24,7 @@ WidgetId = Literal[
     "needs_review",
     "review",
     "habits",
+    "projects",
 ]
 WIDGET_IDS: list[WidgetId] = [
     "progress",
@@ -36,6 +38,7 @@ WIDGET_IDS: list[WidgetId] = [
     "habits",
     "review",
     "goals",
+    "projects",
 ]
 
 
@@ -88,4 +91,6 @@ class TodayOut(Schema):
     review: ReviewSummary
     # Habits on today's list and how many are done ("Habits completed", SPEC §3).
     habits: HabitsToday
+    # Active projects, for the "Active projects" widget.
+    projects: list[ProjectOut] = []
     layout: Layout

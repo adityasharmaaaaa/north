@@ -199,3 +199,11 @@ async def test_plan_this_project(client: AsyncClient, make: Make) -> None:
 
     r = await client.post("/planner/proposals", json={"project_id": str(mine["id"])})
     assert r.status_code == 404 and r.json()["code"] == "project_not_found"
+
+
+async def test_dashboard_lists_active_projects(client: AsyncClient, make: Make) -> None:
+    await make("projects", name="Live")
+    await make("projects", name="Someday", status="idea")
+    today = (await client.get("/dashboard/today")).json()
+    assert [p["name"] for p in today["projects"]] == ["Live"]
+    assert "projects" in [w["id"] for w in today["layout"]["widgets"]]

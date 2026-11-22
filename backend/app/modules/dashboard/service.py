@@ -21,10 +21,11 @@ from app.modules.habits import service as habits
 from app.modules.learning import analytics as learning_analytics
 from app.modules.learning import review
 from app.modules.planner import service as planner
+from app.modules.projects import service as projects
 from app.modules.sessions import service as sessions
 from app.modules.tasks import service as tasks
 from app.modules.users import service as users
-from app.shared.enums import GoalStatus, Priority, TaskStatus
+from app.shared.enums import GoalStatus, Priority, ProjectStatus, TaskStatus
 
 _PRIORITY_RANK = {p: i for i, p in enumerate(Priority)}
 
@@ -109,5 +110,6 @@ async def today(db: AsyncSession, user: users.User) -> TodayOut:
         pending_plan=await planner.pending_plan(db, user.id),
         review=review_summary,
         habits=await habits.today(db, user),
+        projects=await projects.list_projects(db, user, status=[ProjectStatus.active]),
         layout=await get_layout(db, user.id),
     )
