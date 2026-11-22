@@ -484,10 +484,16 @@ without any API key; the LLM pieces then only *feed* it.
   needs its own approval); if planning fails the goal is kept and the reason shown.
 - [x] `/goals/pilot` page ("Plan with AI" on Goals), pytest + Vitest + a11y audit.
 
-**P2.3 — Natural-language scheduling + what-if**
-- [ ] Commands ("keep Sundays free", "move today's C++ session to tomorrow") → LLM proposes
-  structured edits → validators + the engine produce a normal proposal.
-- [ ] What-if: run the engine against hypothetical inputs, never persisted.
+**P2.3 — Natural-language scheduling + what-if (done)**
+- [x] Structured schedule changes (`POST /planner/changes`: keep_free, move_sessions,
+  add_time, limit_load, finish_earlier) → validators + one engine run → a normal proposal with
+  new `move` items. Fixed blocks never move; approval refuses stale moves. See docs/adr/0009.
+- [x] Commands ("keep Sundays free", "move today's C++ session to tomorrow") → Claude reads
+  them against a keyed context (no ids) → pure normalisation → the structured changes above.
+- [x] What-if: `POST /planner/what-if` runs the engine on hypothetical inputs (days off, extra
+  weekly work, earlier deadlines) and compares per goal, plus where time goes; never persisted.
+- [x] Planner page: "Ask the planner" box, what-if panel (works without AI), moved-session
+  items; pytest + Vitest + a11y audit.
 
 **P2.4 — Background re-planning**
 - [ ] Celery/Redis job that notices missed sessions / changed availability and prepares (not

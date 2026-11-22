@@ -27,4 +27,4 @@ Next.js + TypeScript + Tailwind | FastAPI + Pydantic + SQLAlchemy | PostgreSQL |
 - Frontend: features in `src/features/*`, primitives in `src/components/ui`, colours only via tokens in `globals.css`; render dates with `src/lib/time.ts` in the user's timezone
 
 ## Current phase
-Phase 2 in progress (docs/PLAN.md, "Phase 2"). P2.1 planner + proposals and P2.2 GoalPilot AI drafts done; next P2.3 natural-language scheduling + what-if. Built for personal daily use: stay pragmatic
+Phase 2 in progress (docs/PLAN.md, "Phase 2"). P2.1 planner + proposals, P2.2 GoalPilot AI drafts and P2.3 natural-language scheduling + what-if done; next P2.4 background re-planning (Celery/Redis). Built for personal daily use: stay pragmatic
