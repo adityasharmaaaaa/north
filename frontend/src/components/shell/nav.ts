@@ -42,7 +42,7 @@ export const NAV: NavItem[] = [
   { label: "Journal", href: "/journal", icon: NotebookPen },
   { label: "Fitness", href: "/fitness", icon: Dumbbell },
   { label: "Finance", href: "/finance", icon: Wallet },
-  { label: "AI Assistant", href: "/assistant", icon: Bot, phase: 5 },
+  { label: "AI Assistant", href: "/assistant", icon: Bot },
   { label: "Reviews", href: "/reviews", icon: ChartColumn },
   { label: "Settings", href: "/settings", icon: Settings },
 ];

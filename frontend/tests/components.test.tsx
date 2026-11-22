@@ -85,7 +85,7 @@ describe("design system primitives", () => {
 });
 
 describe("shell", () => {
-  it("lists every section, with later phases disabled", () => {
+  it("lists every section as a live link", () => {
     render(<SidebarNav />);
     expect(NAV).toHaveLength(16);
     expect(screen.getByRole("link", { name: "Habits" })).toBeInTheDocument();
@@ -95,9 +95,9 @@ describe("shell", () => {
     expect(screen.getByRole("link", { name: "Tasks" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Calendar" })).not.toHaveAttribute("aria-current");
     expect(screen.getByRole("link", { name: "Finance" })).toHaveAttribute("href", "/finance");
-    const assistant = screen.getByText("AI Assistant").closest("[aria-disabled]");
-    expect(assistant).toHaveAttribute("aria-disabled", "true");
-    expect(screen.queryByRole("link", { name: /AI Assistant/ })).toBeNull();
+    // Every section is live now; none is shown disabled.
+    expect(screen.getByRole("link", { name: "AI Assistant" })).toHaveAttribute("href", "/assistant");
+    expect(document.querySelector("[aria-disabled]")).toBeNull();
   });
 });
 

@@ -190,6 +190,10 @@ for (const scheme of ["light", "dark"] as const) {
     await page.getByRole("searchbox", { name: "Search notes" }).fill("bfs");
     await expect(page.getByRole("link", { name: /Graph search/ })).toBeVisible();
     await audit(page, `${scheme} /notes search`);
+    // Search by meaning: the same note, from the knowledge index.
+    await page.getByRole("button", { name: "By meaning" }).click();
+    await expect(page.getByRole("list", { name: "Search results" })).toBeVisible();
+    await audit(page, `${scheme} /notes search by meaning`);
 
     // Journal: today's entry with mood, energy and a priority, then the index and widget.
     await page.goto("/journal");
@@ -207,6 +211,17 @@ for (const scheme of ["light", "dark"] as const) {
     await page.goto("/dashboard");
     await expect(page.getByRole("link", { name: "Open today's entry" })).toBeVisible();
     await audit(page, `${scheme} /dashboard with journal and notes`);
+
+    // Assistant: the page and the Ctrl+J panel. The e2e server has no API key, so this is
+    // the not-configured state; the streaming chat is covered by Vitest and pytest.
+    await page.goto("/assistant");
+    await expect(page.getByText("The assistant needs ANTHROPIC_API_KEY in backend/.env.")).toBeVisible();
+    await audit(page, `${scheme} /assistant`);
+    await page.goto("/dashboard");
+    await page.getByRole("button", { name: "Open assistant (Ctrl+J)" }).click();
+    await expect(page.getByRole("dialog", { name: "Assistant" })).toBeVisible();
+    await audit(page, `${scheme} assistant panel`);
+    await page.keyboard.press("Escape");
 
     // Fitness: today's cards, a workout with a logged set, progress, library and targets.
     await page.goto("/fitness");
