@@ -4,6 +4,7 @@ from typing import Literal
 from pydantic import Field, field_validator
 
 from app.modules.goals.schemas import GoalOut
+from app.modules.habits.schemas import HabitsToday
 from app.modules.learning.schemas import ReviewSummary
 from app.modules.planner.schemas import PendingPlan
 from app.modules.sessions.schemas import FeedItem, SessionOut
@@ -20,6 +21,7 @@ WidgetId = Literal[
     "goals",
     "needs_review",
     "review",
+    "habits",
 ]
 WIDGET_IDS: list[WidgetId] = [
     "progress",
@@ -29,6 +31,7 @@ WIDGET_IDS: list[WidgetId] = [
     "upcoming",
     "free_time",
     "focus",
+    "habits",
     "review",
     "goals",
 ]
@@ -79,4 +82,6 @@ class TodayOut(Schema):
     pending_plan: PendingPlan | None = None
     # Spaced repetition: cards and topic revisions due today, weak concepts.
     review: ReviewSummary
+    # Habits on today's list and how many are done ("Habits completed", SPEC §3).
+    habits: HabitsToday
     layout: Layout

@@ -113,6 +113,32 @@ def compute_health(
     return Health("off_track", expected)
 
 
+HABIT_ON_TRACK = 0.80
+HABIT_AT_RISK = 0.60
+_HEALTH_RANK: dict[HealthStatus, int] = {"on_track": 0, "at_risk": 1, "off_track": 2}
+
+
+def habit_health(adherence: float) -> HealthStatus:
+    if adherence >= HABIT_ON_TRACK - 1e-9:
+        return "on_track"
+    if adherence >= HABIT_AT_RISK - 1e-9:
+        return "at_risk"
+    return "off_track"
+
+
+def combine_health(
+    timeline: HealthStatus | None, habit_adherence: float | None, status: GoalStatus
+) -> HealthStatus | None:
+    """A goal's health is the worse of its timeline health and its linked habits' health
+    (30-day adherence). Habits alone give a goal without a target date a health."""
+    if status in (GoalStatus.completed, GoalStatus.abandoned) or habit_adherence is None:
+        return timeline
+    habits = habit_health(habit_adherence)
+    if timeline is None:
+        return habits
+    return max(timeline, habits, key=_HEALTH_RANK.__getitem__)
+
+
 def forecast_completion(progress: float, start_date: date, today: date) -> date | None:
     """Linear extrapolation of the progress rate so far. None until there is a rate."""
     elapsed = (today - start_date).days

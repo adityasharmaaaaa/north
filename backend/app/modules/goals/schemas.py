@@ -100,6 +100,8 @@ class GoalOut(Schema):
     health: str | None = None
     expected_progress: float | None = None
     forecast_date: date | None = None
+    # Mean 30-day adherence of linked habits; counts toward `health`.
+    habit_adherence: float | None = None
 
 
 class MilestoneCreate(Schema):

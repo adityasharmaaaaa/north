@@ -21,6 +21,9 @@ from app.modules.calendar import service as calendar
 from app.modules.calendar.schemas import EventCreate
 from app.modules.goals import service as goals
 from app.modules.goals.schemas import GoalCreate, MilestoneCreate, MilestonePatch
+from app.modules.habits import service as habits
+from app.modules.habits.models import Habit, HabitLog
+from app.modules.habits.schemas import HabitCreate
 from app.modules.sessions import service as sessions
 from app.modules.sessions.schemas import LogIn, ScheduleIn, SessionPatch
 from app.modules.tasks import service as tasks
@@ -347,6 +350,34 @@ async def seed(reset: bool) -> None:
             api_t.id,
             TaskPatch(description=("Feed, schedule/log endpoints, hooks into tasks & goals.")),
         )
+
+        # Habits with five weeks of history (logs written directly: the API only back-fills
+        # 7 days). A deterministic pattern so streaks and adherence look lived-in.
+        since = today - timedelta(days=35)
+        for spec, keep in (
+            (HabitCreate(name="Read 20 pages", goal_id=career.id), lambda i: i % 6 != 2),
+            (HabitCreate(name="Water", target_count=8), lambda i: i % 4 != 0),
+            (
+                HabitCreate(name="Gym", schedule="weekly", times_per_week=3),
+                lambda i: i % 7 in (0, 2, 4),
+            ),
+            (
+                HabitCreate(
+                    name="Revise flashcards", schedule="weekdays", weekdays=[0, 1, 2, 3, 4]
+                ),
+                lambda i: i % 9 != 5,
+            ),
+        ):
+            h = await habits.create_habit(db, user, spec)
+            await db.execute(
+                sa.update(Habit).where(Habit.id == h.id).values(created_at=at(since, 8))
+            )
+            for i in range(35):  # up to yesterday; today is left to tick
+                day = since + timedelta(days=i)
+                if keep(i) and (spec.schedule != "weekdays" or day.weekday() < 5):
+                    db.add(
+                        HabitLog(user_id=user.id, habit_id=h.id, day=day, count=spec.target_count)
+                    )
 
         await db.commit()
     print(f"Seeded {EMAIL} / {PASSWORD} ({TZ})")

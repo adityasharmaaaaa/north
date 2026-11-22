@@ -18,6 +18,7 @@ from app.modules.activity import service as activity
 from app.modules.goals.models import Goal, GoalDependency, Milestone
 from app.modules.goals.progress import (
     Weights,
+    combine_health,
     compute_health,
     compute_progress,
     forecast_completion,
@@ -71,6 +72,10 @@ class StatsHooks:
     ) = None
     minutes_by_milestone: (
         Callable[[AsyncSession, uuid.UUID, uuid.UUID], Awaitable[dict[uuid.UUID, Minutes]]] | None
+    ) = None
+    # (db, user_id, timezone, today) -> 30-day adherence of each goal's linked habits.
+    habit_adherence_by_goal: (
+        Callable[[AsyncSession, uuid.UUID, str, date], Awaitable[dict[uuid.UUID, float]]] | None
     ) = None
     extra: dict[str, object] = field(default_factory=dict)
 
@@ -164,13 +169,17 @@ async def _decorate(
     if stats_hooks.weights_by_goal:
         weights = await stats_hooks.weights_by_goal(db, user.id, settings.default_task_minutes)
     progress = compute_progress(goals, weights)  # type: ignore[arg-type]
+    habits: dict[uuid.UUID, float] = {}
+    if stats_hooks.habit_adherence_by_goal:
+        habits = await stats_hooks.habit_adherence_by_goal(db, user.id, user.timezone, today)
     out: dict[uuid.UUID, GoalOut] = {}
     for g in goals:
         p = progress[g.id]
         health = compute_health(p, g.start_date, g.target_date, today, g.status)
         item = GoalOut.model_validate(g)
         item.progress = round(p, 4)
-        item.health = health.status if health else None
+        item.health = combine_health(health.status if health else None, habits.get(g.id), g.status)
+        item.habit_adherence = round(habits[g.id], 4) if g.id in habits else None
         item.expected_progress = round(health.expected, 4) if health else None
         item.forecast_date = (
             forecast_completion(p, g.start_date, today)

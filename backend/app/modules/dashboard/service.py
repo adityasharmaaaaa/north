@@ -17,6 +17,7 @@ from app.modules.dashboard.schemas import (
     default_layout,
 )
 from app.modules.goals import service as goals
+from app.modules.habits import service as habits
 from app.modules.learning import review
 from app.modules.planner import service as planner
 from app.modules.sessions import service as sessions
@@ -105,5 +106,6 @@ async def today(db: AsyncSession, user: users.User) -> TodayOut:
         needs_review=await sessions.list_sessions(db, user, review_only=True, limit=50),
         pending_plan=await planner.pending_plan(db, user.id),
         review=review_summary,
+        habits=await habits.today(db, user),
         layout=await get_layout(db, user.id),
     )
