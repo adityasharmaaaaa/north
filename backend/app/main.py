@@ -1,0 +1,66 @@
+"""App factory. Mounts every module's router under /api/v1 and installs middleware."""
+
+from fastapi import APIRouter, FastAPI
+
+from app.core.config import get_settings
+from app.core.errors import install_error_handlers
+from app.core.logging import RequestLoggingMiddleware, configure_logging
+from app.modules.activity.router import router as activity_router
+from app.modules.auth.csrf import CSRFMiddleware
+from app.modules.auth.router import router as auth_router
+from app.modules.calendar.router import router as calendar_router
+from app.modules.dashboard.router import router as dashboard_router
+from app.modules.goalpilot.router import router as goalpilot_router
+from app.modules.goals.router import router as goals_router
+from app.modules.planner.router import router as planner_router
+from app.modules.sessions.router import router as sessions_router
+from app.modules.sessions.service import register_hooks as register_session_hooks
+from app.modules.tasks.router import router as tasks_router
+from app.modules.tasks.service import register_hooks as register_task_hooks
+from app.modules.users.router import router as users_router
+
+API_PREFIX = "/api/v1"
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+    configure_logging(settings.log_json)
+    # Lower modules (goals, calendar) learn about tasks/sessions only through these hooks.
+    register_task_hooks()
+    register_session_hooks()
+
+    app = FastAPI(
+        title="Personal OS API",
+        version="0.1.0",
+        openapi_url=f"{API_PREFIX}/openapi.json",
+        docs_url=f"{API_PREFIX}/docs",
+        redoc_url=None,
+    )
+    install_error_handlers(app)
+    app.add_middleware(CSRFMiddleware)
+    app.add_middleware(RequestLoggingMiddleware)
+
+    api = APIRouter(prefix=API_PREFIX)
+
+    @api.get("/healthz", tags=["system"])
+    async def healthz() -> dict[str, str]:
+        return {"status": "ok"}
+
+    for router in (
+        auth_router,
+        users_router,
+        goals_router,
+        tasks_router,
+        calendar_router,
+        sessions_router,
+        planner_router,
+        goalpilot_router,
+        dashboard_router,
+        activity_router,
+    ):
+        api.include_router(router)
+    app.include_router(api)
+    return app
+
+
+app = create_app()
