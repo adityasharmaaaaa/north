@@ -1,0 +1,128 @@
+import uuid
+from datetime import date, datetime
+from typing import Literal
+
+from pydantic import Field, field_validator, model_validator
+
+from app.core.time import ensure_aware
+from app.modules.goals.schemas import GoalRef
+from app.modules.tasks.schemas import TaskRef
+from app.shared.enums import EventKind, Flexibility, SessionStatus, TaskStatus
+from app.shared.schemas import Schema
+
+
+def _aware(v: datetime | None) -> datetime | None:
+    return ensure_aware(v) if v is not None else None
+
+
+class ScheduleIn(Schema):
+    start_at: datetime
+    end_at: datetime
+    flexibility: Flexibility = Flexibility.flexible
+    notes: str | None = None
+
+    @field_validator("start_at", "end_at")
+    @classmethod
+    def _aware_times(cls, v: datetime) -> datetime:
+        return ensure_aware(v)
+
+    @model_validator(mode="after")
+    def _order(self) -> "ScheduleIn":
+        if self.end_at <= self.start_at:
+            raise ValueError("end_at must be after start_at")
+        return self
+
+
+class LogIn(Schema):
+    actual_start_at: datetime | None = None
+    actual_end_at: datetime | None = None
+    actual_minutes: int | None = Field(default=None, ge=0, le=24 * 60)
+    status: Literal[SessionStatus.completed, SessionStatus.partial] = SessionStatus.completed
+    notes: str | None = None
+
+    @field_validator("actual_start_at", "actual_end_at")
+    @classmethod
+    def _aware_times(cls, v: datetime | None) -> datetime | None:
+        return _aware(v)
+
+    @model_validator(mode="after")
+    def _enough(self) -> "LogIn":
+        if self.actual_minutes is None and (
+            self.actual_start_at is None or self.actual_end_at is None
+        ):
+            raise ValueError("give actual_minutes, or both actual_start_at and actual_end_at")
+        if (
+            self.actual_start_at
+            and self.actual_end_at
+            and self.actual_end_at <= self.actual_start_at
+        ):
+            raise ValueError("actual_end_at must be after actual_start_at")
+        return self
+
+
+class SessionPatch(Schema):
+    status: SessionStatus | None = None
+    actual_start_at: datetime | None = None
+    actual_end_at: datetime | None = None
+    actual_minutes: int | None = Field(default=None, ge=0, le=24 * 60)
+    notes: str | None = None
+
+    @field_validator("actual_start_at", "actual_end_at")
+    @classmethod
+    def _aware_times(cls, v: datetime | None) -> datetime | None:
+        return _aware(v)
+
+
+class SessionOut(Schema):
+    id: uuid.UUID
+    task_id: uuid.UUID | None
+    calendar_event_id: uuid.UUID | None
+    status: SessionStatus
+    planned_start_at: datetime | None = None
+    planned_end_at: datetime | None = None
+    actual_start_at: datetime | None
+    actual_end_at: datetime | None
+    actual_minutes: int | None
+    notes: str | None
+    created_at: datetime
+    needs_review: bool = False
+    task: TaskRef | None = None
+    goal: GoalRef | None = None
+
+
+FeedType = Literal["event", "work_block", "due"]
+
+
+class FeedItem(Schema):
+    """One item in the unified calendar feed. `virtual` items (task due dates) are not
+    calendar events and cannot be moved on the calendar (invariant 3)."""
+
+    id: str
+    type: FeedType
+    virtual: bool = False
+    title: str
+    all_day: bool
+    start_at: datetime | None = None
+    end_at: datetime | None = None
+    start_date: date | None = None
+    end_date: date | None = None
+    # Event fields
+    event_id: uuid.UUID | None = None
+    kind: EventKind | None = None
+    series_id: uuid.UUID | None = None
+    occurrence_start: datetime | None = None
+    is_recurring: bool = False
+    is_exception: bool = False
+    flexibility: Flexibility | None = None
+    busy: bool = False
+    color: str | None = None
+    area_id: uuid.UUID | None = None
+    location: str | None = None
+    # Work block / due fields
+    session_id: uuid.UUID | None = None
+    session_status: SessionStatus | None = None
+    needs_review: bool = False
+    task_id: uuid.UUID | None = None
+    task_status: TaskStatus | None = None
+    goal: GoalRef | None = None
+    overdue: bool = False
