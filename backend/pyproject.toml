@@ -68,6 +68,7 @@ layers = [
     "dashboard",
     "goalpilot",
     "planner",
+    "journal | notes",
     "learning | habits | projects",
     "sessions",
     "tasks | calendar",

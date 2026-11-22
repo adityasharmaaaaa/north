@@ -14,8 +14,10 @@ from app.modules.goalpilot.router import router as goalpilot_router
 from app.modules.goals.router import router as goals_router
 from app.modules.habits.router import router as habits_router
 from app.modules.habits.service import register_hooks as register_habit_hooks
+from app.modules.journal.router import router as journal_router
 from app.modules.learning.router import router as learning_router
 from app.modules.learning.service import register_hooks as register_learning_hooks
+from app.modules.notes.router import router as notes_router
 from app.modules.planner.router import router as planner_router
 from app.modules.projects.router import router as projects_router
 from app.modules.projects.service import register_hooks as register_project_hooks
@@ -68,6 +70,8 @@ def create_app() -> FastAPI:
         learning_router,
         habits_router,
         projects_router,
+        notes_router,
+        journal_router,
         planner_router,
         goalpilot_router,
         dashboard_router,

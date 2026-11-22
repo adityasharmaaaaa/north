@@ -5,7 +5,9 @@ from pydantic import Field, field_validator
 
 from app.modules.goals.schemas import GoalOut
 from app.modules.habits.schemas import HabitsToday
+from app.modules.journal.schemas import JournalToday
 from app.modules.learning.schemas import ReviewSummary
+from app.modules.notes.schemas import NoteOut
 from app.modules.planner.schemas import PendingPlan
 from app.modules.projects.schemas import ProjectOut
 from app.modules.sessions.schemas import FeedItem, SessionOut
@@ -25,6 +27,8 @@ WidgetId = Literal[
     "review",
     "habits",
     "projects",
+    "journal",
+    "notes",
 ]
 WIDGET_IDS: list[WidgetId] = [
     "progress",
@@ -39,6 +43,8 @@ WIDGET_IDS: list[WidgetId] = [
     "review",
     "goals",
     "projects",
+    "journal",
+    "notes",
 ]
 
 
@@ -93,4 +99,8 @@ class TodayOut(Schema):
     habits: HabitsToday
     # Active projects, for the "Active projects" widget.
     projects: list[ProjectOut] = []
+    # Today's journal state and the priorities picked last night ("Journal" widget).
+    journal: JournalToday
+    # Recently edited notes, under the "Quick capture" box.
+    recent_notes: list[NoteOut] = []
     layout: Layout

@@ -70,6 +70,18 @@ class TaskKind(StrEnum):
     bug = "bug"
 
 
+class NoteKind(StrEnum):
+    quick = "quick"
+    technical = "technical"
+    math = "math"
+    paper = "paper"
+    book = "book"
+    idea = "idea"
+    snippet = "snippet"
+    link = "link"
+    engineering = "engineering"
+
+
 class ProjectStatus(StrEnum):
     idea = "idea"
     active = "active"

@@ -18,8 +18,10 @@ from app.modules.dashboard.schemas import (
 )
 from app.modules.goals import service as goals
 from app.modules.habits import service as habits
+from app.modules.journal import service as journal
 from app.modules.learning import analytics as learning_analytics
 from app.modules.learning import review
+from app.modules.notes import service as notes
 from app.modules.planner import service as planner
 from app.modules.projects import service as projects
 from app.modules.sessions import service as sessions
@@ -111,5 +113,7 @@ async def today(db: AsyncSession, user: users.User) -> TodayOut:
         review=review_summary,
         habits=await habits.today(db, user),
         projects=await projects.list_projects(db, user, status=[ProjectStatus.active]),
+        journal=await journal.today(db, user),
+        recent_notes=await notes.recent_notes(db, user, limit=4),
         layout=await get_layout(db, user.id),
     )
