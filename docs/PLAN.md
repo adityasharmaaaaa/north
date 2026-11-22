@@ -591,14 +591,16 @@ once there is data to show.
   editable draft cards (P2.2 pattern: `ai_runs`, nothing saved until approved).
   See docs/adr/0013. Completing a Revise task without rating counts as recall 3.
 
-**P3.4 — Habits**
-- [ ] Habits with daily, N-per-week or weekday schedules and a count target; tick or
+**P3.4 — Habits (done)**
+- [x] Habits with daily, N-per-week or weekday schedules and a count target; tick or
   increment for today (and edit past days within 7 days).
-- [ ] Streaks and 30/90-day adherence computed in the user's timezone; a habit can count
+- [x] Streaks and 30/90-day adherence computed in the user's timezone; a habit can count
   toward a goal's health.
-- [ ] `/habits` page (grid of the last weeks) and a "Habits today" dashboard widget, which
+- [x] `/habits` page (grid of the last weeks) and a "Habits today" dashboard widget, which
   covers the "Habits completed" item from SPEC §3. The Habits page goes in the sidebar
   next to Deep Work.
+  See docs/adr/0014. Goal health is the worse of the timeline and the linked habits'
+  30-day adherence.
 
 **P3.5 — Learning and focus analytics**
 - [ ] Learning: hours per subject per week, topics completed over time, confidence
