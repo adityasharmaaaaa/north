@@ -42,7 +42,9 @@ class Settings(BaseSettings):
     # Assistant (P5.3). Per-turn limits on the tool loop.
     assistant_model: str = "claude-opus-5-5"
     assistant_max_tool_calls: int = Field(default=8, ge=1, le=20)
-    assistant_max_tokens: int = Field(default=8000, ge=1000, le=64000)
+    # Per model call (thinking included), and across every call of one turn.
+    assistant_max_tokens: int = Field(default=16000, ge=1000, le=64000)
+    assistant_turn_token_budget: int = Field(default=200_000, ge=10_000)
     assistant_timeout_seconds: float = 120.0
 
 

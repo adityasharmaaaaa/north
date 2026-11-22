@@ -22,3 +22,17 @@ async def current_user(request: Request, db: DB) -> User:
 
 
 CurrentUser = Annotated[User, Depends(current_user)]
+
+
+# For streaming responses only: the session stays open (and its transaction uncommitted)
+# until the stream has been sent, so the endpoint's generator can keep using it. Writes are
+# visible once the stream ends, which is when a streaming client looks again.
+StreamDB = Annotated[AsyncSession, Depends(get_db, scope="request")]
+
+
+async def stream_user(request: Request, db: StreamDB) -> User:
+    token = request.cookies.get(get_settings().session_cookie_name)
+    return await service.require_user(db, token)
+
+
+StreamUser = Annotated[User, Depends(stream_user)]
