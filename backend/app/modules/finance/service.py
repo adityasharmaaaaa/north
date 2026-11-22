@@ -18,6 +18,7 @@ from datetime import date, timedelta
 from typing import Any
 
 import sqlalchemy as sa
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import Conflict, NotFound, Unprocessable
@@ -526,12 +527,20 @@ async def set_budget(
     )
     before = row.monthly_paise if row else None
     if monthly_paise is None:
-        if row is not None:
-            await db.delete(row)
-    elif row is None:
-        db.add(Budget(user_id=user.id, category_id=c.id, monthly_paise=monthly_paise))
+        await db.execute(
+            sa.delete(Budget).where(Budget.user_id == user.id, Budget.category_id == c.id)
+        )
     else:
-        row.monthly_paise = monthly_paise
+        # An upsert, so two quick saves of the same budget can't both insert.
+        stmt = pg_insert(Budget).values(
+            user_id=user.id, category_id=c.id, monthly_paise=monthly_paise
+        )
+        await db.execute(
+            stmt.on_conflict_do_update(
+                constraint="uq_budgets_user_category",
+                set_={"monthly_paise": stmt.excluded.monthly_paise, "updated_at": sa.func.now()},
+            )
+        )
     await db.flush()
     if before != monthly_paise:
         await _record(
