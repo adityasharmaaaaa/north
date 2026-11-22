@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { layoutGraph, NODE_W } from "@/features/learning/graph";
-import { Markdown, parseBlocks } from "@/features/learning/markdown";
+import { Markdown, parseBlocks } from "@/components/ui/markdown";
 import {
   buildTree,
   indentMove,
@@ -113,7 +113,7 @@ describe("notes markdown", () => {
     );
     expect(blocks.map((b) => b.kind)).toEqual(["h", "p", "ul", "ol", "quote", "code"]);
     expect(blocks[1]).toEqual({ kind: "p", text: "Some text continued" });
-    expect(blocks[5]).toEqual({ kind: "code", text: "x = 1" });
+    expect(blocks[5]).toEqual({ kind: "code", text: "x = 1", lang: "" });
   });
 
   it("renders inline styles and only allows http(s) links", () => {

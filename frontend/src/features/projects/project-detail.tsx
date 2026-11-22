@@ -15,7 +15,7 @@ import { EmptyState, ErrorNote, Skeleton } from "@/components/ui/feedback";
 import { ProgressBar } from "@/components/ui/progress";
 import { TabList, TabPanel, Tabs } from "@/components/ui/tabs";
 import { ActivityPanel } from "@/features/activity/activity-panel";
-import { Markdown } from "@/features/learning/markdown";
+import { Markdown } from "@/components/ui/markdown";
 import { useTimezone } from "@/features/me/api";
 import { useTasks } from "@/features/tasks/api";
 import { useCompleteTask } from "@/features/tasks/complete";
@@ -29,6 +29,7 @@ import { minutesLabel, percent, titleCase } from "@/lib/utils";
 import { useProject, useProjectMutations, type ProjectDetail } from "./api";
 import { ProjectDot, StatusBadge } from "./project-bits";
 import { ProjectFormDialog } from "./project-form";
+import { EngineeringJournal } from "./engineering-journal";
 import { ProjectTimeline } from "./project-timeline";
 
 export function ProjectDetailView({ id }: { id: string }) {
@@ -131,6 +132,7 @@ export function ProjectDetailView({ id }: { id: string }) {
                   { value: "board", label: "Board" },
                   { value: "list", label: "List" },
                   { value: "timeline", label: "Timeline" },
+                  { value: "journal", label: "Journal" },
                 ]}
               />
             </div>
@@ -142,6 +144,9 @@ export function ProjectDetailView({ id }: { id: string }) {
             </TabPanel>
             <TabPanel value="timeline">
               <ProjectTimeline project={project} onOpen={setOpenTask} />
+            </TabPanel>
+            <TabPanel value="journal">
+              <EngineeringJournal project={project} />
             </TabPanel>
           </Tabs>
         </CardBody>

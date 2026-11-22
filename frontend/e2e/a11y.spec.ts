@@ -166,5 +166,42 @@ for (const scheme of ["light", "dark"] as const) {
     await page.goto("/dashboard");
     await expect(page.getByRole("link", { name: "All projects" })).toBeVisible();
     await audit(page, `${scheme} /dashboard with projects`);
+
+    // Notes: empty list, a note with maths, code and a link, then search and preview.
+    await page.goto("/notes");
+    await expect(page.getByText("No notes here yet")).toBeVisible();
+    await audit(page, `${scheme} /notes empty`);
+    await page.getByRole("button", { name: "New note" }).first().click();
+    await page.getByLabel("Title").fill("Graph search");
+    await page
+      .getByRole("combobox", { name: "Note text (markdown)" })
+      .fill("BFS runs in $O(V+E)$. See [[Dijkstra]].\n\n```python\nqueue = []\n```");
+    // The sidebar lists the link once the server has saved and parsed the text.
+    await expect(page.getByText("missing")).toBeVisible();
+    await audit(page, `${scheme} /notes/[id] edit`);
+    await page.getByRole("button", { name: "Preview" }).click();
+    await expect(page.getByRole("button", { name: "Dijkstra" })).toBeVisible();
+    await audit(page, `${scheme} /notes/[id] preview`);
+    await page.goto("/notes");
+    await page.getByRole("searchbox", { name: "Search notes" }).fill("bfs");
+    await expect(page.getByRole("link", { name: /Graph search/ })).toBeVisible();
+    await audit(page, `${scheme} /notes search`);
+
+    // Journal: today's entry with mood, energy and a priority, then the index and widget.
+    await page.goto("/journal");
+    await audit(page, `${scheme} /journal empty`);
+    await page.getByRole("link", { name: "Write today's entry" }).click();
+    await page.getByLabel("4: Good").check({ force: true });
+    await page.getByRole("textbox", { name: "What I accomplished" }).fill("Shipped notes");
+    await page.getByRole("combobox", { name: "Add a priority" }).selectOption({ label: "Login loops" });
+    await audit(page, `${scheme} /journal/[day] form`);
+    await page.getByRole("button", { name: "Save entry" }).click();
+    await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+    await page.goto("/journal");
+    await expect(page.getByText("Shipped notes")).toBeVisible();
+    await audit(page, `${scheme} /journal`);
+    await page.goto("/dashboard");
+    await expect(page.getByRole("link", { name: "Open today's entry" })).toBeVisible();
+    await audit(page, `${scheme} /dashboard with journal and notes`);
   });
 }

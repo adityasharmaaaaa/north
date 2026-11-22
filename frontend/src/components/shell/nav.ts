@@ -8,6 +8,7 @@ import {
   GraduationCap,
   LayoutDashboard,
   ListChecks,
+  NotebookPen,
   type LucideIcon,
   Settings,
   Sparkles,
@@ -25,7 +26,7 @@ export interface NavItem {
   phase?: number;
 }
 
-// The 13 sections from SPEC §2, plus the Phase 2 Planner and Phase 3 Habits.
+// The 13 sections from SPEC §2, plus the Phase 2 Planner, Phase 3 Habits and the Phase 4 Journal.
 export const NAV: NavItem[] = [
   { label: "Command Center", href: "/dashboard", icon: LayoutDashboard },
   { label: "GoalPilot", href: "/goals", icon: Target },
@@ -36,9 +37,10 @@ export const NAV: NavItem[] = [
   { label: "Deep Work", href: "/focus", icon: Timer },
   { label: "Habits", href: "/habits", icon: ListChecks },
   { label: "Projects", href: "/projects", icon: FolderKanban },
+  { label: "Knowledge Hub", href: "/notes", icon: BookOpen },
+  { label: "Journal", href: "/journal", icon: NotebookPen },
   { label: "Fitness", href: "/fitness", icon: Dumbbell, phase: 4 },
   { label: "Finance", href: "/finance", icon: Wallet, phase: 4 },
-  { label: "Knowledge Hub", href: "/knowledge", icon: BookOpen, phase: 4 },
   { label: "AI Assistant", href: "/assistant", icon: Bot, phase: 5 },
   { label: "Analytics & Reviews", href: "/analytics", icon: ChartColumn, phase: 5 },
   { label: "Settings", href: "/settings", icon: Settings },

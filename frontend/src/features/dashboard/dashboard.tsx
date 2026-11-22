@@ -12,6 +12,7 @@ import {
   Hourglass,
   Layers,
   ListChecks,
+  NotebookPen,
   SlidersHorizontal,
   Target,
 } from "lucide-react";
@@ -26,6 +27,7 @@ import { EmptyState, ErrorNote, Skeleton } from "@/components/ui/feedback";
 import { ProgressBar } from "@/components/ui/progress";
 import { GoalCard } from "@/features/goals/goal-bits";
 import { HabitLine } from "@/features/habits/habit-check";
+import { QuickCapture } from "@/features/notes/quick-capture";
 import { ProjectDot } from "@/features/projects/project-bits";
 import { PendingPlanBanner } from "@/features/planner/pending-plan";
 import { useCompleteTask } from "@/features/tasks/complete";
@@ -145,6 +147,19 @@ export function Dashboard() {
     ),
     habits: <HabitsPanel habits={data.habits} />,
     projects: <ProjectsPanel projects={data.projects ?? []} />,
+    journal: <JournalPanel journal={data.journal} onOpenTask={setTaskId} onComplete={onComplete} />,
+    notes: (
+      <Panel
+        title="Quick capture"
+        action={
+          <Link href="/notes" className="text-xs text-accent hover:underline">
+            All notes
+          </Link>
+        }
+      >
+        <QuickCapture recent={data.recent_notes ?? []} />
+      </Panel>
+    ),
     review: <ReviewPanel review={data.review} />,
     goals: (
       <Panel
@@ -228,6 +243,61 @@ export function Dashboard() {
       <CustomizeDialog open={customizing} onOpenChange={setCustomizing} layout={data.layout} />
       {dialog}
     </div>
+  );
+}
+
+const MOODS = ["Awful", "Low", "Okay", "Good", "Great"];
+
+/** "Journal": today's priorities (picked last night) and a nudge to write tonight's entry. */
+function JournalPanel({
+  journal: j,
+  onOpenTask,
+  onComplete,
+}: {
+  journal: S["JournalToday"];
+  onOpenTask: (id: string) => void;
+  onComplete: (id: string) => void;
+}) {
+  return (
+    <Panel
+      title="Journal"
+      description={
+        [j.streak ? `${j.streak}-day streak` : null, j.written && j.mood ? `Mood: ${MOODS[j.mood - 1]}` : null]
+          .filter(Boolean)
+          .join(" · ") || undefined
+      }
+      action={
+        <Link href="/journal" className="text-xs text-accent hover:underline">
+          All entries
+        </Link>
+      }
+      flush
+    >
+      {j.priorities.length ? (
+        <>
+          <p className="px-4 pb-1 text-xs font-medium text-muted">Today&apos;s priorities</p>
+          <ul className="divide-y divide-border">
+            {j.priorities.map((t) => (
+              <TaskRow key={t.id} task={t} onOpen={onOpenTask} onComplete={onComplete} />
+            ))}
+          </ul>
+        </>
+      ) : null}
+      <div className="px-4 pt-2 pb-3">
+        <Link
+          href={`/journal/${j.date}`}
+          className={cn(
+            "inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs",
+            j.written
+              ? "border border-border text-text hover:bg-surface-2"
+              : "bg-accent text-accent-fg shadow-sm hover:opacity-90",
+          )}
+        >
+          <NotebookPen className="size-3.5" aria-hidden />
+          {j.written ? "Open today's entry" : "Write today's entry"}
+        </Link>
+      </div>
+    </Panel>
   );
 }
 

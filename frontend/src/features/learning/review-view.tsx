@@ -15,7 +15,7 @@ import { ProgressBar } from "@/components/ui/progress";
 import { errorMessage, type S } from "@/lib/api/client";
 
 import { invalidateLearning, useReviewMutations, useReviewQueue, useReviewSummary, type Revision } from "./api";
-import { Markdown } from "./markdown";
+import { Markdown } from "@/components/ui/markdown";
 import { RecallButtons } from "./recall";
 import { afterRating, intervalLabel, RATINGS, reveal, startSession, type Session } from "./review-session";
 

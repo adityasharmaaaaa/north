@@ -23,7 +23,7 @@ import {
   type TopicStatus,
 } from "./api";
 import { TopicCards, TopicRevisions } from "./cards";
-import { Markdown } from "./markdown";
+import { Markdown } from "@/components/ui/markdown";
 import { CONFIDENCE_LABEL, RESOURCE_KINDS, TOPIC_STATUSES } from "./options";
 import { useStudyActions } from "./study";
 

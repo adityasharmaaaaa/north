@@ -144,12 +144,15 @@ export function PairedBars({
   columns,
   height = 140,
   labelEvery = 1,
+  max,
 }: {
   columns: { key: string; label: string; values: { value: number; className: string }[] }[];
   height?: number;
   labelEvery?: number;
+  /** A fixed top for the scale (e.g. 5 for a 1-5 rating); otherwise the largest value. */
+  max?: number;
 }) {
-  const top = Math.max(...columns.flatMap((c) => c.values.map((v) => v.value)), 1);
+  const top = max ?? Math.max(...columns.flatMap((c) => c.values.map((v) => v.value)), 1);
   return (
     <div>
       <div className="flex items-end gap-1.5 border-b border-border" style={{ height }}>

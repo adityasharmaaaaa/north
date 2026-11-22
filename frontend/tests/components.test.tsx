@@ -87,8 +87,10 @@ describe("design system primitives", () => {
 describe("shell", () => {
   it("lists every section, with later phases disabled", () => {
     render(<SidebarNav />);
-    expect(NAV).toHaveLength(15);
+    expect(NAV).toHaveLength(16);
     expect(screen.getByRole("link", { name: "Habits" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Knowledge Hub" })).toHaveAttribute("href", "/notes");
+    expect(screen.getByRole("link", { name: "Journal" })).toHaveAttribute("href", "/journal");
     expect(screen.getByRole("link", { name: "Planner" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Tasks" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Calendar" })).not.toHaveAttribute("aria-current");
