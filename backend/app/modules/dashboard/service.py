@@ -16,6 +16,7 @@ from app.modules.dashboard.schemas import (
     Widget,
     default_layout,
 )
+from app.modules.fitness import service as fitness
 from app.modules.goals import service as goals
 from app.modules.habits import service as habits
 from app.modules.journal import service as journal
@@ -112,6 +113,7 @@ async def today(db: AsyncSession, user: users.User) -> TodayOut:
         pending_plan=await planner.pending_plan(db, user.id),
         review=review_summary,
         habits=await habits.today(db, user),
+        fitness=await fitness.today(db, user),
         projects=await projects.list_projects(db, user, status=[ProjectStatus.active]),
         journal=await journal.today(db, user),
         recent_notes=await notes.recent_notes(db, user, limit=4),

@@ -10,6 +10,8 @@ from app.modules.auth.csrf import CSRFMiddleware
 from app.modules.auth.router import router as auth_router
 from app.modules.calendar.router import router as calendar_router
 from app.modules.dashboard.router import router as dashboard_router
+from app.modules.fitness.router import router as fitness_router
+from app.modules.fitness.service import register_hooks as register_fitness_hooks
 from app.modules.goalpilot.router import router as goalpilot_router
 from app.modules.goals.router import router as goals_router
 from app.modules.habits.router import router as habits_router
@@ -34,13 +36,15 @@ API_PREFIX = "/api/v1"
 def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging(settings.log_json)
-    # Lower modules learn about higher ones (tasks, sessions, learning, habits, projects)
+    # Lower modules learn about higher ones (tasks, sessions, learning, habits, projects,
+    # fitness)
     # only through hooks.
     register_task_hooks()
     register_session_hooks()
     register_learning_hooks()
     register_habit_hooks()
     register_project_hooks()
+    register_fitness_hooks()
 
     app = FastAPI(
         title="Personal OS API",
@@ -70,6 +74,7 @@ def create_app() -> FastAPI:
         learning_router,
         habits_router,
         projects_router,
+        fitness_router,
         notes_router,
         journal_router,
         planner_router,

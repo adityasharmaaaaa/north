@@ -116,6 +116,8 @@ class GoalOut(Schema):
     forecast_date: date | None = None
     # Mean 30-day adherence of linked habits; counts toward `health`.
     habit_adherence: float | None = None
+    # 30-day adherence to the weekly workout target, when this is the workout goal.
+    workout_adherence: float | None = None
     project: ProjectRef | None = None
 
 

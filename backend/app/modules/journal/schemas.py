@@ -69,6 +69,9 @@ class DaySummary(Schema):
     habits_done: list[str] = []
     # Only known for today (which habits were due on a past day isn't kept).
     habits_total: int | None = None
+    # Workouts (by name) and kilometres run that day.
+    workouts: list[str] = []
+    run_km: float = 0
 
 
 class JournalDay(Schema):

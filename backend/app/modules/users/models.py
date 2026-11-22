@@ -71,6 +71,16 @@ class UserSettings(TimestampMixin, Base):
         ARRAY(sa.SmallInteger), nullable=False, server_default="{1,3,7,14,30,60}"
     )
     desired_retention: Mapped[float] = mapped_column(sa.Float, nullable=False, server_default="0.9")
+    # Fitness targets (P4.3), edited through /fitness/targets. None means no target.
+    weekly_workout_target: Mapped[int | None] = mapped_column(sa.SmallInteger)
+    weekly_run_km_target: Mapped[float | None] = mapped_column(sa.Numeric(5, 1, asdecimal=False))
+    daily_kcal_target: Mapped[int | None] = mapped_column(sa.Integer)
+    daily_protein_g_target: Mapped[int | None] = mapped_column(sa.SmallInteger)
+    daily_water_ml_target: Mapped[int | None] = mapped_column(sa.Integer)
+    # Workouts per week (against weekly_workout_target) count toward this goal's health.
+    workout_goal_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), sa.ForeignKey("goals.id", ondelete="SET NULL")
+    )
 
 
 class AvailabilityWindow(IdMixin, UserOwnedMixin, TimestampMixin, Base):

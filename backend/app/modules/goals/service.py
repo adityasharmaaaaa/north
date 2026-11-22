@@ -79,6 +79,10 @@ class StatsHooks:
     habit_adherence_by_goal: (
         Callable[[AsyncSession, uuid.UUID, str, date], Awaitable[dict[uuid.UUID, float]]] | None
     ) = None
+    # Same shape: 30-day adherence to the weekly workout target (fitness).
+    workout_adherence_by_goal: (
+        Callable[[AsyncSession, uuid.UUID, str, date], Awaitable[dict[uuid.UUID, float]]] | None
+    ) = None
     extra: dict[str, object] = field(default_factory=dict)
 
 
@@ -204,14 +208,22 @@ async def _decorate(
     habits: dict[uuid.UUID, float] = {}
     if stats_hooks.habit_adherence_by_goal:
         habits = await stats_hooks.habit_adherence_by_goal(db, user.id, user.timezone, today)
+    workouts: dict[uuid.UUID, float] = {}
+    if stats_hooks.workout_adherence_by_goal:
+        workouts = await stats_hooks.workout_adherence_by_goal(db, user.id, user.timezone, today)
     out: dict[uuid.UUID, GoalOut] = {}
     for g in goals:
         p = progress[g.id]
         health = compute_health(p, g.start_date, g.target_date, today, g.status)
         item = GoalOut.model_validate(g)
         item.progress = round(p, 4)
-        item.health = combine_health(health.status if health else None, habits.get(g.id), g.status)
+        # The worse of the habit and workout adherence counts toward health.
+        routine = [a for a in (habits.get(g.id), workouts.get(g.id)) if a is not None]
+        item.health = combine_health(
+            health.status if health else None, min(routine) if routine else None, g.status
+        )
         item.habit_adherence = round(habits[g.id], 4) if g.id in habits else None
+        item.workout_adherence = round(workouts[g.id], 4) if g.id in workouts else None
         item.project = projects.get(g.project_id) if g.project_id else None
         item.expected_progress = round(health.expected, 4) if health else None
         item.forecast_date = (

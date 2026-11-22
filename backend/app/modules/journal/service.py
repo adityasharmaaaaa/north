@@ -1,6 +1,6 @@
 """Daily journal (P4.2). One entry per local day with the SPEC §16 reflection fields, mood
 and energy (Phase 4 decision 4), and up to three of the next day's priorities, which are
-real tasks. The day's summary (tasks done, focus minutes, habits) is read from those
+real tasks. The day's summary (tasks done, focus minutes, habits, workouts) is read from those
 modules' tables and never copied. Streaks and trends are computed on read."""
 
 import uuid
@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.errors import NotFound, Unprocessable
 from app.core.time import day_bounds, local_today
 from app.modules.activity import service as activity
+from app.modules.fitness import service as fitness
 from app.modules.habits import service as habits
 from app.modules.habits.models import Habit, HabitLog
 from app.modules.journal.models import JournalEntry, JournalPriority
@@ -119,11 +120,14 @@ async def _summary(db: AsyncSession, user: users.User, day: date) -> DaySummary:
     total = None
     if day == local_today(user.timezone):
         total = (await habits.today(db, user)).total
+    workouts, run_km = await fitness.day_facts(db, user, day)
     return DaySummary(
         tasks_completed=[DoneTask(id=t.id, title=t.title, kind=t.kind) for t in done],
         focus_minutes=await sessions.focused_minutes(db, user.id, start, end),
         habits_done=list(habit_rows.all()),
         habits_total=total,
+        workouts=workouts,
+        run_km=run_km,
     )
 
 

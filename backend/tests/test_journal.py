@@ -119,7 +119,14 @@ async def test_day_summary(client: AsyncClient, make: Make) -> None:
 
     past = (_today() - timedelta(days=3)).isoformat()
     s = (await client.get(f"/journal/{past}")).json()["summary"]
-    assert s == {"tasks_completed": [], "focus_minutes": 0, "habits_done": [], "habits_total": None}
+    assert s == {
+        "tasks_completed": [],
+        "focus_minutes": 0,
+        "habits_done": [],
+        "habits_total": None,
+        "workouts": [],
+        "run_km": 0,
+    }
 
 
 async def test_insights_and_privacy(client: AsyncClient, other: AsyncClient) -> None:
