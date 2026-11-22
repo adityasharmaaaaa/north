@@ -728,21 +728,23 @@ analytics milestone.
 - [x] pytest (PRs, pace, targets in IST) + Vitest + a11y. The journal's day summary shows
   workouts and km. See docs/adr/0018.
 
-**P4.4 — Finance**
-- [ ] Accounts with computed balances, and transactions (income, expense, transfer) with
+**P4.4 — Finance (done)**
+- [x] Accounts with computed balances, and transactions (income, expense, transfer) with
   categories. A quick-add form remembers the last account and category. CSV export.
-- [ ] Monthly budgets per category with spent vs budget. Recurring payments and
+- [x] Monthly budgets per category with spent vs budget. Recurring payments and
   subscriptions show as "due" with a one-click **Record** (never auto-created, SPEC §12),
   plus their yearly cost.
-- [ ] Savings goals (progress from the linked account's balance, which feeds goal health) and
+- [x] Savings goals (progress from the linked account's balance, which feeds goal health) and
   investment valuations entered by hand.
-- [ ] Purchase check (`POST /finance/purchase-check`, pure and not persisted). It shows the
+- [x] Purchase check (`POST /finance/purchase-check`, pure and not persisted). It shows the
   price against free cash after commitments, this month's budget room, how much the purchase
   delays each savings goal, and months of saving needed. Usefulness and priority are inputs
   and colour the verdict.
-- [ ] `/finance` charts (income vs expenses vs savings per month, spending by category,
+- [x] `/finance` charts (income vs expenses vs savings per month, spending by category,
   monthly pattern) and a "hide amounts" toggle. Dashboard "Spending this month" widget.
   pytest (balances, transfers, budgets in IST months, purchase check) + Vitest + a11y.
+  See docs/adr/0019. `DB` now commits before the response is sent (it ran after, which made
+  refetch-on-success read stale state and the e2e flaky).
 
 ### Decisions (confirmed 2026-11-22)
 1. **Bugs are tasks** (`tasks.kind = bug`), so the planner, Board and dev hours treat them
