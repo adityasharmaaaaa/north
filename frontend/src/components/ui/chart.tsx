@@ -222,3 +222,90 @@ export const RANGES = [
   { value: 12, label: "12 weeks" },
   { value: 26, label: "26 weeks" },
 ];
+
+export type LineSeries = {
+  key: string;
+  /** Stroke colour as a token class, e.g. "stroke-accent". */
+  className: string;
+  points: { x: number; y: number }[];
+  dashed?: boolean;
+};
+
+/** Lines over a shared x range (e.g. days as timestamps). Scales to the container width;
+ * the y range pads the data so a flat series still shows. */
+export function LineChart({
+  series,
+  height = 150,
+  yLabel,
+  xLabels,
+  invert,
+}: {
+  series: LineSeries[];
+  height?: number;
+  /** Formats the min and max shown on the left. */
+  yLabel: (y: number) => string;
+  /** Text under the left and right ends. */
+  xLabels: [string, string];
+  /** Smaller is better (pace): draw it higher. */
+  invert?: boolean;
+}) {
+  const all = series.flatMap((s) => s.points);
+  if (!all.length) return null;
+  const xs = all.map((p) => p.x);
+  const ys = all.map((p) => p.y);
+  const [x0, x1] = [Math.min(...xs), Math.max(...xs)];
+  const pad = Math.max((Math.max(...ys) - Math.min(...ys)) * 0.1, Math.abs(Math.max(...ys)) * 0.01, 0.5);
+  const [y0, y1] = [Math.min(...ys) - pad, Math.max(...ys) + pad];
+  const px = (x: number) => (x1 === x0 ? 50 : ((x - x0) / (x1 - x0)) * 100);
+  const py = (y: number) => {
+    const t = (y - y0) / (y1 - y0);
+    return (invert ? t : 1 - t) * 100;
+  };
+  return (
+    <div>
+      <div className="flex gap-2">
+        <div className="flex w-14 shrink-0 flex-col justify-between text-right text-[10px] text-muted tabular-nums">
+          <span>{yLabel(invert ? y0 : y1)}</span>
+          <span>{yLabel(invert ? y1 : y0)}</span>
+        </div>
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          className="w-full overflow-visible border-b border-l border-border"
+          style={{ height }}
+        >
+          {series.map((s) =>
+            s.points.length === 1 ? (
+              <line
+                key={s.key}
+                x1={px(s.points[0]!.x) - 0.8}
+                x2={px(s.points[0]!.x) + 0.8}
+                y1={py(s.points[0]!.y)}
+                y2={py(s.points[0]!.y)}
+                className={s.className}
+                strokeWidth={6}
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            ) : (
+              <polyline
+                key={s.key}
+                fill="none"
+                className={s.className}
+                strokeWidth={2}
+                strokeLinejoin="round"
+                strokeDasharray={s.dashed ? "4 3" : undefined}
+                vectorEffect="non-scaling-stroke"
+                points={s.points.map((p) => `${px(p.x)},${py(p.y)}`).join(" ")}
+              />
+            ),
+          )}
+        </svg>
+      </div>
+      <div className="mt-1 ml-16 flex justify-between text-[10px] text-muted">
+        <span>{xLabels[0]}</span>
+        <span>{xLabels[1]}</span>
+      </div>
+    </div>
+  );
+}

@@ -400,10 +400,17 @@ function DaySummary({ summary: s, isToday }: { summary: S["DaySummary"]; isToday
     <Card>
       <CardHeader
         title={isToday ? "Today so far" : "That day"}
-        description="From your tasks, focus sessions and habits"
+        description="From your tasks, focus sessions, habits and training"
       />
       <CardBody className="space-y-3 text-sm">
         <SummaryRow label="Focus">{minutesLabel(s.focus_minutes)}</SummaryRow>
+        {s.workouts.length || s.run_km ? (
+          <SummaryRow label="Training">
+            {[s.workouts.join(", "), s.run_km ? `${Number(s.run_km.toFixed(2))} km run` : null]
+              .filter(Boolean)
+              .join(" · ")}
+          </SummaryRow>
+        ) : null}
         <SummaryRow label="Habits">
           {s.habits_total != null ? `${s.habits_done.length} of ${s.habits_total}` : s.habits_done.length}
         </SummaryRow>

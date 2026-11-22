@@ -203,5 +203,40 @@ for (const scheme of ["light", "dark"] as const) {
     await page.goto("/dashboard");
     await expect(page.getByRole("link", { name: "Open today's entry" })).toBeVisible();
     await audit(page, `${scheme} /dashboard with journal and notes`);
+
+    // Fitness: today's cards, a workout with a logged set, progress, library and targets.
+    await page.goto("/fitness");
+    await expect(page.getByRole("heading", { name: "This week" })).toBeVisible();
+    await page.getByLabel("Meal").fill("Dal rice");
+    await page.getByLabel("kcal").fill("600");
+    await page.getByRole("button", { name: "Log meal" }).click();
+    await expect(page.getByText("Dal rice")).toBeVisible();
+    await audit(page, `${scheme} /fitness today`);
+    await page.getByRole("button", { name: /Start workout/ }).click();
+    await page.getByRole("menuitem", { name: "Empty workout" }).click();
+    await expect(page).toHaveURL(/\/fitness\/workouts\//);
+    await page.getByRole("combobox", { name: "Add an exercise" }).selectOption({ label: "Bench press" });
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await page.getByLabel("Reps").fill("5");
+    await page.getByLabel("kg").fill("60");
+    await page.getByRole("button", { name: "Log set" }).click();
+    await expect(page.getByText("5 × 60 kg")).toBeVisible();
+    await audit(page, `${scheme} /fitness/workouts/[id]`);
+    await page.getByRole("button", { name: "Finish workout" }).click();
+    await expect(page).toHaveURL(/\/fitness$/);
+    await page.getByRole("tab", { name: "Progress" }).click();
+    await expect(page.getByRole("heading", { name: "Workouts per week" })).toBeVisible();
+    await audit(page, `${scheme} /fitness progress`);
+    await page.getByRole("tab", { name: "Routines & exercises" }).click();
+    await page.getByRole("button", { name: "New routine" }).click();
+    await audit(page, `${scheme} /fitness routine form`);
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Targets" }).click();
+    await expect(page.getByLabel("Workouts per week")).toBeVisible();
+    await audit(page, `${scheme} /fitness targets`);
+    await page.keyboard.press("Escape");
+    await page.goto("/dashboard");
+    await expect(page.getByRole("link", { name: "Open fitness" })).toBeVisible();
+    await audit(page, `${scheme} /dashboard with fitness`);
   });
 }

@@ -25,6 +25,7 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
 import { EmptyState, ErrorNote, Skeleton } from "@/components/ui/feedback";
 import { ProgressBar } from "@/components/ui/progress";
+import { FitnessSummary } from "@/features/fitness/fitness-panel";
 import { GoalCard } from "@/features/goals/goal-bits";
 import { HabitLine } from "@/features/habits/habit-check";
 import { QuickCapture } from "@/features/notes/quick-capture";
@@ -147,6 +148,18 @@ export function Dashboard() {
     ),
     habits: <HabitsPanel habits={data.habits} />,
     projects: <ProjectsPanel projects={data.projects ?? []} />,
+    fitness: (
+      <Panel
+        title="Fitness today"
+        action={
+          <Link href="/fitness" className="text-xs text-accent hover:underline">
+            Open fitness
+          </Link>
+        }
+      >
+        <FitnessSummary today={data.fitness} />
+      </Panel>
+    ),
     journal: <JournalPanel journal={data.journal} onOpenTask={setTaskId} onComplete={onComplete} />,
     notes: (
       <Panel
