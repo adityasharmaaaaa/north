@@ -698,20 +698,22 @@ analytics milestone.
 - [x] Sidebar link, dashboard "Active projects" widget, pytest + Vitest + a11y.
   See docs/adr/0016. The Kanban card's drag handle moved inside its `<li>` (an axe fix).
 
-**P4.2 — Notes and daily journal**
-- [ ] Notes with folders, tags, kinds, pinning and markdown. The topic-notes renderer moves to
-  `components/ui/markdown` and gains fenced code blocks and `$…$` maths, rendered by KaTeX
+**P4.2 — Notes and daily journal (done)**
+- [x] Notes with folders, tags, kinds, pinning and markdown. The topic-notes renderer moved to
+  `components/ui/markdown` and gained code-block languages and `$…$` maths, rendered by KaTeX
   (one new dependency).
-- [ ] `[[Title]]` links with autocomplete, backlinks, and "related" notes (shared tags and
-  links). Semantic search waits for Phase 5.
-- [ ] Full-text search (`websearch_to_tsquery`, `ts_headline` snippets) across notes, with
+- [x] `[[Title]]` links with autocomplete, backlinks, and "related" notes (shared tags and
+  links). Links resolve by title on read, so they start working once the note exists.
+  Semantic search waits for Phase 5.
+- [x] Full-text search (`websearch_to_tsquery`, `ts_headline` snippets) across notes, with
   filters for kind, folder, tag and project. Quick capture from the dashboard.
-- [ ] `/journal/[day]` with the SPEC §16 fields, mood and energy, and dictation through the
-  browser's Web Speech API where available. A read-only "Today" panel shows tasks done, focus
-  minutes, habits and workouts from their own tables. You pick up to 3 of tomorrow's priorities
-  from your tasks, and they appear on tomorrow's dashboard.
-- [ ] Journal streak and mood/energy trend chart. Dashboard "Journal" widget (write today's
-  entry, or see tomorrow's priorities). pytest + Vitest + a11y.
+- [x] `/journal/[day]` with the SPEC §16 fields, mood and energy, and dictation through the
+  browser's Web Speech API where available. A read-only panel shows tasks done, focus minutes
+  and habits from their own tables (workouts join with P4.3). You pick up to 3 of tomorrow's
+  priorities from your tasks, and they appear on tomorrow's dashboard.
+- [x] Journal streak and mood/energy trend chart. Dashboard "Journal" and "Quick capture"
+  widgets. The project page gains a Journal tab (its engineering notes). pytest + Vitest + a11y.
+  See docs/adr/0017.
 
 **P4.3 — Fitness and health**
 - [ ] Exercise library (seeded), routines, and logging a workout from a routine or from
