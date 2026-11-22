@@ -265,6 +265,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/focus/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Focus Analytics
+         * @description When you focus best, planned vs actual per week, and where attention goes.
+         */
+        get: operations["focus_analytics_api_v1_focus_analytics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/focus/current": {
         parameters: {
             query?: never;
@@ -748,6 +768,26 @@ export interface paths {
         };
         /** Healthz */
         get: operations["healthz_api_v1_healthz_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learning/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Learning Analytics
+         * @description Hours per subject, topics completed, confidence, retention, adherence, consistency.
+         */
+        get: operations["learning_analytics_api_v1_learning_analytics_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1561,6 +1601,16 @@ export interface components {
             /** Task Ids */
             task_ids?: string[] | null;
         };
+        /**
+         * Adherence
+         * @description Reviews done by the day they were due, out of those done in the window.
+         */
+        Adherence: {
+            /** On Time */
+            on_time: number;
+            /** Total */
+            total: number;
+        };
         /** AiStatus */
         AiStatus: {
             /** Configured */
@@ -1625,6 +1675,12 @@ export interface components {
             name?: string | null;
             /** Sort Order */
             sort_order?: number | null;
+        };
+        /** AttentionSlice */
+        AttentionSlice: {
+            goal: components["schemas"]["GoalRef"] | null;
+            /** Minutes */
+            minutes: number;
         };
         /**
          * AvailabilityPurpose
@@ -1829,6 +1885,13 @@ export interface components {
             days?: number;
             /** Text */
             text: string;
+        };
+        /** ConfidenceBucket */
+        ConfidenceBucket: {
+            /** Confidence */
+            confidence: number | null;
+            /** Topics */
+            topics: number;
         };
         /** DayProgress */
         DayProgress: {
@@ -2301,6 +2364,35 @@ export interface components {
          * @enum {string}
          */
         Flexibility: "fixed" | "flexible";
+        /** FocusAnalytics */
+        FocusAnalytics: {
+            /** Avg Rating */
+            avg_rating: number | null;
+            /** Best Hour */
+            best_hour: number | null;
+            /** By Goal */
+            by_goal: components["schemas"]["AttentionSlice"][];
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /** Heatmap */
+            heatmap: components["schemas"]["HeatCell"][];
+            /** Sessions */
+            sessions: number;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /** Total Minutes */
+            total_minutes: number;
+            /** Weekly */
+            weekly: components["schemas"]["FocusWeek"][];
+            /** Weeks */
+            weeks: number;
+        };
         /**
          * FocusMode
          * @enum {string}
@@ -2368,6 +2460,22 @@ export interface components {
             week_minutes: number;
             /** Weekly Target Minutes */
             weekly_target_minutes: number | null;
+        };
+        /** FocusWeek */
+        FocusWeek: {
+            /** Actual Minutes */
+            actual_minutes: number;
+            /** Blocks Kept */
+            blocks_kept: number;
+            /** Blocks Resolved */
+            blocks_resolved: number;
+            /** Planned Minutes */
+            planned_minutes: number;
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
         };
         /** FreeSlotOut */
         FreeSlotOut: {
@@ -2833,6 +2941,24 @@ export interface components {
             total: number;
         };
         /**
+         * HeatCell
+         * @description Focus in one local weekday (0 = Monday) by hour cell of the window.
+         */
+        HeatCell: {
+            /** Avg Rating */
+            avg_rating: number | null;
+            /** Hour */
+            hour: number;
+            /** Minutes */
+            minutes: number;
+            /** Rated Minutes */
+            rated_minutes: number;
+            /** Sessions */
+            sessions: number;
+            /** Weekday */
+            weekday: number;
+        };
+        /**
          * ItemAction
          * @enum {string}
          */
@@ -2874,6 +3000,73 @@ export interface components {
         "Layout-Output": {
             /** Widgets */
             widgets: components["schemas"]["Widget-Output"][];
+        };
+        /** LearningAnalytics */
+        LearningAnalytics: {
+            card_adherence: components["schemas"]["Adherence"];
+            /** Card Reviews */
+            card_reviews: number;
+            /** Confidence */
+            confidence: components["schemas"]["ConfidenceBucket"][];
+            /** Current Streak */
+            current_streak: number;
+            /** Days */
+            days: components["schemas"]["StudyDay"][];
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /** Longest Streak */
+            longest_streak: number;
+            /** Overdue Cards */
+            overdue_cards: number;
+            /** Overdue Revisions */
+            overdue_revisions: number;
+            /** Retention */
+            retention: number | null;
+            revision_adherence: components["schemas"]["Adherence"];
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /** Study Days */
+            study_days: number;
+            /** Subjects */
+            subjects: components["schemas"]["SubjectRef"][];
+            /** Topics Completed */
+            topics_completed: number;
+            /** Topics Completed Before */
+            topics_completed_before: number;
+            /** Topics Total */
+            topics_total: number;
+            /** Total Minutes */
+            total_minutes: number;
+            /** Week Minutes */
+            week_minutes: number;
+            /** Weekly */
+            weekly: components["schemas"]["LearningWeek"][];
+            /** Weeks */
+            weeks: number;
+        };
+        /** LearningWeek */
+        LearningWeek: {
+            /** By Subject */
+            by_subject: components["schemas"]["SubjectMinutes"][];
+            /** Card Reviews */
+            card_reviews: number;
+            /** Minutes */
+            minutes: number;
+            /** Retention */
+            retention: number | null;
+            /** Topics Completed */
+            topics_completed: number;
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
         };
         /**
          * LimitLoad
@@ -3688,6 +3881,16 @@ export interface components {
          * @enum {string}
          */
         Source: "user" | "ai" | "import";
+        /** StudyDay */
+        StudyDay: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Minutes */
+            minutes: number;
+        };
         /**
          * SubjectColor
          * @description Palette keys; the frontend maps each to a theme token.
@@ -3776,6 +3979,16 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** SubjectMinutes */
+        SubjectMinutes: {
+            /** Minutes */
+            minutes: number;
+            /**
+             * Subject Id
+             * Format: uuid
+             */
+            subject_id: string;
         };
         /** SubjectOut */
         SubjectOut: {
@@ -4279,6 +4492,11 @@ export interface components {
             free_minutes_left: number;
             habits: components["schemas"]["HabitsToday"];
             layout: components["schemas"]["Layout-Output"];
+            /**
+             * Learning Week Minutes
+             * @default 0
+             */
+            learning_week_minutes: number;
             /** Needs Review */
             needs_review: components["schemas"]["SessionOut"][];
             /**
@@ -4683,7 +4901,7 @@ export interface components {
              * Id
              * @enum {string}
              */
-            id: "progress" | "agenda" | "overdue" | "upcoming" | "free_time" | "focus" | "goals" | "needs_review" | "review" | "habits";
+            id: "progress" | "agenda" | "overdue" | "upcoming" | "free_time" | "focus" | "learning" | "goals" | "needs_review" | "review" | "habits";
             /**
              * Visible
              * @default true
@@ -4696,7 +4914,7 @@ export interface components {
              * Id
              * @enum {string}
              */
-            id: "progress" | "agenda" | "overdue" | "upcoming" | "free_time" | "focus" | "goals" | "needs_review" | "review" | "habits";
+            id: "progress" | "agenda" | "overdue" | "upcoming" | "free_time" | "focus" | "learning" | "goals" | "needs_review" | "review" | "habits";
             /**
              * Visible
              * @default true
@@ -5350,6 +5568,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TodayOut"];
+                };
+            };
+        };
+    };
+    focus_analytics_api_v1_focus_analytics_get: {
+        parameters: {
+            query?: {
+                weeks?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusAnalytics"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -6404,6 +6653,37 @@ export interface operations {
                     "application/json": {
                         [key: string]: string;
                     };
+                };
+            };
+        };
+    };
+    learning_analytics_api_v1_learning_analytics_get: {
+        parameters: {
+            query?: {
+                weeks?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningAnalytics"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

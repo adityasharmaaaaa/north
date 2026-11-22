@@ -157,6 +157,25 @@
         "title": "AddTime",
         "type": "object"
       },
+      "Adherence": {
+        "description": "Reviews done by the day they were due, out of those done in the window.",
+        "properties": {
+          "on_time": {
+            "title": "On Time",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "on_time",
+          "total"
+        ],
+        "title": "Adherence",
+        "type": "object"
+      },
       "AiStatus": {
         "properties": {
           "configured": {
@@ -361,6 +380,30 @@
           }
         },
         "title": "AreaPatch",
+        "type": "object"
+      },
+      "AttentionSlice": {
+        "properties": {
+          "goal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GoalRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "goal",
+          "minutes"
+        ],
+        "title": "AttentionSlice",
         "type": "object"
       },
       "AvailabilityPurpose": {
@@ -842,6 +885,31 @@
           "text"
         ],
         "title": "CommandRequest",
+        "type": "object"
+      },
+      "ConfidenceBucket": {
+        "properties": {
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "topics": {
+            "title": "Topics",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "confidence",
+          "topics"
+        ],
+        "title": "ConfidenceBucket",
         "type": "object"
       },
       "DayProgress": {
@@ -2521,6 +2589,89 @@
         "title": "Flexibility",
         "type": "string"
       },
+      "FocusAnalytics": {
+        "properties": {
+          "avg_rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Rating"
+          },
+          "best_hour": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Hour"
+          },
+          "by_goal": {
+            "items": {
+              "$ref": "#/components/schemas/AttentionSlice"
+            },
+            "title": "By Goal",
+            "type": "array"
+          },
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "heatmap": {
+            "items": {
+              "$ref": "#/components/schemas/HeatCell"
+            },
+            "title": "Heatmap",
+            "type": "array"
+          },
+          "sessions": {
+            "title": "Sessions",
+            "type": "integer"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          },
+          "total_minutes": {
+            "title": "Total Minutes",
+            "type": "integer"
+          },
+          "weekly": {
+            "items": {
+              "$ref": "#/components/schemas/FocusWeek"
+            },
+            "title": "Weekly",
+            "type": "array"
+          },
+          "weeks": {
+            "title": "Weeks",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "weeks",
+          "total_minutes",
+          "sessions",
+          "avg_rating",
+          "best_hour",
+          "heatmap",
+          "weekly",
+          "by_goal"
+        ],
+        "title": "FocusAnalytics",
+        "type": "object"
+      },
       "FocusMode": {
         "enum": [
           "pomodoro",
@@ -2764,6 +2915,40 @@
           "avg_focus_rating_7d"
         ],
         "title": "FocusSummary",
+        "type": "object"
+      },
+      "FocusWeek": {
+        "properties": {
+          "actual_minutes": {
+            "title": "Actual Minutes",
+            "type": "integer"
+          },
+          "blocks_kept": {
+            "title": "Blocks Kept",
+            "type": "integer"
+          },
+          "blocks_resolved": {
+            "title": "Blocks Resolved",
+            "type": "integer"
+          },
+          "planned_minutes": {
+            "title": "Planned Minutes",
+            "type": "integer"
+          },
+          "week_start": {
+            "format": "date",
+            "title": "Week Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "week_start",
+          "planned_minutes",
+          "actual_minutes",
+          "blocks_resolved",
+          "blocks_kept"
+        ],
+        "title": "FocusWeek",
         "type": "object"
       },
       "FreeSlotOut": {
@@ -4395,6 +4580,52 @@
         "title": "HabitsToday",
         "type": "object"
       },
+      "HeatCell": {
+        "description": "Focus in one local weekday (0 = Monday) by hour cell of the window.",
+        "properties": {
+          "avg_rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Rating"
+          },
+          "hour": {
+            "title": "Hour",
+            "type": "integer"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "rated_minutes": {
+            "title": "Rated Minutes",
+            "type": "integer"
+          },
+          "sessions": {
+            "title": "Sessions",
+            "type": "integer"
+          },
+          "weekday": {
+            "title": "Weekday",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "weekday",
+          "hour",
+          "minutes",
+          "sessions",
+          "avg_rating",
+          "rated_minutes"
+        ],
+        "title": "HeatCell",
+        "type": "object"
+      },
       "ItemAction": {
         "enum": [
           "create",
@@ -4480,7 +4711,7 @@
             "items": {
               "$ref": "#/components/schemas/Widget-Input"
             },
-            "maxItems": 10,
+            "maxItems": 11,
             "title": "Widgets",
             "type": "array"
           }
@@ -4497,7 +4728,7 @@
             "items": {
               "$ref": "#/components/schemas/Widget-Output"
             },
-            "maxItems": 10,
+            "maxItems": 11,
             "title": "Widgets",
             "type": "array"
           }
@@ -4506,6 +4737,187 @@
           "widgets"
         ],
         "title": "Layout",
+        "type": "object"
+      },
+      "LearningAnalytics": {
+        "properties": {
+          "card_adherence": {
+            "$ref": "#/components/schemas/Adherence"
+          },
+          "card_reviews": {
+            "title": "Card Reviews",
+            "type": "integer"
+          },
+          "confidence": {
+            "items": {
+              "$ref": "#/components/schemas/ConfidenceBucket"
+            },
+            "title": "Confidence",
+            "type": "array"
+          },
+          "current_streak": {
+            "title": "Current Streak",
+            "type": "integer"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/StudyDay"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "longest_streak": {
+            "title": "Longest Streak",
+            "type": "integer"
+          },
+          "overdue_cards": {
+            "title": "Overdue Cards",
+            "type": "integer"
+          },
+          "overdue_revisions": {
+            "title": "Overdue Revisions",
+            "type": "integer"
+          },
+          "retention": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retention"
+          },
+          "revision_adherence": {
+            "$ref": "#/components/schemas/Adherence"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          },
+          "study_days": {
+            "title": "Study Days",
+            "type": "integer"
+          },
+          "subjects": {
+            "items": {
+              "$ref": "#/components/schemas/SubjectRef"
+            },
+            "title": "Subjects",
+            "type": "array"
+          },
+          "topics_completed": {
+            "title": "Topics Completed",
+            "type": "integer"
+          },
+          "topics_completed_before": {
+            "title": "Topics Completed Before",
+            "type": "integer"
+          },
+          "topics_total": {
+            "title": "Topics Total",
+            "type": "integer"
+          },
+          "total_minutes": {
+            "title": "Total Minutes",
+            "type": "integer"
+          },
+          "week_minutes": {
+            "title": "Week Minutes",
+            "type": "integer"
+          },
+          "weekly": {
+            "items": {
+              "$ref": "#/components/schemas/LearningWeek"
+            },
+            "title": "Weekly",
+            "type": "array"
+          },
+          "weeks": {
+            "title": "Weeks",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "weeks",
+          "subjects",
+          "weekly",
+          "total_minutes",
+          "week_minutes",
+          "topics_total",
+          "topics_completed",
+          "topics_completed_before",
+          "confidence",
+          "card_reviews",
+          "retention",
+          "card_adherence",
+          "revision_adherence",
+          "overdue_cards",
+          "overdue_revisions",
+          "days",
+          "study_days",
+          "current_streak",
+          "longest_streak"
+        ],
+        "title": "LearningAnalytics",
+        "type": "object"
+      },
+      "LearningWeek": {
+        "properties": {
+          "by_subject": {
+            "items": {
+              "$ref": "#/components/schemas/SubjectMinutes"
+            },
+            "title": "By Subject",
+            "type": "array"
+          },
+          "card_reviews": {
+            "title": "Card Reviews",
+            "type": "integer"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "retention": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retention"
+          },
+          "topics_completed": {
+            "title": "Topics Completed",
+            "type": "integer"
+          },
+          "week_start": {
+            "format": "date",
+            "title": "Week Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "week_start",
+          "minutes",
+          "by_subject",
+          "topics_completed",
+          "card_reviews",
+          "retention"
+        ],
+        "title": "LearningWeek",
         "type": "object"
       },
       "LimitLoad": {
@@ -6954,6 +7366,25 @@
         "title": "Source",
         "type": "string"
       },
+      "StudyDay": {
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "day",
+          "minutes"
+        ],
+        "title": "StudyDay",
+        "type": "object"
+      },
       "SubjectColor": {
         "description": "Palette keys; the frontend maps each to a theme token.",
         "enum": [
@@ -7196,6 +7627,25 @@
           "external_prerequisites"
         ],
         "title": "SubjectDetail",
+        "type": "object"
+      },
+      "SubjectMinutes": {
+        "properties": {
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "subject_id": {
+            "format": "uuid",
+            "title": "Subject Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject_id",
+          "minutes"
+        ],
+        "title": "SubjectMinutes",
         "type": "object"
       },
       "SubjectOut": {
@@ -8877,6 +9327,11 @@
           "layout": {
             "$ref": "#/components/schemas/Layout-Output"
           },
+          "learning_week_minutes": {
+            "default": 0,
+            "title": "Learning Week Minutes",
+            "type": "integer"
+          },
           "needs_review": {
             "items": {
               "$ref": "#/components/schemas/SessionOut"
@@ -8941,6 +9396,7 @@
           "planned_minutes",
           "focused_minutes",
           "daily_focus_target_minutes",
+          "learning_week_minutes",
           "active_goals",
           "needs_review",
           "pending_plan",
@@ -9861,6 +10317,7 @@
               "upcoming",
               "free_time",
               "focus",
+              "learning",
               "goals",
               "needs_review",
               "review",
@@ -9891,6 +10348,7 @@
               "upcoming",
               "free_time",
               "focus",
+              "learning",
               "goals",
               "needs_review",
               "review",
@@ -10876,6 +11334,52 @@
         "summary": "Today",
         "tags": [
           "dashboard"
+        ]
+      }
+    },
+    "/api/v1/focus/analytics": {
+      "get": {
+        "description": "When you focus best, planned vs actual per week, and where attention goes.",
+        "operationId": "focus_analytics_api_v1_focus_analytics_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "weeks",
+            "required": false,
+            "schema": {
+              "default": 12,
+              "maximum": 52,
+              "minimum": 1,
+              "title": "Weeks",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusAnalytics"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Focus Analytics",
+        "tags": [
+          "focus"
         ]
       }
     },
@@ -12424,6 +12928,52 @@
         "summary": "Healthz",
         "tags": [
           "system"
+        ]
+      }
+    },
+    "/api/v1/learning/analytics": {
+      "get": {
+        "description": "Hours per subject, topics completed, confidence, retention, adherence, consistency.",
+        "operationId": "learning_analytics_api_v1_learning_analytics_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "weeks",
+            "required": false,
+            "schema": {
+              "default": 12,
+              "maximum": 52,
+              "minimum": 1,
+              "title": "Weeks",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningAnalytics"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Learning Analytics",
+        "tags": [
+          "learning"
         ]
       }
     },
