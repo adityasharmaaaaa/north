@@ -715,17 +715,18 @@ analytics milestone.
   widgets. The project page gains a Journal tab (its engineering notes). pytest + Vitest + a11y.
   See docs/adr/0017.
 
-**P4.3 — Fitness and health**
-- [ ] Exercise library (seeded), routines, and logging a workout from a routine or from
+**P4.3 — Fitness and health (done)**
+- [x] Exercise library (seeded), routines, and logging a workout from a routine or from
   scratch. Each set is typed once, and "same as last time" prefills from history.
-- [ ] Personal records: heaviest weight, best estimated 1RM (Epley) and most reps per
+- [x] Personal records: heaviest weight, best estimated 1RM (Epley) and most reps per
   exercise, plus fastest pace over 1, 5 and 10 km from runs. The badge appears when you log the set.
-- [ ] Runs, meals (macros typed in, saved meals for one-tap logging), water and a daily body
+- [x] Runs, meals (macros typed in, saved meals for one-tap logging), water and a daily body
   log (weight, sleep, measurements, recovery notes).
-- [ ] `/fitness` with today's view and weekly targets. Charts: weekly volume, workouts per
+- [x] `/fitness` with today's view and weekly targets. Charts: weekly volume, workouts per
   week, weekly km, pace trend, body weight with a 7-day average, kcal/protein vs target.
   Dashboard "Fitness today" widget. A goal can count workouts per week toward its health.
-- [ ] pytest (PRs, pace, targets in IST) + Vitest + a11y.
+- [x] pytest (PRs, pace, targets in IST) + Vitest + a11y. The journal's day summary shows
+  workouts and km. See docs/adr/0018.
 
 **P4.4 — Finance**
 - [ ] Accounts with computed balances, and transactions (income, expense, transfer) with
