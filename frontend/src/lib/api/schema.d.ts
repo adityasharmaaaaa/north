@@ -265,6 +265,347 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/finance/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Accounts */
+        get: operations["list_accounts_api_v1_finance_accounts_get"];
+        put?: never;
+        /** Create Account */
+        post: operations["create_account_api_v1_finance_accounts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/accounts/{account_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Account */
+        get: operations["get_account_api_v1_finance_accounts__account_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Account */
+        delete: operations["delete_account_api_v1_finance_accounts__account_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Account */
+        patch: operations["update_account_api_v1_finance_accounts__account_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/finance/accounts/{account_id}/valuations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Valuations */
+        get: operations["list_valuations_api_v1_finance_accounts__account_id__valuations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/accounts/{account_id}/valuations/{as_of}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Valuation */
+        put: operations["set_valuation_api_v1_finance_accounts__account_id__valuations__as_of__put"];
+        post?: never;
+        /** Delete Valuation */
+        delete: operations["delete_valuation_api_v1_finance_accounts__account_id__valuations__as_of__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/budgets/{category_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Budget */
+        put: operations["set_budget_api_v1_finance_budgets__category_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Categories */
+        get: operations["list_categories_api_v1_finance_categories_get"];
+        put?: never;
+        /** Create Category */
+        post: operations["create_category_api_v1_finance_categories_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/categories/{category_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Category */
+        delete: operations["delete_category_api_v1_finance_categories__category_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Category */
+        patch: operations["update_category_api_v1_finance_categories__category_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/finance/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Finance Insights */
+        get: operations["finance_insights_api_v1_finance_insights_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/purchase-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Purchase Check
+         * @description Weighs a purchase against free cash, budget and savings goals. Saves nothing.
+         */
+        post: operations["purchase_check_api_v1_finance_purchase_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/recurring": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Recurring */
+        get: operations["list_recurring_api_v1_finance_recurring_get"];
+        put?: never;
+        /** Create Recurring */
+        post: operations["create_recurring_api_v1_finance_recurring_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/recurring/{recurring_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Recurring */
+        delete: operations["delete_recurring_api_v1_finance_recurring__recurring_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Recurring */
+        patch: operations["update_recurring_api_v1_finance_recurring__recurring_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/finance/recurring/{recurring_id}/record": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Recurring
+         * @description The one-click Record of a due payment. Nothing is ever recorded automatically.
+         */
+        post: operations["record_recurring_api_v1_finance_recurring__recurring_id__record_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/recurring/{recurring_id}/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Skip Recurring */
+        post: operations["skip_recurring_api_v1_finance_recurring__recurring_id__skip_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/savings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Savings */
+        get: operations["list_savings_api_v1_finance_savings_get"];
+        put?: never;
+        /** Create Savings */
+        post: operations["create_savings_api_v1_finance_savings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/savings/{savings_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Savings */
+        delete: operations["delete_savings_api_v1_finance_savings__savings_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Savings */
+        patch: operations["update_savings_api_v1_finance_savings__savings_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/finance/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Finance Summary */
+        get: operations["finance_summary_api_v1_finance_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Transactions */
+        get: operations["list_transactions_api_v1_finance_transactions_get"];
+        put?: never;
+        /** Create Transaction */
+        post: operations["create_transaction_api_v1_finance_transactions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/transactions.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Transactions */
+        get: operations["export_transactions_api_v1_finance_transactions_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/transactions/{txn_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Transaction */
+        delete: operations["delete_transaction_api_v1_finance_transactions__txn_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Transaction */
+        patch: operations["update_transaction_api_v1_finance_transactions__txn_id__patch"];
+        trace?: never;
+    };
     "/api/v1/fitness/body": {
         parameters: {
             query?: never;
@@ -2116,6 +2457,68 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AccountCreate */
+        AccountCreate: {
+            /** @default bank */
+            kind?: components["schemas"]["AccountKind"];
+            /** Name */
+            name: string;
+            /**
+             * Opening Balance Paise
+             * @default 0
+             */
+            opening_balance_paise?: number;
+        };
+        /**
+         * AccountKind
+         * @enum {string}
+         */
+        AccountKind: "bank" | "cash" | "card" | "wallet" | "investment";
+        /** AccountOut */
+        AccountOut: {
+            /** Archived At */
+            archived_at: string | null;
+            /**
+             * Balance Paise
+             * @default 0
+             */
+            balance_paise: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["AccountKind"];
+            latest_valuation: components["schemas"]["ValuationOut"] | null;
+            /**
+             * Ledger Paise
+             * @default 0
+             */
+            ledger_paise: number;
+            /** Name */
+            name: string;
+            /** Opening Balance Paise */
+            opening_balance_paise: number;
+            /** Position */
+            position: number;
+            /**
+             * Transaction Count
+             * @default 0
+             */
+            transaction_count: number;
+        };
+        /** AccountPatch */
+        AccountPatch: {
+            /** Archived */
+            archived?: boolean | null;
+            kind?: components["schemas"]["AccountKind"] | null;
+            /** Name */
+            name?: string | null;
+            /** Opening Balance Paise */
+            opening_balance_paise?: number | null;
+            /** Position */
+            position?: number | null;
+        };
         /**
          * ActivityAction
          * @enum {string}
@@ -2347,6 +2750,35 @@ export interface components {
             /** Weight Kg */
             weight_kg: number | null;
         };
+        /** BudgetLine */
+        BudgetLine: {
+            /** Budget Paise */
+            budget_paise: number;
+            category: components["schemas"]["CategoryOut"];
+            /**
+             * Left Paise
+             * @default 0
+             */
+            left_paise: number;
+            /**
+             * Spent Paise
+             * @default 0
+             */
+            spent_paise: number;
+        };
+        /**
+         * BudgetSet
+         * @description Absolute monthly amount; null removes the budget.
+         */
+        BudgetSet: {
+            /** Monthly Paise */
+            monthly_paise?: number | null;
+        };
+        /**
+         * Cadence
+         * @enum {string}
+         */
+        Cadence: "weekly" | "monthly" | "yearly";
         /**
          * CardBatch
          * @description Several cards at once, e.g. approved AI drafts (`source: ai` with the run's id).
@@ -2451,6 +2883,49 @@ export interface components {
          * @enum {string}
          */
         CardState: "learning" | "review" | "relearning";
+        /** CategoryCreate */
+        CategoryCreate: {
+            /** @default expense */
+            kind?: components["schemas"]["CategoryKind"];
+            /** Name */
+            name: string;
+        };
+        /**
+         * CategoryKind
+         * @enum {string}
+         */
+        CategoryKind: "income" | "expense";
+        /** CategoryOut */
+        CategoryOut: {
+            /** Archived At */
+            archived_at: string | null;
+            /** Budget Paise */
+            budget_paise: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["CategoryKind"];
+            /** Name */
+            name: string;
+        };
+        /** CategoryPatch */
+        CategoryPatch: {
+            /** Archived */
+            archived?: boolean | null;
+            /** Name */
+            name?: string | null;
+        };
+        /** CategorySpend */
+        CategorySpend: {
+            /** Category Id */
+            category_id: string | null;
+            /** Name */
+            name: string;
+            /** Spent Paise */
+            spent_paise: number;
+        };
         /** ChangeRequest */
         ChangeRequest: {
             /** Changes */
@@ -3047,6 +3522,111 @@ export interface components {
              */
             virtual: boolean;
         };
+        /** FinanceInsights */
+        FinanceInsights: {
+            /** By Category */
+            by_category: components["schemas"]["CategorySpend"][];
+            /** Months */
+            months: components["schemas"]["MonthTotals"][];
+            /** Pattern */
+            pattern: components["schemas"]["PatternPoint"][];
+            /**
+             * Recurring Yearly Paise
+             * @default 0
+             */
+            recurring_yearly_paise: number;
+            /**
+             * Subscriptions Yearly Paise
+             * @default 0
+             */
+            subscriptions_yearly_paise: number;
+        };
+        /** FinanceSummary */
+        FinanceSummary: {
+            /**
+             * Accounts
+             * @default []
+             */
+            accounts: components["schemas"]["AccountOut"][];
+            /**
+             * Budget Total Paise
+             * @default 0
+             */
+            budget_total_paise: number;
+            /**
+             * Budgets
+             * @default []
+             */
+            budgets: components["schemas"]["BudgetLine"][];
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Due
+             * @default []
+             */
+            due: components["schemas"]["RecurringOut"][];
+            last_used: components["schemas"]["LastUsed"];
+            month: components["schemas"]["MonthTotals"];
+            /**
+             * Monthly Saving Rate Paise
+             * @default 0
+             */
+            monthly_saving_rate_paise: number;
+            /**
+             * Net Worth Paise
+             * @default 0
+             */
+            net_worth_paise: number;
+            /**
+             * Savings
+             * @default []
+             */
+            savings: components["schemas"]["SavingsOut"][];
+            /**
+             * Spent By Category
+             * @default []
+             */
+            spent_by_category: components["schemas"]["CategorySpend"][];
+        };
+        /**
+         * FinanceToday
+         * @description The dashboard's "Spending this month" widget.
+         */
+        FinanceToday: {
+            /**
+             * Budget Total Paise
+             * @default 0
+             */
+            budget_total_paise: number;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Due
+             * @default []
+             */
+            due: components["schemas"]["RecurringOut"][];
+            /**
+             * Income Paise
+             * @default 0
+             */
+            income_paise: number;
+            /**
+             * Spent Paise
+             * @default 0
+             */
+            spent_paise: number;
+            /**
+             * Top Categories
+             * @default []
+             */
+            top_categories: components["schemas"]["CategorySpend"][];
+        };
         /**
          * FinishEarlier
          * @description Aim to finish a goal `days` earlier than its target date (or its tasks' deadlines).
@@ -3415,6 +3995,8 @@ export interface components {
             project: components["schemas"]["ProjectRef"] | null;
             /** Project Id */
             project_id: string | null;
+            /** Savings Progress */
+            savings_progress: number | null;
             source: components["schemas"]["Source"];
             /**
              * Start Date
@@ -3448,6 +4030,24 @@ export interface components {
          * @enum {string}
          */
         GoalHorizon: "life" | "annual" | "quarterly" | "monthly" | "weekly" | "daily";
+        /** GoalImpactOut */
+        GoalImpactOut: {
+            /** Affected */
+            affected: boolean;
+            /** Delay Days */
+            delay_days: number | null;
+            /** Name */
+            name: string;
+            /** Progress After */
+            progress_after: number;
+            /** Progress Before */
+            progress_before: number;
+            /**
+             * Savings Id
+             * Format: uuid
+             */
+            savings_id: string;
+        };
         /** GoalOut */
         GoalOut: {
             /** Area Id */
@@ -3499,6 +4099,8 @@ export interface components {
             project: components["schemas"]["ProjectRef"] | null;
             /** Project Id */
             project_id: string | null;
+            /** Savings Progress */
+            savings_progress: number | null;
             source: components["schemas"]["Source"];
             /**
              * Start Date
@@ -3943,6 +4545,20 @@ export interface components {
              */
             workout_id: string;
         };
+        /**
+         * LastUsed
+         * @description The account and category of the latest income and expense, for the quick-add form.
+         */
+        LastUsed: {
+            /** Expense Account Id */
+            expense_account_id: string | null;
+            /** Expense Category Id */
+            expense_category_id: string | null;
+            /** Income Account Id */
+            income_account_id: string | null;
+            /** Income Category Id */
+            income_category_id: string | null;
+        };
         /** Layout */
         "Layout-Input": {
             /** Widgets */
@@ -4230,6 +4846,29 @@ export interface components {
          * @enum {string}
          */
         MilestoneStatus: "pending" | "in_progress" | "completed" | "skipped";
+        /** MonthTotals */
+        MonthTotals: {
+            /**
+             * Expense Paise
+             * @default 0
+             */
+            expense_paise: number;
+            /**
+             * Income Paise
+             * @default 0
+             */
+            income_paise: number;
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /**
+             * Savings Paise
+             * @default 0
+             */
+            savings_paise: number;
+        };
         /** MoodPoint */
         MoodPoint: {
             /**
@@ -4536,6 +5175,15 @@ export interface components {
             items: components["schemas"]["TaskOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** PatternPoint */
+        PatternPoint: {
+            /** Day */
+            day: number;
+            /** Last Month Paise */
+            last_month_paise: number | null;
+            /** This Month Paise */
+            this_month_paise: number | null;
         };
         /**
          * PendingPlan
@@ -4976,6 +5624,52 @@ export interface components {
             /** Total Minutes */
             total_minutes: number;
         };
+        /** PurchaseIn */
+        PurchaseIn: {
+            /** Account Id */
+            account_id?: string | null;
+            /** Category Id */
+            category_id?: string | null;
+            /** Price Paise */
+            price_paise: number;
+            /**
+             * Priority
+             * @default medium
+             * @enum {string}
+             */
+            priority?: "low" | "medium" | "high";
+            /**
+             * Usefulness
+             * @default 3
+             */
+            usefulness?: number;
+        };
+        /** PurchaseOut */
+        PurchaseOut: {
+            /** Budget Room Paise */
+            budget_room_paise: number | null;
+            /** Commitments Paise */
+            commitments_paise: number;
+            /** Free After Paise */
+            free_after_paise: number;
+            /** Free Cash Paise */
+            free_cash_paise: number;
+            /** Goals */
+            goals: components["schemas"]["GoalImpactOut"][];
+            /** Liquid Paise */
+            liquid_paise: number;
+            /** Monthly Saving Rate Paise */
+            monthly_saving_rate_paise: number;
+            /** Months Of Saving */
+            months_of_saving: number | null;
+            /** Reasons */
+            reasons: string[];
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "go" | "think" | "wait";
+        };
         /** QueueCard */
         QueueCard: {
             /** Answer */
@@ -5013,6 +5707,23 @@ export interface components {
              */
             topic_id: string;
         };
+        /**
+         * RecordIn
+         * @description Record one payment. Each field defaults to the recurring payment's own.
+         */
+        RecordIn: {
+            /** Account Id */
+            account_id?: string | null;
+            /** Amount Paise */
+            amount_paise?: number | null;
+            /** Day */
+            day?: string | null;
+        };
+        /** RecordOut */
+        RecordOut: {
+            recurring: components["schemas"]["RecurringOut"];
+            transaction: components["schemas"]["TxnOut"];
+        };
         /** RecordsOut */
         RecordsOut: {
             /** Best E1Rm Kg */
@@ -5021,6 +5732,90 @@ export interface components {
             max_reps: number | null;
             /** Max Weight Kg */
             max_weight_kg: number | null;
+        };
+        /** RecurringCreate */
+        RecurringCreate: {
+            /**
+             * Account Id
+             * Format: uuid
+             */
+            account_id: string;
+            /** Amount Paise */
+            amount_paise: number;
+            /** @default monthly */
+            cadence?: components["schemas"]["Cadence"];
+            /** Category Id */
+            category_id?: string | null;
+            /**
+             * Is Subscription
+             * @default false
+             */
+            is_subscription?: boolean;
+            /** Name */
+            name: string;
+            /**
+             * Next Due
+             * Format: date
+             */
+            next_due: string;
+        };
+        /** RecurringOut */
+        RecurringOut: {
+            /**
+             * Account Id
+             * Format: uuid
+             */
+            account_id: string;
+            /** Amount Paise */
+            amount_paise: number;
+            /** Archived At */
+            archived_at: string | null;
+            cadence: components["schemas"]["Cadence"];
+            /** Category Id */
+            category_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Subscription */
+            is_subscription: boolean;
+            /** Name */
+            name: string;
+            /**
+             * Next Due
+             * Format: date
+             */
+            next_due: string;
+            /**
+             * State
+             * @default later
+             * @enum {string}
+             */
+            state: "overdue" | "due" | "upcoming" | "later";
+            /**
+             * Yearly Cost Paise
+             * @default 0
+             */
+            yearly_cost_paise: number;
+        };
+        /** RecurringPatch */
+        RecurringPatch: {
+            /** Account Id */
+            account_id?: string | null;
+            /** Amount Paise */
+            amount_paise?: number | null;
+            /** Archived */
+            archived?: boolean | null;
+            cadence?: components["schemas"]["Cadence"] | null;
+            /** Category Id */
+            category_id?: string | null;
+            /** Is Subscription */
+            is_subscription?: boolean | null;
+            /** Name */
+            name?: string | null;
+            /** Next Due */
+            next_due?: string | null;
         };
         /** RegisterIn */
         RegisterIn: {
@@ -5408,6 +6203,87 @@ export interface components {
             name: string;
             /** Protein G */
             protein_g: number;
+        };
+        /** SavingsCreate */
+        SavingsCreate: {
+            /**
+             * Account Id
+             * Format: uuid
+             */
+            account_id: string;
+            /** Goal Id */
+            goal_id?: string | null;
+            /** Name */
+            name: string;
+            /** Target Date */
+            target_date?: string | null;
+            /** Target Paise */
+            target_paise: number;
+        };
+        /** SavingsOut */
+        SavingsOut: {
+            /**
+             * Account Id
+             * Format: uuid
+             */
+            account_id: string;
+            /** Archived At */
+            archived_at: string | null;
+            /**
+             * Balance Paise
+             * @default 0
+             */
+            balance_paise: number;
+            /** Eta */
+            eta: string | null;
+            goal: components["schemas"]["GoalRef"] | null;
+            /** Goal Id */
+            goal_id: string | null;
+            /** Health */
+            health: ("on_track" | "at_risk" | "off_track") | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Monthly Needed Paise */
+            monthly_needed_paise: number | null;
+            /** Name */
+            name: string;
+            /**
+             * Progress
+             * @default 0
+             */
+            progress: number;
+            /**
+             * Remaining Paise
+             * @default 0
+             */
+            remaining_paise: number;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /** Target Date */
+            target_date: string | null;
+            /** Target Paise */
+            target_paise: number;
+        };
+        /** SavingsPatch */
+        SavingsPatch: {
+            /** Account Id */
+            account_id?: string | null;
+            /** Archived */
+            archived?: boolean | null;
+            /** Goal Id */
+            goal_id?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Target Date */
+            target_date?: string | null;
+            /** Target Paise */
+            target_paise?: number | null;
         };
         /** ScheduleIn */
         ScheduleIn: {
@@ -6297,6 +7173,7 @@ export interface components {
             date: string;
             /** Display Name */
             display_name: string;
+            finance: components["schemas"]["FinanceToday"];
             fitness: components["schemas"]["FitnessToday"];
             /** Focused Minutes */
             focused_minutes: number;
@@ -6626,6 +7503,87 @@ export interface components {
              */
             protein_g: number;
         };
+        /** TxnCreate */
+        TxnCreate: {
+            /**
+             * Account Id
+             * Format: uuid
+             */
+            account_id: string;
+            /** Amount Paise */
+            amount_paise: number;
+            /** Category Id */
+            category_id?: string | null;
+            /** Day */
+            day?: string | null;
+            /** @default expense */
+            kind?: components["schemas"]["TxnKind"];
+            /** Note */
+            note?: string | null;
+            /** To Account Id */
+            to_account_id?: string | null;
+        };
+        /**
+         * TxnKind
+         * @enum {string}
+         */
+        TxnKind: "income" | "expense" | "transfer";
+        /** TxnOut */
+        TxnOut: {
+            /**
+             * Account Id
+             * Format: uuid
+             */
+            account_id: string;
+            /** Amount Paise */
+            amount_paise: number;
+            /** Category Id */
+            category_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["TxnKind"];
+            /** Note */
+            note: string | null;
+            /** Recurring Id */
+            recurring_id: string | null;
+            /** To Account Id */
+            to_account_id: string | null;
+        };
+        /** TxnPage */
+        TxnPage: {
+            /** Items */
+            items: components["schemas"]["TxnOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** TxnPatch */
+        TxnPatch: {
+            /** Account Id */
+            account_id?: string | null;
+            /** Amount Paise */
+            amount_paise?: number | null;
+            /** Category Id */
+            category_id?: string | null;
+            /** Day */
+            day?: string | null;
+            /** Note */
+            note?: string | null;
+            /** To Account Id */
+            to_account_id?: string | null;
+        };
         /** UserOut */
         UserOut: {
             /**
@@ -6660,6 +7618,21 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** ValuationOut */
+        ValuationOut: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Value Paise */
+            value_paise: number;
+        };
+        /** ValuationSet */
+        ValuationSet: {
+            /** Value Paise */
+            value_paise: number;
         };
         /** Warning_ */
         Warning_: {
@@ -6810,7 +7783,7 @@ export interface components {
              * Id
              * @enum {string}
              */
-            id: "progress" | "agenda" | "overdue" | "upcoming" | "free_time" | "focus" | "learning" | "goals" | "needs_review" | "review" | "habits" | "projects" | "journal" | "notes" | "fitness";
+            id: "progress" | "agenda" | "overdue" | "upcoming" | "free_time" | "focus" | "learning" | "goals" | "needs_review" | "review" | "habits" | "projects" | "journal" | "notes" | "fitness" | "finance";
             /**
              * Visible
              * @default true
@@ -6823,7 +7796,7 @@ export interface components {
              * Id
              * @enum {string}
              */
-            id: "progress" | "agenda" | "overdue" | "upcoming" | "free_time" | "focus" | "learning" | "goals" | "needs_review" | "review" | "habits" | "projects" | "journal" | "notes" | "fitness";
+            id: "progress" | "agenda" | "overdue" | "upcoming" | "free_time" | "focus" | "learning" | "goals" | "needs_review" | "review" | "habits" | "projects" | "journal" | "notes" | "fitness" | "finance";
             /**
              * Visible
              * @default true
@@ -7617,6 +8590,1001 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TodayOut"];
+                };
+            };
+        };
+    };
+    list_accounts_api_v1_finance_accounts_get: {
+        parameters: {
+            query?: {
+                include_archived?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_account_api_v1_finance_accounts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_account_api_v1_finance_accounts__account_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_account_api_v1_finance_accounts__account_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_account_api_v1_finance_accounts__account_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_valuations_api_v1_finance_accounts__account_id__valuations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValuationOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_valuation_api_v1_finance_accounts__account_id__valuations__as_of__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+                as_of: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ValuationSet"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValuationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_valuation_api_v1_finance_accounts__account_id__valuations__as_of__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+                as_of: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_budget_api_v1_finance_budgets__category_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                category_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BudgetSet"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_categories_api_v1_finance_categories_get: {
+        parameters: {
+            query?: {
+                include_archived?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_category_api_v1_finance_categories_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_category_api_v1_finance_categories__category_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                category_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_category_api_v1_finance_categories__category_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                category_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    finance_insights_api_v1_finance_insights_get: {
+        parameters: {
+            query?: {
+                months?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceInsights"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    purchase_check_api_v1_finance_purchase_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_recurring_api_v1_finance_recurring_get: {
+        parameters: {
+            query?: {
+                include_archived?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_recurring_api_v1_finance_recurring_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecurringCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_recurring_api_v1_finance_recurring__recurring_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recurring_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_recurring_api_v1_finance_recurring__recurring_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recurring_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecurringPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_recurring_api_v1_finance_recurring__recurring_id__record_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recurring_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    skip_recurring_api_v1_finance_recurring__recurring_id__skip_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recurring_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_savings_api_v1_finance_savings_get: {
+        parameters: {
+            query?: {
+                include_archived?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavingsOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_savings_api_v1_finance_savings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavingsCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_savings_api_v1_finance_savings__savings_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                savings_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_savings_api_v1_finance_savings__savings_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                savings_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavingsPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    finance_summary_api_v1_finance_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceSummary"];
+                };
+            };
+        };
+    };
+    list_transactions_api_v1_finance_transactions_get: {
+        parameters: {
+            query?: {
+                from?: string | null;
+                to?: string | null;
+                account_id?: string | null;
+                category_id?: string | null;
+                kind?: components["schemas"]["TxnKind"] | null;
+                q?: string | null;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TxnPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_transaction_api_v1_finance_transactions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TxnCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TxnOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_transactions_api_v1_finance_transactions_csv_get: {
+        parameters: {
+            query?: {
+                from?: string | null;
+                to?: string | null;
+                account_id?: string | null;
+                category_id?: string | null;
+                kind?: components["schemas"]["TxnKind"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_transaction_api_v1_finance_transactions__txn_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                txn_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_transaction_api_v1_finance_transactions__txn_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                txn_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TxnPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TxnOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

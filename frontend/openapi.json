@@ -1,6 +1,184 @@
 {
   "components": {
     "schemas": {
+      "AccountCreate": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/AccountKind",
+            "default": "bank"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "opening_balance_paise": {
+            "default": 0,
+            "maximum": 100000000000.0,
+            "minimum": -100000000000.0,
+            "title": "Opening Balance Paise",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "AccountCreate",
+        "type": "object"
+      },
+      "AccountKind": {
+        "enum": [
+          "bank",
+          "cash",
+          "card",
+          "wallet",
+          "investment"
+        ],
+        "title": "AccountKind",
+        "type": "string"
+      },
+      "AccountOut": {
+        "properties": {
+          "archived_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          },
+          "balance_paise": {
+            "default": 0,
+            "title": "Balance Paise",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AccountKind"
+          },
+          "latest_valuation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValuationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ledger_paise": {
+            "default": 0,
+            "title": "Ledger Paise",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "opening_balance_paise": {
+            "title": "Opening Balance Paise",
+            "type": "integer"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "transaction_count": {
+            "default": 0,
+            "title": "Transaction Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "opening_balance_paise",
+          "position",
+          "archived_at",
+          "ledger_paise",
+          "balance_paise",
+          "latest_valuation",
+          "transaction_count"
+        ],
+        "title": "AccountOut",
+        "type": "object"
+      },
+      "AccountPatch": {
+        "properties": {
+          "archived": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "opening_balance_paise": {
+            "anyOf": [
+              {
+                "maximum": 100000000000.0,
+                "minimum": -100000000000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opening Balance Paise"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          }
+        },
+        "title": "AccountPatch",
+        "type": "object"
+      },
       "ActivityAction": {
         "enum": [
           "created",
@@ -633,6 +811,64 @@
         "title": "BodyOut",
         "type": "object"
       },
+      "BudgetLine": {
+        "properties": {
+          "budget_paise": {
+            "title": "Budget Paise",
+            "type": "integer"
+          },
+          "category": {
+            "$ref": "#/components/schemas/CategoryOut"
+          },
+          "left_paise": {
+            "default": 0,
+            "title": "Left Paise",
+            "type": "integer"
+          },
+          "spent_paise": {
+            "default": 0,
+            "title": "Spent Paise",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "category",
+          "budget_paise",
+          "spent_paise",
+          "left_paise"
+        ],
+        "title": "BudgetLine",
+        "type": "object"
+      },
+      "BudgetSet": {
+        "description": "Absolute monthly amount; null removes the budget.",
+        "properties": {
+          "monthly_paise": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100000000000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Paise"
+          }
+        },
+        "title": "BudgetSet",
+        "type": "object"
+      },
+      "Cadence": {
+        "enum": [
+          "weekly",
+          "monthly",
+          "yearly"
+        ],
+        "title": "Cadence",
+        "type": "string"
+      },
       "CardBatch": {
         "description": "Several cards at once, e.g. approved AI drafts (`source: ai` with the run's id).",
         "properties": {
@@ -863,6 +1099,142 @@
         ],
         "title": "CardState",
         "type": "string"
+      },
+      "CategoryCreate": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/CategoryKind",
+            "default": "expense"
+          },
+          "name": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "CategoryCreate",
+        "type": "object"
+      },
+      "CategoryKind": {
+        "enum": [
+          "income",
+          "expense"
+        ],
+        "title": "CategoryKind",
+        "type": "string"
+      },
+      "CategoryOut": {
+        "properties": {
+          "archived_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          },
+          "budget_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Paise"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CategoryKind"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "archived_at",
+          "budget_paise"
+        ],
+        "title": "CategoryOut",
+        "type": "object"
+      },
+      "CategoryPatch": {
+        "properties": {
+          "archived": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "title": "CategoryPatch",
+        "type": "object"
+      },
+      "CategorySpend": {
+        "properties": {
+          "category_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Id"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "spent_paise": {
+            "title": "Spent Paise",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "category_id",
+          "name",
+          "spent_paise"
+        ],
+        "title": "CategorySpend",
+        "type": "object"
       },
       "ChangeRequest": {
         "properties": {
@@ -2937,6 +3309,186 @@
         "title": "FeedItem",
         "type": "object"
       },
+      "FinanceInsights": {
+        "properties": {
+          "by_category": {
+            "items": {
+              "$ref": "#/components/schemas/CategorySpend"
+            },
+            "title": "By Category",
+            "type": "array"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/MonthTotals"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "pattern": {
+            "items": {
+              "$ref": "#/components/schemas/PatternPoint"
+            },
+            "title": "Pattern",
+            "type": "array"
+          },
+          "recurring_yearly_paise": {
+            "default": 0,
+            "title": "Recurring Yearly Paise",
+            "type": "integer"
+          },
+          "subscriptions_yearly_paise": {
+            "default": 0,
+            "title": "Subscriptions Yearly Paise",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "months",
+          "by_category",
+          "pattern",
+          "subscriptions_yearly_paise",
+          "recurring_yearly_paise"
+        ],
+        "title": "FinanceInsights",
+        "type": "object"
+      },
+      "FinanceSummary": {
+        "properties": {
+          "accounts": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/AccountOut"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
+          "budget_total_paise": {
+            "default": 0,
+            "title": "Budget Total Paise",
+            "type": "integer"
+          },
+          "budgets": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BudgetLine"
+            },
+            "title": "Budgets",
+            "type": "array"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "due": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/RecurringOut"
+            },
+            "title": "Due",
+            "type": "array"
+          },
+          "last_used": {
+            "$ref": "#/components/schemas/LastUsed"
+          },
+          "month": {
+            "$ref": "#/components/schemas/MonthTotals"
+          },
+          "monthly_saving_rate_paise": {
+            "default": 0,
+            "title": "Monthly Saving Rate Paise",
+            "type": "integer"
+          },
+          "net_worth_paise": {
+            "default": 0,
+            "title": "Net Worth Paise",
+            "type": "integer"
+          },
+          "savings": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/SavingsOut"
+            },
+            "title": "Savings",
+            "type": "array"
+          },
+          "spent_by_category": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/CategorySpend"
+            },
+            "title": "Spent By Category",
+            "type": "array"
+          }
+        },
+        "required": [
+          "date",
+          "month",
+          "net_worth_paise",
+          "accounts",
+          "budgets",
+          "budget_total_paise",
+          "spent_by_category",
+          "due",
+          "savings",
+          "last_used",
+          "monthly_saving_rate_paise"
+        ],
+        "title": "FinanceSummary",
+        "type": "object"
+      },
+      "FinanceToday": {
+        "description": "The dashboard's \"Spending this month\" widget.",
+        "properties": {
+          "budget_total_paise": {
+            "default": 0,
+            "title": "Budget Total Paise",
+            "type": "integer"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "due": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/RecurringOut"
+            },
+            "title": "Due",
+            "type": "array"
+          },
+          "income_paise": {
+            "default": 0,
+            "title": "Income Paise",
+            "type": "integer"
+          },
+          "spent_paise": {
+            "default": 0,
+            "title": "Spent Paise",
+            "type": "integer"
+          },
+          "top_categories": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/CategorySpend"
+            },
+            "title": "Top Categories",
+            "type": "array"
+          }
+        },
+        "required": [
+          "date",
+          "spent_paise",
+          "income_paise",
+          "budget_total_paise",
+          "top_categories",
+          "due"
+        ],
+        "title": "FinanceToday",
+        "type": "object"
+      },
       "FinishEarlier": {
         "description": "Aim to finish a goal `days` earlier than its target date (or its tasks' deadlines).",
         "properties": {
@@ -4068,6 +4620,17 @@
             ],
             "title": "Project Id"
           },
+          "savings_progress": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Savings Progress"
+          },
           "source": {
             "$ref": "#/components/schemas/Source"
           },
@@ -4150,6 +4713,7 @@
           "forecast_date",
           "habit_adherence",
           "workout_adherence",
+          "savings_progress",
           "project",
           "milestones",
           "children",
@@ -4174,6 +4738,52 @@
         ],
         "title": "GoalHorizon",
         "type": "string"
+      },
+      "GoalImpactOut": {
+        "properties": {
+          "affected": {
+            "title": "Affected",
+            "type": "boolean"
+          },
+          "delay_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delay Days"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "progress_after": {
+            "title": "Progress After",
+            "type": "number"
+          },
+          "progress_before": {
+            "title": "Progress Before",
+            "type": "number"
+          },
+          "savings_id": {
+            "format": "uuid",
+            "title": "Savings Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "savings_id",
+          "name",
+          "affected",
+          "progress_before",
+          "progress_after",
+          "delay_days"
+        ],
+        "title": "GoalImpactOut",
+        "type": "object"
       },
       "GoalOut": {
         "properties": {
@@ -4381,6 +4991,17 @@
             ],
             "title": "Project Id"
           },
+          "savings_progress": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Savings Progress"
+          },
           "source": {
             "$ref": "#/components/schemas/Source"
           },
@@ -4454,6 +5075,7 @@
           "forecast_date",
           "habit_adherence",
           "workout_adherence",
+          "savings_progress",
           "project"
         ],
         "title": "GoalOut",
@@ -5860,13 +6482,74 @@
         "title": "LastTime",
         "type": "object"
       },
+      "LastUsed": {
+        "description": "The account and category of the latest income and expense, for the quick-add form.",
+        "properties": {
+          "expense_account_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expense Account Id"
+          },
+          "expense_category_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expense Category Id"
+          },
+          "income_account_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Income Account Id"
+          },
+          "income_category_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Income Category Id"
+          }
+        },
+        "required": [
+          "expense_account_id",
+          "expense_category_id",
+          "income_account_id",
+          "income_category_id"
+        ],
+        "title": "LastUsed",
+        "type": "object"
+      },
       "Layout-Input": {
         "properties": {
           "widgets": {
             "items": {
               "$ref": "#/components/schemas/Widget-Input"
             },
-            "maxItems": 15,
+            "maxItems": 16,
             "title": "Widgets",
             "type": "array"
           }
@@ -5883,7 +6566,7 @@
             "items": {
               "$ref": "#/components/schemas/Widget-Output"
             },
-            "maxItems": 15,
+            "maxItems": 16,
             "title": "Widgets",
             "type": "array"
           }
@@ -6660,6 +7343,38 @@
         ],
         "title": "MilestoneStatus",
         "type": "string"
+      },
+      "MonthTotals": {
+        "properties": {
+          "expense_paise": {
+            "default": 0,
+            "title": "Expense Paise",
+            "type": "integer"
+          },
+          "income_paise": {
+            "default": 0,
+            "title": "Income Paise",
+            "type": "integer"
+          },
+          "month": {
+            "format": "date",
+            "title": "Month",
+            "type": "string"
+          },
+          "savings_paise": {
+            "default": 0,
+            "title": "Savings Paise",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "month",
+          "income_paise",
+          "expense_paise",
+          "savings_paise"
+        ],
+        "title": "MonthTotals",
+        "type": "object"
       },
       "MoodPoint": {
         "properties": {
@@ -7516,6 +8231,43 @@
           "items"
         ],
         "title": "Page[TaskOut]",
+        "type": "object"
+      },
+      "PatternPoint": {
+        "properties": {
+          "day": {
+            "title": "Day",
+            "type": "integer"
+          },
+          "last_month_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Month Paise"
+          },
+          "this_month_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "This Month Paise"
+          }
+        },
+        "required": [
+          "day",
+          "this_month_paise",
+          "last_month_paise"
+        ],
+        "title": "PatternPoint",
         "type": "object"
       },
       "PendingPlan": {
@@ -8689,6 +9441,145 @@
         "title": "ProposalSummary",
         "type": "object"
       },
+      "PurchaseIn": {
+        "properties": {
+          "account_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Id"
+          },
+          "category_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Id"
+          },
+          "price_paise": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000000000.0,
+            "title": "Price Paise",
+            "type": "integer"
+          },
+          "priority": {
+            "default": "medium",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Priority",
+            "type": "string"
+          },
+          "usefulness": {
+            "default": 3,
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Usefulness",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "price_paise"
+        ],
+        "title": "PurchaseIn",
+        "type": "object"
+      },
+      "PurchaseOut": {
+        "properties": {
+          "budget_room_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Room Paise"
+          },
+          "commitments_paise": {
+            "title": "Commitments Paise",
+            "type": "integer"
+          },
+          "free_after_paise": {
+            "title": "Free After Paise",
+            "type": "integer"
+          },
+          "free_cash_paise": {
+            "title": "Free Cash Paise",
+            "type": "integer"
+          },
+          "goals": {
+            "items": {
+              "$ref": "#/components/schemas/GoalImpactOut"
+            },
+            "title": "Goals",
+            "type": "array"
+          },
+          "liquid_paise": {
+            "title": "Liquid Paise",
+            "type": "integer"
+          },
+          "monthly_saving_rate_paise": {
+            "title": "Monthly Saving Rate Paise",
+            "type": "integer"
+          },
+          "months_of_saving": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Months Of Saving"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "verdict": {
+            "enum": [
+              "go",
+              "think",
+              "wait"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "verdict",
+          "reasons",
+          "liquid_paise",
+          "commitments_paise",
+          "free_cash_paise",
+          "free_after_paise",
+          "budget_room_paise",
+          "months_of_saving",
+          "monthly_saving_rate_paise",
+          "goals"
+        ],
+        "title": "PurchaseOut",
+        "type": "object"
+      },
       "QueueCard": {
         "properties": {
           "answer": {
@@ -8770,6 +9661,66 @@
         "title": "QueueCard",
         "type": "object"
       },
+      "RecordIn": {
+        "description": "Record one payment. Each field defaults to the recurring payment's own.",
+        "properties": {
+          "account_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Id"
+          },
+          "amount_paise": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100000000000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Paise"
+          },
+          "day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day"
+          }
+        },
+        "title": "RecordIn",
+        "type": "object"
+      },
+      "RecordOut": {
+        "properties": {
+          "recurring": {
+            "$ref": "#/components/schemas/RecurringOut"
+          },
+          "transaction": {
+            "$ref": "#/components/schemas/TxnOut"
+          }
+        },
+        "required": [
+          "transaction",
+          "recurring"
+        ],
+        "title": "RecordOut",
+        "type": "object"
+      },
       "RecordsOut": {
         "properties": {
           "best_e1rm_kg": {
@@ -8812,6 +9763,250 @@
           "max_reps"
         ],
         "title": "RecordsOut",
+        "type": "object"
+      },
+      "RecurringCreate": {
+        "properties": {
+          "account_id": {
+            "format": "uuid",
+            "title": "Account Id",
+            "type": "string"
+          },
+          "amount_paise": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000000000.0,
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "cadence": {
+            "$ref": "#/components/schemas/Cadence",
+            "default": "monthly"
+          },
+          "category_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Id"
+          },
+          "is_subscription": {
+            "default": false,
+            "title": "Is Subscription",
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "next_due": {
+            "format": "date",
+            "title": "Next Due",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "amount_paise",
+          "next_due",
+          "account_id"
+        ],
+        "title": "RecurringCreate",
+        "type": "object"
+      },
+      "RecurringOut": {
+        "properties": {
+          "account_id": {
+            "format": "uuid",
+            "title": "Account Id",
+            "type": "string"
+          },
+          "amount_paise": {
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "archived_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          },
+          "cadence": {
+            "$ref": "#/components/schemas/Cadence"
+          },
+          "category_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_subscription": {
+            "title": "Is Subscription",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "next_due": {
+            "format": "date",
+            "title": "Next Due",
+            "type": "string"
+          },
+          "state": {
+            "default": "later",
+            "enum": [
+              "overdue",
+              "due",
+              "upcoming",
+              "later"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "yearly_cost_paise": {
+            "default": 0,
+            "title": "Yearly Cost Paise",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "amount_paise",
+          "cadence",
+          "next_due",
+          "is_subscription",
+          "account_id",
+          "category_id",
+          "archived_at",
+          "yearly_cost_paise",
+          "state"
+        ],
+        "title": "RecurringOut",
+        "type": "object"
+      },
+      "RecurringPatch": {
+        "properties": {
+          "account_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Id"
+          },
+          "amount_paise": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100000000000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Paise"
+          },
+          "archived": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived"
+          },
+          "cadence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Cadence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "category_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Id"
+          },
+          "is_subscription": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Subscription"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "next_due": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Due"
+          }
+        },
+        "title": "RecurringPatch",
         "type": "object"
       },
       "RegisterIn": {
@@ -9905,6 +11100,283 @@
           "fat_g"
         ],
         "title": "SavedMealOut",
+        "type": "object"
+      },
+      "SavingsCreate": {
+        "properties": {
+          "account_id": {
+            "format": "uuid",
+            "title": "Account Id",
+            "type": "string"
+          },
+          "goal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal Id"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "target_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Date"
+          },
+          "target_paise": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000000000.0,
+            "title": "Target Paise",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "target_paise",
+          "account_id"
+        ],
+        "title": "SavingsCreate",
+        "type": "object"
+      },
+      "SavingsOut": {
+        "properties": {
+          "account_id": {
+            "format": "uuid",
+            "title": "Account Id",
+            "type": "string"
+          },
+          "archived_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          },
+          "balance_paise": {
+            "default": 0,
+            "title": "Balance Paise",
+            "type": "integer"
+          },
+          "eta": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eta"
+          },
+          "goal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GoalRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "goal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal Id"
+          },
+          "health": {
+            "anyOf": [
+              {
+                "enum": [
+                  "on_track",
+                  "at_risk",
+                  "off_track"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Health"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "monthly_needed_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Needed Paise"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "progress": {
+            "default": 0,
+            "title": "Progress",
+            "type": "number"
+          },
+          "remaining_paise": {
+            "default": 0,
+            "title": "Remaining Paise",
+            "type": "integer"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "target_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Date"
+          },
+          "target_paise": {
+            "title": "Target Paise",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "target_paise",
+          "start_date",
+          "target_date",
+          "account_id",
+          "goal_id",
+          "goal",
+          "archived_at",
+          "balance_paise",
+          "progress",
+          "remaining_paise",
+          "monthly_needed_paise",
+          "eta",
+          "health"
+        ],
+        "title": "SavingsOut",
+        "type": "object"
+      },
+      "SavingsPatch": {
+        "properties": {
+          "account_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Id"
+          },
+          "archived": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived"
+          },
+          "goal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal Id"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "target_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Date"
+          },
+          "target_paise": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100000000000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Paise"
+          }
+        },
+        "title": "SavingsPatch",
         "type": "object"
       },
       "ScheduleIn": {
@@ -13088,6 +14560,9 @@
             "title": "Display Name",
             "type": "string"
           },
+          "finance": {
+            "$ref": "#/components/schemas/FinanceToday"
+          },
           "fitness": {
             "$ref": "#/components/schemas/FitnessToday"
           },
@@ -13200,6 +14675,7 @@
           "review",
           "habits",
           "fitness",
+          "finance",
           "projects",
           "journal",
           "recent_notes",
@@ -13853,6 +15329,287 @@
         "title": "Totals",
         "type": "object"
       },
+      "TxnCreate": {
+        "properties": {
+          "account_id": {
+            "format": "uuid",
+            "title": "Account Id",
+            "type": "string"
+          },
+          "amount_paise": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000000000.0,
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "category_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Id"
+          },
+          "day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/TxnKind",
+            "default": "expense"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "to_account_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Account Id"
+          }
+        },
+        "required": [
+          "account_id",
+          "amount_paise"
+        ],
+        "title": "TxnCreate",
+        "type": "object"
+      },
+      "TxnKind": {
+        "enum": [
+          "income",
+          "expense",
+          "transfer"
+        ],
+        "title": "TxnKind",
+        "type": "string"
+      },
+      "TxnOut": {
+        "properties": {
+          "account_id": {
+            "format": "uuid",
+            "title": "Account Id",
+            "type": "string"
+          },
+          "amount_paise": {
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "category_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/TxnKind"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "recurring_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recurring Id"
+          },
+          "to_account_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Account Id"
+          }
+        },
+        "required": [
+          "id",
+          "account_id",
+          "kind",
+          "amount_paise",
+          "day",
+          "category_id",
+          "note",
+          "to_account_id",
+          "recurring_id",
+          "created_at"
+        ],
+        "title": "TxnOut",
+        "type": "object"
+      },
+      "TxnPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TxnOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "TxnPage",
+        "type": "object"
+      },
+      "TxnPatch": {
+        "properties": {
+          "account_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Id"
+          },
+          "amount_paise": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100000000000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Paise"
+          },
+          "category_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Id"
+          },
+          "day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "to_account_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Account Id"
+          }
+        },
+        "title": "TxnPatch",
+        "type": "object"
+      },
       "UserOut": {
         "properties": {
           "created_at": {
@@ -13927,6 +15684,40 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "ValuationOut": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "value_paise": {
+            "title": "Value Paise",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "as_of",
+          "value_paise"
+        ],
+        "title": "ValuationOut",
+        "type": "object"
+      },
+      "ValuationSet": {
+        "properties": {
+          "value_paise": {
+            "maximum": 100000000000.0,
+            "minimum": 0.0,
+            "title": "Value Paise",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "value_paise"
+        ],
+        "title": "ValuationSet",
         "type": "object"
       },
       "Warning_": {
@@ -14268,7 +16059,8 @@
               "projects",
               "journal",
               "notes",
-              "fitness"
+              "fitness",
+              "finance"
             ],
             "title": "Id",
             "type": "string"
@@ -14303,7 +16095,8 @@
               "projects",
               "journal",
               "notes",
-              "fitness"
+              "fitness",
+              "finance"
             ],
             "title": "Id",
             "type": "string"
@@ -15677,6 +17470,1552 @@
         "summary": "Today",
         "tags": [
           "dashboard"
+        ]
+      }
+    },
+    "/api/v1/finance/accounts": {
+      "get": {
+        "operationId": "list_accounts_api_v1_finance_accounts_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "include_archived",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Archived",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AccountOut"
+                  },
+                  "title": "Response List Accounts Api V1 Finance Accounts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Accounts",
+        "tags": [
+          "finance"
+        ]
+      },
+      "post": {
+        "operationId": "create_account_api_v1_finance_accounts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Account",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/finance/accounts/{account_id}": {
+      "delete": {
+        "operationId": "delete_account_api_v1_finance_accounts__account_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Account",
+        "tags": [
+          "finance"
+        ]
+      },
+      "get": {
+        "operationId": "get_account_api_v1_finance_accounts__account_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Account",
+        "tags": [
+          "finance"
+        ]
+      },
+      "patch": {
+        "operationId": "update_account_api_v1_finance_accounts__account_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Account",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/finance/accounts/{account_id}/valuations": {
+      "get": {
+        "operationId": "list_valuations_api_v1_finance_accounts__account_id__valuations_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ValuationOut"
+                  },
+                  "title": "Response List Valuations Api V1 Finance Accounts  Account Id  Valuations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Valuations",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/finance/accounts/{account_id}/valuations/{as_of}": {
+      "delete": {
+        "operationId": "delete_valuation_api_v1_finance_accounts__account_id__valuations__as_of__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "as_of",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "As Of",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Valuation",
+        "tags": [
+          "finance"
+        ]
+      },
+      "put": {
+        "operationId": "set_valuation_api_v1_finance_accounts__account_id__valuations__as_of__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "as_of",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "As Of",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValuationSet"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValuationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Valuation",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/finance/budgets/{category_id}": {
+      "put": {
+        "operationId": "set_budget_api_v1_finance_budgets__category_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "category_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Category Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BudgetSet"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Budget",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/finance/categories": {
+      "get": {
+        "operationId": "list_categories_api_v1_finance_categories_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "include_archived",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Archived",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CategoryOut"
+                  },
+                  "title": "Response List Categories Api V1 Finance Categories Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Categories",
+        "tags": [
+          "finance"
+        ]
+      },
+      "post": {
+        "operationId": "create_category_api_v1_finance_categories_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Category",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/finance/categories/{category_id}": {
+      "delete": {
+        "operationId": "delete_category_api_v1_finance_categories__category_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "category_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Category Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Category",
+        "tags": [
+          "finance"
+        ]
+      },
+      "patch": {
+        "operationId": "update_category_api_v1_finance_categories__category_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "category_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Category Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Category",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/finance/insights": {
+      "get": {
+        "operationId": "finance_insights_api_v1_finance_insights_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "months",
+            "required": false,
+            "schema": {
+              "default": 12,
+              "maximum": 36,
+              "minimum": 1,
+              "title": "Months",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceInsights"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Finance Insights",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/finance/purchase-check": {
+      "post": {
+        "description": "Weighs a purchase against free cash, budget and savings goals. Saves nothing.",
+        "operationId": "purchase_check_api_v1_finance_purchase_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurchaseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Purchase Check",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/finance/recurring": {
+      "get": {
+        "operationId": "list_recurring_api_v1_finance_recurring_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "include_archived",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Archived",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RecurringOut"
+                  },
+                  "title": "Response List Recurring Api V1 Finance Recurring Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Recurring",
+        "tags": [
+          "finance"
+        ]
+      },
+      "post": {
+        "operationId": "create_recurring_api_v1_finance_recurring_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecurringCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecurringOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Recurring",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/finance/recurring/{recurring_id}": {
+      "delete": {
+        "operationId": "delete_recurring_api_v1_finance_recurring__recurring_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recurring_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recurring Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Recurring",
+        "tags": [
+          "finance"
+        ]
+      },
+      "patch": {
+        "operationId": "update_recurring_api_v1_finance_recurring__recurring_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recurring_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recurring Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecurringPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecurringOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Recurring",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/finance/recurring/{recurring_id}/record": {
+      "post": {
+        "description": "The one-click Record of a due payment. Nothing is ever recorded automatically.",
+        "operationId": "record_recurring_api_v1_finance_recurring__recurring_id__record_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recurring_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recurring Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Record Recurring",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/finance/recurring/{recurring_id}/skip": {
+      "post": {
+        "operationId": "skip_recurring_api_v1_finance_recurring__recurring_id__skip_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recurring_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recurring Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecurringOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Skip Recurring",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/finance/savings": {
+      "get": {
+        "operationId": "list_savings_api_v1_finance_savings_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "include_archived",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Archived",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SavingsOut"
+                  },
+                  "title": "Response List Savings Api V1 Finance Savings Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Savings",
+        "tags": [
+          "finance"
+        ]
+      },
+      "post": {
+        "operationId": "create_savings_api_v1_finance_savings_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavingsCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Savings",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/finance/savings/{savings_id}": {
+      "delete": {
+        "operationId": "delete_savings_api_v1_finance_savings__savings_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "savings_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Savings Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Savings",
+        "tags": [
+          "finance"
+        ]
+      },
+      "patch": {
+        "operationId": "update_savings_api_v1_finance_savings__savings_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "savings_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Savings Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavingsPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Savings",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/finance/summary": {
+      "get": {
+        "operationId": "finance_summary_api_v1_finance_summary_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Finance Summary",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/finance/transactions": {
+      "get": {
+        "operationId": "list_transactions_api_v1_finance_transactions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "account_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Account Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/TxnKind"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TxnPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Transactions",
+        "tags": [
+          "finance"
+        ]
+      },
+      "post": {
+        "operationId": "create_transaction_api_v1_finance_transactions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TxnCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TxnOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Transaction",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/finance/transactions.csv": {
+      "get": {
+        "operationId": "export_transactions_api_v1_finance_transactions_csv_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "account_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Account Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/TxnKind"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Transactions",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/finance/transactions/{txn_id}": {
+      "delete": {
+        "operationId": "delete_transaction_api_v1_finance_transactions__txn_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "txn_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Txn Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Transaction",
+        "tags": [
+          "finance"
+        ]
+      },
+      "patch": {
+        "operationId": "update_transaction_api_v1_finance_transactions__txn_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "txn_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Txn Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TxnPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TxnOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Transaction",
+        "tags": [
+          "finance"
         ]
       }
     },
