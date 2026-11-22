@@ -69,7 +69,7 @@ layers = [
     "goalpilot",
     "planner",
     "journal | notes",
-    "learning | habits | projects | fitness",
+    "learning | habits | projects | fitness | finance",
     "sessions",
     "tasks | calendar",
     "goals",

@@ -139,6 +139,12 @@ def combine_health(
     return max(timeline, habits, key=_HEALTH_RANK.__getitem__)
 
 
+def worse_health(a: HealthStatus | None, b: HealthStatus | None) -> HealthStatus | None:
+    if a is None or b is None:
+        return a or b
+    return max(a, b, key=_HEALTH_RANK.__getitem__)
+
+
 def forecast_completion(progress: float, start_date: date, today: date) -> date | None:
     """Linear extrapolation of the progress rate so far. None until there is a rate."""
     elapsed = (today - start_date).days

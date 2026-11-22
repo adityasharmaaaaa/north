@@ -17,11 +17,13 @@ from app.core.time import local_today
 from app.modules.activity import service as activity
 from app.modules.goals.models import Goal, GoalDependency, Milestone
 from app.modules.goals.progress import (
+    HealthStatus,
     Weights,
     combine_health,
     compute_health,
     compute_progress,
     forecast_completion,
+    worse_health,
 )
 from app.modules.goals.schemas import (
     GoalCreate,
@@ -82,6 +84,15 @@ class StatsHooks:
     # Same shape: 30-day adherence to the weekly workout target (fitness).
     workout_adherence_by_goal: (
         Callable[[AsyncSession, uuid.UUID, str, date], Awaitable[dict[uuid.UUID, float]]] | None
+    ) = None
+    # (db, user_id, timezone, today) -> (progress, health) of each goal's linked savings
+    # goals (finance): the least progress and the worst health when several link.
+    savings_by_goal: (
+        Callable[
+            [AsyncSession, uuid.UUID, str, date],
+            Awaitable[dict[uuid.UUID, tuple[float, HealthStatus | None]]],
+        ]
+        | None
     ) = None
     extra: dict[str, object] = field(default_factory=dict)
 
@@ -211,6 +222,9 @@ async def _decorate(
     workouts: dict[uuid.UUID, float] = {}
     if stats_hooks.workout_adherence_by_goal:
         workouts = await stats_hooks.workout_adherence_by_goal(db, user.id, user.timezone, today)
+    savings: dict[uuid.UUID, tuple[float, HealthStatus | None]] = {}
+    if stats_hooks.savings_by_goal:
+        savings = await stats_hooks.savings_by_goal(db, user.id, user.timezone, today)
     out: dict[uuid.UUID, GoalOut] = {}
     for g in goals:
         p = progress[g.id]
@@ -219,11 +233,18 @@ async def _decorate(
         item.progress = round(p, 4)
         # The worse of the habit and workout adherence counts toward health.
         routine = [a for a in (habits.get(g.id), workouts.get(g.id)) if a is not None]
-        item.health = combine_health(
+        status = combine_health(
             health.status if health else None, min(routine) if routine else None, g.status
         )
         item.habit_adherence = round(habits[g.id], 4) if g.id in habits else None
         item.workout_adherence = round(workouts[g.id], 4) if g.id in workouts else None
+        if g.id in savings:
+            saved, saved_health = savings[g.id]
+            item.savings_progress = round(saved, 4)
+            # A linked savings goal behind its own timeline makes the goal's health worse.
+            if g.status not in (GoalStatus.completed, GoalStatus.abandoned):
+                status = worse_health(status, saved_health)
+        item.health = status
         item.project = projects.get(g.project_id) if g.project_id else None
         item.expected_progress = round(health.expected, 4) if health else None
         item.forecast_date = (

@@ -118,6 +118,8 @@ class GoalOut(Schema):
     habit_adherence: float | None = None
     # 30-day adherence to the weekly workout target, when this is the workout goal.
     workout_adherence: float | None = None
+    # Progress of a linked savings goal (finance); its health counts toward `health`.
+    savings_progress: float | None = None
     project: ProjectRef | None = None
 
 

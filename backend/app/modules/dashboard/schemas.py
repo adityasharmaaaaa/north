@@ -3,6 +3,7 @@ from typing import Literal
 
 from pydantic import Field, field_validator
 
+from app.modules.finance.schemas import FinanceToday
 from app.modules.fitness.schemas import FitnessToday
 from app.modules.goals.schemas import GoalOut
 from app.modules.habits.schemas import HabitsToday
@@ -31,6 +32,7 @@ WidgetId = Literal[
     "journal",
     "notes",
     "fitness",
+    "finance",
 ]
 WIDGET_IDS: list[WidgetId] = [
     "progress",
@@ -43,6 +45,7 @@ WIDGET_IDS: list[WidgetId] = [
     "learning",
     "habits",
     "fitness",
+    "finance",
     "review",
     "goals",
     "projects",
@@ -102,6 +105,8 @@ class TodayOut(Schema):
     habits: HabitsToday
     # Today's training, food, water and weekly targets ("Fitness today" widget).
     fitness: FitnessToday
+    # Spending this month against budgets, and payments due ("Spending this month").
+    finance: FinanceToday
     # Active projects, for the "Active projects" widget.
     projects: list[ProjectOut] = []
     # Today's journal state and the priorities picked last night ("Journal" widget).
