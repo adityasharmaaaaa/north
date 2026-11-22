@@ -263,3 +263,33 @@ class CommandOut(Schema):
     proposal_id: uuid.UUID | None = None
     what_if_request: WhatIfRequest | None = None
     what_if: WhatIfOut | None = None
+
+
+# --- card drafts (P3.3) ------------------------------------------------------------------
+
+
+class LlmCard(BaseModel):
+    prompt: str = Field(description="A question or cue that makes the learner recall one idea")
+    answer: str = Field(description="The concise answer, taken from the notes")
+
+
+class LlmCards(BaseModel):
+    cards: list[LlmCard]
+
+
+class CardDraftRequest(Schema):
+    topic_id: uuid.UUID
+    count: int = Field(default=8, ge=1, le=20, description="How many cards to aim for")
+
+
+class DraftCard(Schema):
+    prompt: str
+    answer: str
+
+
+class CardDraftOut(Schema):
+    """Editable cards; nothing is saved until they are posted to the topic's cards/batch."""
+
+    ai_run_id: uuid.UUID
+    topic_id: uuid.UUID
+    cards: list[DraftCard]

@@ -12,6 +12,8 @@ from sqlalchemy.pool import NullPool
 
 from app.core.config import get_settings
 from app.core.logging import configure_logging
+from app.modules.learning import review
+from app.modules.learning.service import register_hooks as register_learning_hooks
 from app.modules.planner import replan
 from app.modules.sessions.service import register_hooks as register_session_hooks
 from app.modules.tasks.service import register_hooks as register_task_hooks
@@ -20,6 +22,7 @@ settings = get_settings()
 configure_logging(settings.log_json)
 register_task_hooks()
 register_session_hooks()
+register_learning_hooks()
 
 celery_app = Celery("command_center", broker=settings.redis_url)
 celery_app.conf.update(
@@ -33,7 +36,9 @@ celery_app.conf.update(
         "replan-every-interval": {
             "task": "planner.replan_all",
             "schedule": settings.replan_interval_minutes * 60.0,
-        }
+        },
+        # Revise tasks appear 3 days ahead, so hourly is plenty; it is idempotent.
+        "revision-tasks-hourly": {"task": "learning.ensure_revision_tasks", "schedule": 3600.0},
     },
 )
 
@@ -52,3 +57,21 @@ def replan_all() -> dict[str, int]:
 
 
 replan_all_task: Any = celery_app.task(name="planner.replan_all")(replan_all)
+
+
+async def _ensure_revision_tasks() -> dict[str, int]:
+    engine = create_async_engine(get_settings().database_url, poolclass=NullPool)
+    try:
+        return await review.ensure_all(async_sessionmaker(engine, expire_on_commit=False))
+    finally:
+        await engine.dispose()
+
+
+def ensure_revision_tasks() -> dict[str, int]:
+    """Create "Revise: <topic>" tasks for topic revisions coming due."""
+    return asyncio.run(_ensure_revision_tasks())
+
+
+ensure_revision_tasks_task: Any = celery_app.task(name="learning.ensure_revision_tasks")(
+    ensure_revision_tasks
+)

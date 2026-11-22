@@ -41,7 +41,15 @@ from app.shared.graph import reaches
 from app.shared.ordering import key_between
 from app.shared.schemas import decode_cursor, offset_page
 
-__all__ = ["Task", "TaskSessionOut", "TopicLink", "ref_hooks", "register_hooks", "session_hooks"]
+__all__ = [
+    "Task",
+    "TaskSessionOut",
+    "TopicLink",
+    "add_completed_listener",
+    "ref_hooks",
+    "register_hooks",
+    "session_hooks",
+]
 
 Minutes = tuple[int, int]  # (planned, actual)
 CLOSED = (TaskStatus.completed, TaskStatus.archived)
@@ -75,8 +83,23 @@ class RefHooks:
         | None
     ) = None
 
+    # task id -> open topic revision id, for "Revise" tasks (registered by learning).
+    open_revisions: (
+        Callable[[AsyncSession, uuid.UUID, list[uuid.UUID]], Awaitable[dict[uuid.UUID, uuid.UUID]]]
+        | None
+    ) = None
+
 
 ref_hooks = RefHooks()
+
+# Called after a task becomes completed, on every path (PATCH, kanban move).
+CompletedListener = Callable[[AsyncSession, users.User, Task, Actor], Awaitable[None]]
+completed_listeners: list[CompletedListener] = []
+
+
+def add_completed_listener(fn: CompletedListener) -> None:
+    if fn not in completed_listeners:
+        completed_listeners.append(fn)
 
 
 async def topic_links(
@@ -179,6 +202,10 @@ async def decorate(db: AsyncSession, user: users.User, tasks: list[Task]) -> lis
         db, user.id, {t.milestone_id for t in tasks if t.milestone_id}
     )
     topics = await topic_links(db, user.id, {t.topic_id for t in tasks if t.topic_id})
+    revisions: dict[uuid.UUID, uuid.UUID] = {}
+    topical = [t.id for t in tasks if t.topic_id]
+    if topical and ref_hooks.open_revisions:
+        revisions = await ref_hooks.open_revisions(db, user.id, topical)
     minutes: dict[uuid.UUID, Minutes] = {}
     if session_hooks.minutes_by_task:
         minutes = await session_hooks.minutes_by_task(db, user.id, ids)
@@ -190,6 +217,7 @@ async def decorate(db: AsyncSession, user: users.User, tasks: list[Task]) -> lis
         item.goal = goal_refs.get(t.goal_id) if t.goal_id else None
         item.milestone_title = ms_titles.get(t.milestone_id) if t.milestone_id else None
         item.topic = topics.get(t.topic_id) if t.topic_id else None
+        item.revision_id = revisions.get(t.id)
         item.subtask_count, item.subtasks_completed = subs.get(t.id, (0, 0))
         item.planned_minutes, item.actual_minutes = minutes.get(t.id, (0, 0))
         item.overdue = is_overdue(t, now, today_start)
@@ -563,6 +591,8 @@ async def _on_completed(
         await session_hooks.cancel_future_sessions(db, user.id, task.id, now)
     if task.recurrence_rule and task.due_at:
         await _spawn_next_instance(db, user, task, now, actor)
+    for listener in completed_listeners:
+        await listener(db, user, task, actor)
 
 
 async def _spawn_next_instance(

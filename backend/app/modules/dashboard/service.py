@@ -17,6 +17,7 @@ from app.modules.dashboard.schemas import (
     default_layout,
 )
 from app.modules.goals import service as goals
+from app.modules.learning import review
 from app.modules.planner import service as planner
 from app.modules.sessions import service as sessions
 from app.modules.tasks import service as tasks
@@ -49,6 +50,8 @@ async def today(db: AsyncSession, user: users.User) -> TodayOut:
     now = utcnow()
     day = local_today(user.timezone, now)
     start, end = day_bounds(day, user.timezone)
+    # First: it creates Revise tasks coming due, which then show up in the lists below.
+    review_summary = await review.summary(db, user)
 
     agenda = await sessions.feed(db, user, start, end)
     agenda.sort(key=lambda i: (not i.all_day, i.start_at or start))
@@ -101,5 +104,6 @@ async def today(db: AsyncSession, user: users.User) -> TodayOut:
         active_goals=active,
         needs_review=await sessions.list_sessions(db, user, review_only=True, limit=50),
         pending_plan=await planner.pending_plan(db, user.id),
+        review=review_summary,
         layout=await get_layout(db, user.id),
     )

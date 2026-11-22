@@ -3,10 +3,12 @@ import uuid
 from fastapi import APIRouter, Query
 
 from app.modules.auth.deps import DB, CurrentUser
-from app.modules.goalpilot import scheduling, service
+from app.modules.goalpilot import cards, scheduling, service
 from app.modules.goalpilot.schemas import (
     AiStatus,
     ApproveDraft,
+    CardDraftOut,
+    CardDraftRequest,
     CommandOut,
     CommandRequest,
     DecomposeRequest,
@@ -68,3 +70,10 @@ async def command(data: CommandRequest, user: CurrentUser, db: DB) -> CommandOut
     """Read a natural-language scheduling command. A change becomes a pending planner
     proposal (approve it there); a what-if question is simulated and nothing is stored."""
     return await scheduling.run_command(db, user, data)
+
+
+@router.post("/goalpilot/cards", response_model=CardDraftOut)
+async def draft_cards(data: CardDraftRequest, user: CurrentUser, db: DB) -> CardDraftOut:
+    """Draft review cards from a topic's notes. Nothing is saved: post the edited cards to
+    `/topics/{id}/cards/batch` with `source: ai` to keep them."""
+    return await cards.draft_cards(db, user, data)

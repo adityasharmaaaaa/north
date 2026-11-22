@@ -3,7 +3,7 @@ from datetime import datetime, time
 from typing import Any
 
 import sqlalchemy as sa
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
@@ -26,6 +26,12 @@ class UserSettings(TimestampMixin, Base):
     __table_args__ = (
         sa.CheckConstraint("week_starts_on BETWEEN 0 AND 6", name="week_starts_on_range"),
         sa.CheckConstraint("default_task_minutes > 0", name="default_task_minutes_positive"),
+        sa.CheckConstraint(
+            "desired_retention BETWEEN 0.7 AND 0.97", name="desired_retention_range"
+        ),
+        sa.CheckConstraint(
+            "cardinality(revision_intervals) BETWEEN 1 AND 12", name="revision_intervals_size"
+        ),
     )
 
     user_id: Mapped[uuid.UUID] = mapped_column(
@@ -60,6 +66,11 @@ class UserSettings(TimestampMixin, Base):
     pomodoro_long_break_every: Mapped[int] = mapped_column(
         sa.SmallInteger, nullable=False, server_default="4"
     )
+    # Spaced repetition (Phase 3): topic revision ladder in days, and FSRS target recall.
+    revision_intervals: Mapped[list[int]] = mapped_column(
+        ARRAY(sa.SmallInteger), nullable=False, server_default="{1,3,7,14,30,60}"
+    )
+    desired_retention: Mapped[float] = mapped_column(sa.Float, nullable=False, server_default="0.9")
 
 
 class AvailabilityWindow(IdMixin, UserOwnedMixin, TimestampMixin, Base):

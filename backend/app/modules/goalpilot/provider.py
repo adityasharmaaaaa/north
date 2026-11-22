@@ -12,7 +12,7 @@ from pydantic import BaseModel
 
 from app.core.config import get_settings
 from app.core.errors import AppError, ServiceUnavailable, Unprocessable
-from app.modules.goalpilot.schemas import LlmCommand, LlmPlan
+from app.modules.goalpilot.schemas import LlmCards, LlmCommand, LlmPlan
 
 log = structlog.get_logger()
 
@@ -39,6 +39,17 @@ class CommandCompletion:
     request_id: str | None
 
 
+@dataclass(frozen=True)
+class CardsCompletion:
+    cards: LlmCards
+    provider: str
+    model: str
+    input_tokens: int | None
+    output_tokens: int | None
+    duration_ms: int
+    request_id: str | None
+
+
 class Decomposer(Protocol):
     name: str
     model: str
@@ -53,6 +64,15 @@ class Interpreter(Protocol):
     model: str
 
     async def interpret(self, system: str, prompt: str) -> CommandCompletion: ...
+
+
+class CardWriter(Protocol):
+    """Drafts review cards from a topic's notes."""
+
+    name: str
+    model: str
+
+    async def draft_cards(self, system: str, prompt: str) -> CardsCompletion: ...
 
 
 T = TypeVar("T", bound=BaseModel)
@@ -98,8 +118,23 @@ the key of the topic a task studies. Leave `topic` empty for tasks that cover no
 topic."""
 
 
+CARDS_PROMPT = """\
+You write active-recall flashcards for a learner, inside a personal study app. You get one \
+topic, the learner's own notes on it, and the cards they already have.
+
+- Use only what the notes say; do not add facts that are not in them. If the notes are thin, \
+write fewer cards rather than padding.
+- One idea per card. The prompt makes the learner retrieve it: ask why, how, when or what \
+follows, not just "define X". Prefer questions a good teacher would ask.
+- Answers are short (one to three sentences, or a formula, or a few items), in the notes' \
+own terms. Keep code and formulas exact.
+- Skip anything an existing card already covers.
+- Write in the language of the notes."""
+
+
 class ClaudeDecomposer:
-    """Claude behind both GoalPilot interfaces (decomposition and command reading)."""
+    """Claude behind the GoalPilot interfaces (decomposition, command reading, card
+    drafting)."""
 
     name = "anthropic"
 
@@ -180,11 +215,26 @@ class ClaudeDecomposer:
             request_id=response._request_id,
         )
 
+    async def draft_cards(self, system: str, prompt: str) -> CardsCompletion:
+        cards, response, elapsed = await self._parse(
+            system, prompt, LlmCards, "low", "write cards for this topic"
+        )
+        return CardsCompletion(
+            cards=cards,
+            provider=self.name,
+            model=response.model,
+            input_tokens=response.usage.input_tokens,
+            output_tokens=response.usage.output_tokens,
+            duration_ms=elapsed,
+            request_id=response._request_id,
+        )
+
 
 _override: Decomposer | None = None
 
 
 _interpreter_override: Interpreter | None = None
+_card_writer_override: CardWriter | None = None
 
 
 def set_decomposer(decomposer: Decomposer | None) -> None:
@@ -198,11 +248,17 @@ def set_interpreter(interpreter: Interpreter | None) -> None:
     _interpreter_override = interpreter
 
 
+def set_card_writer(writer: CardWriter | None) -> None:
+    global _card_writer_override
+    _card_writer_override = writer
+
+
 def configured() -> bool:
     key = get_settings().anthropic_api_key
     return (
         _override is not None
         or _interpreter_override is not None
+        or _card_writer_override is not None
         or bool(key and key.get_secret_value())
     )
 
@@ -216,6 +272,12 @@ def get_decomposer() -> Decomposer:
 def get_interpreter() -> Interpreter:
     if _interpreter_override is not None:
         return _interpreter_override
+    return _configured_claude()
+
+
+def get_card_writer() -> CardWriter:
+    if _card_writer_override is not None:
+        return _card_writer_override
     return _configured_claude()
 
 

@@ -21,6 +21,9 @@ from app.core.time import utcnow
 from app.modules.activity import service as activity
 from app.modules.goals import service as goals
 from app.modules.goals.schemas import GoalRef
+from app.modules.learning import review
+from app.modules.learning.lookups import get_subject, get_topic
+from app.modules.learning.lookups import topic_refs as _topic_refs
 from app.modules.learning.models import (
     LearningResource,
     Subject,
@@ -57,7 +60,7 @@ from app.shared.enums import ActivityAction, Actor
 from app.shared.graph import reaches
 from app.shared.ordering import key_between
 
-__all__ = ["register_hooks"]
+__all__ = ["get_subject", "get_topic", "register_hooks"]
 
 SUBJECT_FIELDS = ["name", "color", "area_id", "goal_id"]
 TOPIC_FIELDS = ["title", "subject_id", "parent_topic_id", "status", "confidence"]
@@ -71,20 +74,6 @@ class Study:
 
 
 # --- lookups ---------------------------------------------------------------------------
-
-
-async def get_subject(db: AsyncSession, user_id: uuid.UUID, subject_id: uuid.UUID) -> Subject:
-    s = await db.get(Subject, subject_id)
-    if s is None or s.user_id != user_id:
-        raise NotFound("Subject not found.", code="subject_not_found")
-    return s
-
-
-async def get_topic(db: AsyncSession, user_id: uuid.UUID, topic_id: uuid.UUID) -> Topic:
-    t = await db.get(Topic, topic_id)
-    if t is None or t.user_id != user_id:
-        raise NotFound("Topic not found.", code="topic_not_found")
-    return t
 
 
 async def get_resource(
@@ -274,23 +263,6 @@ async def _decorate_topics(
     return out, prereqs, outside
 
 
-async def _topic_refs(db: AsyncSession, user_id: uuid.UUID, ids: set[uuid.UUID]) -> list[TopicRef]:
-    if not ids:
-        return []
-    rows = await db.execute(
-        sa.select(Topic, Subject.name)
-        .join(Subject, Subject.id == Topic.subject_id)
-        .where(Topic.user_id == user_id, Topic.id.in_(ids))
-        .order_by(Subject.position, Topic.position, Topic.id)
-    )
-    out = []
-    for topic, subject_name in rows:
-        ref = TopicRef.model_validate(topic)
-        ref.subject_name = subject_name
-        out.append(ref)
-    return out
-
-
 async def subject_detail(
     db: AsyncSession, user: users.User, subject_id: uuid.UUID
 ) -> SubjectDetail:
@@ -341,6 +313,8 @@ async def topic_detail(db: AsyncSession, user: users.User, topic_id: uuid.UUID) 
         .limit(50)
     )
     detail.tasks = [TaskRef.model_validate(x) for x in task_rows]
+    detail.cards = await review.topic_cards(db, user.id, t.id)
+    detail.revisions = await review.topic_revisions(db, user.id, t.id)
     return detail
 
 
@@ -667,6 +641,7 @@ async def create_topic(
         activity.snapshot(t, TOPIC_FIELDS),
         actor,
     )
+    await review.on_topic_status(db, user, t, None, actor)
     return t
 
 
@@ -688,6 +663,7 @@ async def update_topic(
     if "notes" in data and data["notes"] != t.notes:
         changes["notes"] = ["…", "…"]  # notes can be long; record that they changed
     status = data.pop("status", None)
+    old_status = t.status
     for key, value in data.items():
         setattr(t, key, value)
     if status is not None:
@@ -698,6 +674,7 @@ async def update_topic(
             ActivityAction.status_changed if set(changes) == {"status"} else ActivityAction.updated
         )
         await _record(db, user.id, "topic", t.id, action, changes, actor)
+    await review.on_topic_status(db, user, t, old_status, actor)
     return t
 
 
@@ -737,6 +714,7 @@ async def delete_topic(
     """Deletes one topic. Its subtopics move up to its parent and its resources move to the
     subject, so nothing else is lost; tasks and sessions keep existing without the link."""
     t = await get_topic(db, user.id, topic_id)
+    await review.on_topic_deleted(db, user, t.id)
     await db.execute(
         sa.update(Topic)
         .where(Topic.parent_topic_id == t.id)
@@ -900,3 +878,4 @@ async def _topic_links(
 
 def register_hooks() -> None:
     tasks.ref_hooks.topic_links = _topic_links
+    review.register_hooks()

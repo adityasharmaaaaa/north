@@ -10,6 +10,7 @@ dependencies = [
     "asyncpg>=0.32.0",
     "celery[redis]>=5.5",
     "fastapi>=0.165.0",
+    "fsrs>=6.3.3,<7",
     "ortools>=9.12",
     "pydantic-settings>=2.16.3",
     "pydantic[email]>=2.14.4",

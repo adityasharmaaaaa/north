@@ -126,6 +126,8 @@ class TaskOut(Schema):
     goal: GoalRef | None = None
     milestone_title: str | None = None
     topic: TopicLink | None = None
+    # The open topic revision this task is for ("Revise: …"); completing it asks for recall.
+    revision_id: uuid.UUID | None = None
     subtask_count: int = 0
     subtasks_completed: int = 0
     planned_minutes: int = 0

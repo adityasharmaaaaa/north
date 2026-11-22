@@ -3,14 +3,25 @@ import uuid
 from fastapi import APIRouter, Query, Response
 
 from app.modules.auth.deps import DB, CurrentUser
-from app.modules.learning import service
+from app.modules.learning import review, service
+from app.modules.learning.models import CardSource
 from app.modules.learning.schemas import (
+    CardBatch,
+    CardCreate,
+    CardOut,
+    CardPatch,
     Move,
     NextTopic,
     PrerequisiteIn,
+    QueueCard,
     ResourceCreate,
     ResourceOut,
     ResourcePatch,
+    ReviewIn,
+    ReviewQueue,
+    ReviewSummary,
+    RevisionComplete,
+    RevisionOut,
     SubjectCreate,
     SubjectDetail,
     SubjectOut,
@@ -21,6 +32,7 @@ from app.modules.learning.schemas import (
     TopicPatch,
     TopicRef,
 )
+from app.shared.enums import Actor
 
 router = APIRouter(tags=["learning"])
 
@@ -163,3 +175,60 @@ async def patch_resource(
 async def delete_resource(resource_id: uuid.UUID, user: CurrentUser, db: DB) -> Response:
     await service.delete_resource(db, user, resource_id)
     return Response(status_code=204)
+
+
+# --- spaced repetition -----------------------------------------------------------------
+
+
+@router.post("/topics/{topic_id}/cards", response_model=CardOut, status_code=201)
+async def create_card(topic_id: uuid.UUID, data: CardCreate, user: CurrentUser, db: DB) -> CardOut:
+    return CardOut.model_validate((await review.create_cards(db, user, topic_id, [data]))[0])
+
+
+@router.post("/topics/{topic_id}/cards/batch", response_model=list[CardOut], status_code=201)
+async def create_cards(
+    topic_id: uuid.UUID, body: CardBatch, user: CurrentUser, db: DB
+) -> list[CardOut]:
+    """Save several cards at once, e.g. approved AI drafts (`source: ai`)."""
+    actor = Actor.ai if body.source == CardSource.ai else Actor.user
+    cards = await review.create_cards(
+        db, user, topic_id, body.cards, body.source, body.ai_run_id, actor
+    )
+    return [CardOut.model_validate(c) for c in cards]
+
+
+@router.patch("/cards/{card_id}", response_model=CardOut)
+async def patch_card(card_id: uuid.UUID, patch: CardPatch, user: CurrentUser, db: DB) -> CardOut:
+    return CardOut.model_validate(await review.update_card(db, user, card_id, patch))
+
+
+@router.delete("/cards/{card_id}", status_code=204)
+async def delete_card(card_id: uuid.UUID, user: CurrentUser, db: DB) -> Response:
+    await review.delete_card(db, user, card_id)
+    return Response(status_code=204)
+
+
+@router.get("/learning/review/queue", response_model=ReviewQueue)
+async def review_queue(user: CurrentUser, db: DB, topic_id: uuid.UUID | None = None) -> ReviewQueue:
+    """Cards due by the end of today, most overdue first (optionally one topic's)."""
+    return await review.queue(db, user, topic_id)
+
+
+@router.post("/cards/{card_id}/review", response_model=QueueCard)
+async def review_card(card_id: uuid.UUID, body: ReviewIn, user: CurrentUser, db: DB) -> QueueCard:
+    return await review.review_card(db, user, card_id, body.rating)
+
+
+@router.get("/learning/review", response_model=ReviewSummary)
+async def review_summary(user: CurrentUser, db: DB) -> ReviewSummary:
+    """Due today: card count, revisions due and coming up, weak concepts. Also makes sure
+    revisions coming due have their Revise task."""
+    return await review.summary(db, user)
+
+
+@router.post("/revisions/{revision_id}/complete", response_model=RevisionOut)
+async def complete_revision(
+    revision_id: uuid.UUID, body: RevisionComplete, user: CurrentUser, db: DB
+) -> RevisionOut:
+    """Rate recall (1 to 5) for a revision; completes its Revise task, returns the next one."""
+    return await review.complete_revision(db, user, revision_id, body.recall)

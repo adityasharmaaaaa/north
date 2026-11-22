@@ -1,11 +1,18 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import Field, field_validator
 
 from app.modules.goals.schemas import GoalRef
-from app.modules.learning.models import ResourceKind, ResourceStatus, SubjectColor, TopicStatus
+from app.modules.learning.models import (
+    CardSource,
+    CardState,
+    ResourceKind,
+    ResourceStatus,
+    SubjectColor,
+    TopicStatus,
+)
 from app.modules.tasks.schemas import TaskRef
 from app.shared.schemas import Schema
 
@@ -194,6 +201,9 @@ class TopicDetail(TopicOut):
     dependents: list[TopicRef] = []
     resources: list[ResourceOut] = []
     tasks: list[TaskRef] = []
+    cards: list["CardOut"] = []
+    # Newest first; the open one (done_at null), if any, is the next revision.
+    revisions: list["RevisionOut"] = []
 
 
 class SubjectDetail(SubjectOut):
@@ -209,3 +219,94 @@ class NextTopic(Schema):
     subject: SubjectRef
     # Why it is suggested, e.g. "Prerequisites done · confidence 2/5 · not studied in 9 days".
     reason: str
+
+
+# --- spaced repetition (P3.3) ----------------------------------------------------------
+
+
+class CardCreate(Schema):
+    prompt: str = Field(min_length=1, max_length=2000)
+    answer: str = Field(min_length=1, max_length=4000)
+
+
+class CardPatch(Schema):
+    prompt: str | None = Field(default=None, min_length=1, max_length=2000)
+    answer: str | None = Field(default=None, min_length=1, max_length=4000)
+
+
+class CardBatch(Schema):
+    """Several cards at once, e.g. approved AI drafts (`source: ai` with the run's id)."""
+
+    cards: list[CardCreate] = Field(min_length=1, max_length=50)
+    source: CardSource = CardSource.user
+    ai_run_id: uuid.UUID | None = None
+
+
+class CardOut(Schema):
+    id: uuid.UUID
+    topic_id: uuid.UUID
+    prompt: str
+    answer: str
+    source: CardSource
+    state: CardState
+    due: datetime
+    last_review_at: datetime | None
+    reps: int
+    lapses: int
+    created_at: datetime
+
+
+class NextDue(Schema):
+    """When the card comes back for each rating."""
+
+    again: datetime
+    hard: datetime
+    good: datetime
+    easy: datetime
+
+
+class QueueCard(CardOut):
+    topic: TopicRef
+    next_due: NextDue
+
+
+class ReviewQueue(Schema):
+    cards: list[QueueCard]
+    # End of today in the user's timezone: a card due before this is reviewed today.
+    until: datetime
+
+
+class ReviewIn(Schema):
+    rating: int = Field(ge=1, le=4, description="1 Again · 2 Hard · 3 Good · 4 Easy")
+
+
+class RevisionOut(Schema):
+    id: uuid.UUID
+    topic: TopicRef
+    step: int
+    interval_days: int
+    due_on: date
+    done_at: datetime | None
+    recall: int | None
+    task_id: uuid.UUID | None
+
+
+class RevisionComplete(Schema):
+    recall: int = Field(ge=1, le=5, description="1 forgot … 5 perfect")
+
+
+class WeakTopic(Schema):
+    topic: TopicRef
+    # e.g. "4 of 10 card reviews forgotten" or "last revision recall 2/5"
+    reason: str
+
+
+class ReviewSummary(Schema):
+    today: date
+    cards_due: int
+    revisions_due: list[RevisionOut]
+    revisions_upcoming: list[RevisionOut]
+    weak_topics: list[WeakTopic]
+
+
+TopicDetail.model_rebuild()

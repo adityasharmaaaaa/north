@@ -1,5 +1,6 @@
 import uuid
 from datetime import datetime, time
+from itertools import pairwise
 from typing import Any
 
 from pydantic import EmailStr, Field, field_validator, model_validator
@@ -43,6 +44,8 @@ class SettingsOut(Schema):
     pomodoro_short_break_minutes: int
     pomodoro_long_break_minutes: int
     pomodoro_long_break_every: int
+    revision_intervals: list[int]
+    desired_retention: float
 
 
 class SettingsPatch(Schema):
@@ -59,6 +62,21 @@ class SettingsPatch(Schema):
     pomodoro_short_break_minutes: int | None = Field(default=None, ge=1, le=60)
     pomodoro_long_break_minutes: int | None = Field(default=None, ge=1, le=120)
     pomodoro_long_break_every: int | None = Field(default=None, ge=2, le=12)
+    # Topic revision ladder in days: strictly increasing, 1 to 12 rungs, each 1 to 365.
+    revision_intervals: list[int] | None = Field(default=None, min_length=1, max_length=12)
+    # FSRS target probability of recalling a card when it falls due.
+    desired_retention: float | None = Field(default=None, ge=0.7, le=0.97)
+
+    @field_validator("revision_intervals")
+    @classmethod
+    def _ladder(cls, v: list[int] | None) -> list[int] | None:
+        if v is None:
+            return v
+        if any(d < 1 or d > 365 for d in v):
+            raise ValueError("each revision interval must be 1 to 365 days")
+        if any(b <= a for a, b in pairwise(v)):
+            raise ValueError("revision intervals must increase")
+        return v
 
 
 class AvailabilityWindowIn(Schema):
