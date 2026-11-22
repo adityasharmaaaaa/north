@@ -547,20 +547,21 @@ once there is data to show.
 - Focus lives in `sessions`, which owns the table. The timer is a session state, not a
   new entity.
 
-**P3.1 — Deep Work: focus timer and reflection**
-- [ ] Start a focus session for a task, a topic or nothing (`POST /sessions/focus`). It is
+**P3.1 — Deep Work: focus timer and reflection (done)**
+- [x] Start a focus session for a task, a topic or nothing (`POST /sessions/focus`). It is
   stored as `in_progress` with `actual_start_at`, so the timer survives a reload or a
   second tab; stop, pause (sum of segments) and discard.
-- [ ] Pomodoro (work/short/long cycles), custom countdown and stopwatch modes. Break
+- [x] Pomodoro (work/short/long cycles), custom countdown and stopwatch modes. Break
   reminders in the page (sound plus the browser Notification API when allowed). System
   notifications come in Phase 6.
-- [ ] Reflection on stop: focus 1–10, distractions (count and notes), difficulty,
+- [x] Reflection on stop: focus 1–10, distractions (count and notes), difficulty,
   productivity, work completed. It completes the session (`completed`/`partial`), and a
   planned block that is running becomes that session (no duplicate).
-- [ ] Daily/weekly focus targets; `/focus` page with the timer, today vs target, and
+- [x] Daily/weekly focus targets; `/focus` page with the timer, today vs target, and
   history (filters: task, goal, topic, rating). Dashboard "Deep work" stat shows the target.
-- [ ] Tests: timer state machine, one-active invariant, reflection validation; Vitest for the
+- [x] Tests: timer state machine, one-active invariant, reflection validation; Vitest for the
   timer reducer (pure, time injected); a11y audit of `/focus`.
+  See docs/adr/0011. Ad-hoc study `topic_id` moves to P3.2 with the topics table.
 
 **P3.2 — Learning OS core**
 - [ ] Subjects (quick-add from the SPEC §7 list), topic tree with drag reorder, prerequisites,
