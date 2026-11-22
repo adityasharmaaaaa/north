@@ -128,5 +128,15 @@ for (const scheme of ["light", "dark"] as const) {
     await page.goto("/dashboard");
     await expect(page.getByRole("link", { name: "All habits" })).toBeVisible();
     await audit(page, `${scheme} /dashboard with habits`);
+
+    // Analytics: focus insights (heatmap in both metrics) and learning insights.
+    await page.goto("/focus/insights");
+    await expect(page.getByRole("heading", { name: "When you focus best" })).toBeVisible();
+    await audit(page, `${scheme} /focus/insights`);
+    await page.getByRole("button", { name: "Focus rating" }).click();
+    await audit(page, `${scheme} /focus/insights rating`);
+    await page.goto("/learning/insights");
+    await expect(page.getByRole("heading", { name: "Hours per subject" })).toBeVisible();
+    await audit(page, `${scheme} /learning/insights`);
   });
 }

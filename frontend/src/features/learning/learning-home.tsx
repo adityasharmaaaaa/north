@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, GraduationCap, Layers, ListPlus, Play, Plus, Sparkles } from "lucide-react";
+import { ArrowRight, ChartColumn, GraduationCap, Layers, ListPlus, Play, Plus, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -50,6 +50,12 @@ export function LearningHome() {
                 </span>
               ) : null}
             </Link>
+            <Link
+              href="/learning/insights"
+              className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-surface px-3.5 text-sm hover:bg-surface-2"
+            >
+              <ChartColumn className="size-4" aria-hidden /> Insights
+            </Link>
             <Button variant="secondary" onClick={() => setSuggesting(true)}>
               <ListPlus className="size-4" aria-hidden /> Add from list
             </Button>
@@ -73,6 +79,12 @@ export function LearningHome() {
           description="Add the subjects you're learning, then break each one into topics with prerequisites."
           action={
             <div className="flex gap-2">
+              <Link
+                href="/learning/insights"
+                className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-surface px-3.5 text-sm hover:bg-surface-2"
+              >
+                <ChartColumn className="size-4" aria-hidden /> Insights
+              </Link>
               <Button variant="secondary" onClick={() => setSuggesting(true)}>
                 Pick from a list
               </Button>

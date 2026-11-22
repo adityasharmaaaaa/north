@@ -213,3 +213,12 @@ export function useReviewMutations() {
     }),
   };
 }
+
+/** Learning analytics over the last `weeks` weeks. Keyed under "sessions" (study time) and
+ * refreshed by learning writes through `invalidateLearning` → `invalidatePlanning`. */
+export function useLearningAnalytics(weeks: number) {
+  return useQuery({
+    queryKey: ["sessions", "learning-analytics", weeks],
+    queryFn: () => unwrap(api.GET("/api/v1/learning/analytics", { params: { query: { weeks } } })),
+  });
+}

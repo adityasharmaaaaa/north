@@ -6,6 +6,7 @@ export const WIDGET_META: Record<WidgetId, { label: string; kind: "stat" | "pane
   progress: { label: "Today's progress", kind: "stat" },
   free_time: { label: "Free time left", kind: "stat" },
   focus: { label: "Focused time", kind: "stat" },
+  learning: { label: "Learning hours", kind: "stat" },
   agenda: { label: "Today's agenda", kind: "panel" },
   needs_review: { label: "Sessions to review", kind: "panel" },
   overdue: { label: "Overdue", kind: "panel" },

@@ -76,3 +76,12 @@ export function useFocusMutations() {
     }),
   };
 }
+
+/** Heatmap, planned vs actual and attention by goal over the last `weeks` weeks. Keyed
+ * under "sessions" so any session or planning write refreshes it. */
+export function useFocusAnalytics(weeks: number) {
+  return useQuery({
+    queryKey: ["sessions", "focus-analytics", weeks],
+    queryFn: () => unwrap(api.GET("/api/v1/focus/analytics", { params: { query: { weeks } } })),
+  });
+}

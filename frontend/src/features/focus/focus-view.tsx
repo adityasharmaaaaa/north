@@ -1,6 +1,7 @@
 "use client";
 
-import { Bell, Coffee, Pause, Play, Square, Timer, Trash2 } from "lucide-react";
+import { Bell, ChartColumn, Coffee, Pause, Play, Square, Timer, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -37,7 +38,17 @@ export function FocusView() {
       <PageHeader
         title="Deep Work"
         description="Focus on one thing at a time. Breaks and pauses never count as focused time."
-        actions={<NotificationsButton />}
+        actions={
+          <>
+            <NotificationsButton />
+            <Link
+              href="/focus/insights"
+              className="inline-flex h-8 items-center gap-2 rounded-md border border-border bg-surface px-3 text-sm hover:bg-surface-2"
+            >
+              <ChartColumn className="size-4" aria-hidden /> Insights
+            </Link>
+          </>
+        }
       />
       {current.error ? <ErrorNote message={errorMessage(current.error)} /> : null}
       {current.isLoading ? (

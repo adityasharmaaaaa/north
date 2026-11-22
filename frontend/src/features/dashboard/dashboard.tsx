@@ -8,6 +8,7 @@ import {
   CalendarClock,
   CircleCheck,
   Clock,
+  GraduationCap,
   Hourglass,
   Layers,
   ListChecks,
@@ -49,7 +50,7 @@ export function Dashboard() {
     return (
       <div className="space-y-4">
         <Skeleton className="h-10 w-72" />
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Skeleton className="h-28" />
           <Skeleton className="h-28" />
           <Skeleton className="h-28" />
@@ -91,6 +92,19 @@ export function Dashboard() {
           />
         ) : null}
       </Stat>
+    ),
+    learning: (
+      <Link
+        href="/learning/insights"
+        className="block h-full rounded-lg focus-visible:outline-2 focus-visible:outline-ring"
+      >
+        <Stat
+          icon={<GraduationCap className="size-4" />}
+          label="Learning this week"
+          value={minutesLabel(data.learning_week_minutes ?? 0)}
+          hint="Study sessions on a topic"
+        />
+      </Link>
     ),
     agenda: <Agenda today={data} onOpenTask={setTaskId} />,
     needs_review: data.needs_review.length ? (
@@ -190,7 +204,7 @@ export function Dashboard() {
       {data.pending_plan ? <PendingPlanBanner plan={data.pending_plan} /> : null}
 
       {stats.length ? (
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {stats.map((id) => (
             <div key={id} className="min-w-0">
               {panels[id]}
