@@ -684,18 +684,19 @@ analytics milestone.
 - `fitness` and `finance` import nothing above `users`. A savings goal linked to a goal
   feeds goal health through `goals.stats_hooks`, the habits pattern.
 
-**P4.1 — Projects**
-- [ ] Projects CRUD with status, links, tech stack and objectives. A task or goal picks a
+**P4.1 — Projects (done)**
+- [x] Projects CRUD with status, links, tech stack and objectives. A task or goal picks a
   project, and `tasks.kind` adds bugs (badge and filter).
-- [ ] `/projects` grid of cards: progress, open bugs, hours this week, next milestone.
-- [ ] `/projects/[id]` with three tabs. **Board** is a Kanban by task status (dnd-kit; a drop
-  calls the existing task PATCH). **List** is the task list filtered to the project. **Timeline**
-  shows milestones and dated tasks over weeks (SVG, no new library). The page also shows
-  linked goals, hours per week and the engineering journal (once P4.2 lands).
-- [ ] Development hours come from sessions on the project's tasks. Progress is the
+- [x] `/projects` grid of cards: progress, open bugs, hours this week, next milestone.
+- [x] `/projects/[id]` with three tabs. **Board** is a Kanban by task status (dnd-kit; a drop
+  calls the existing task move). **List** is the task list filtered to the project. **Timeline**
+  shows milestones and dated tasks over weeks (no new library). The page also shows linked
+  goals and milestones, hours per week and objectives. The engineering journal comes with P4.2.
+- [x] Development hours come from sessions on the project's tasks. Progress is the
   estimate-weighted share of done tasks. "Plan this project" calls the planner with the
   project's tasks.
-- [ ] Sidebar link, dashboard "Active projects" widget, pytest + Vitest + a11y.
+- [x] Sidebar link, dashboard "Active projects" widget, pytest + Vitest + a11y.
+  See docs/adr/0016. The Kanban card's drag handle moved inside its `<li>` (an axe fix).
 
 **P4.2 — Notes and daily journal**
 - [ ] Notes with folders, tags, kinds, pinning and markdown. The topic-notes renderer moves to
