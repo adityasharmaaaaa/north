@@ -36,6 +36,7 @@ for (const scheme of ["light", "dark"] as const) {
       "/tasks?view=board",
       "/calendar",
       "/planner",
+      "/focus",
       "/settings",
     ]) {
       await page.goto(path);
@@ -49,5 +50,18 @@ for (const scheme of ["light", "dark"] as const) {
     await page.goto("/dashboard");
     await expect(page.getByRole("link", { name: /waiting for review/ })).toBeVisible();
     await audit(page, `${scheme} /dashboard with pending plan`);
+
+    // A running focus timer (with the top-bar pill), then the reflection dialog.
+    await page.goto("/focus");
+    await page.getByText("Stopwatch", { exact: true }).click();
+    await page.getByRole("button", { name: "Start focusing" }).click();
+    await expect(page.getByRole("timer")).toBeVisible();
+    await expect(page.getByRole("link", { name: /Focus timer/ })).toBeVisible();
+    await audit(page, `${scheme} /focus running`);
+    await page.getByRole("button", { name: "Stop and reflect" }).click();
+    await page.getByLabel("Focus 7 of 10").check({ force: true });
+    await audit(page, `${scheme} /focus reflection`);
+    await page.getByRole("button", { name: "Save session" }).click();
+    await expect(page.getByRole("button", { name: "Start focusing" })).toBeVisible();
   });
 }

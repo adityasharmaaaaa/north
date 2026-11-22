@@ -9,6 +9,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
+import { FocusPill } from "@/features/focus/focus-pill";
 import { logout, useMe } from "@/features/me/api";
 import type { S } from "@/lib/api/client";
 
@@ -59,6 +60,7 @@ export function AppShell({ user, children }: { user: S["UserOut"]; children: Rea
             </Button>
             <LocalDate tz={user.timezone} />
             <div className="ml-auto flex items-center gap-1.5">
+              <FocusPill />
               <QuickAddMenu />
               <ThemeToggle />
               <Menu>

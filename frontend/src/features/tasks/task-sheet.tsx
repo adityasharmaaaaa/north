@@ -1,8 +1,10 @@
 "use client";
 
-import { CalendarPlus, Clock, Link2, Pencil, Plus, Trash2, X } from "lucide-react";
+import { CalendarPlus, Clock, Link2, Pencil, Plus, Timer, Trash2, X } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
+import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,9 +12,10 @@ import { Dialog, Sheet } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/feedback";
 import { Input, Select } from "@/components/ui/input";
 import { ActivityPanel } from "@/features/activity/activity-panel";
+import { useFocusMutations } from "@/features/focus/api";
 import { useTimezone } from "@/features/me/api";
 import { PRIORITY_TONE, recurrenceLabel, TASK_STATUSES } from "@/features/shared/options";
-import type { S } from "@/lib/api/client";
+import { errorMessage, type S } from "@/lib/api/client";
 import { fmtDue } from "@/lib/time";
 import { minutesLabel, titleCase } from "@/lib/utils";
 
@@ -40,6 +43,19 @@ export function TaskSheet({
   const { update, remove } = useTaskMutations();
   const { complete, dialog } = useCompleteTask();
   const tz = useTimezone();
+  const focus = useFocusMutations();
+  const router = useRouter();
+  const startFocus = (id: string) =>
+    focus.start.mutate(
+      { task_id: id },
+      {
+        onSuccess: () => {
+          onClose();
+          router.push("/focus");
+        },
+        onError: (e) => toast.error(errorMessage(e)),
+      },
+    );
 
   return (
     <Sheet
@@ -142,6 +158,15 @@ export function TaskSheet({
                   disabled={task.status === "completed" || task.status === "archived"}
                 >
                   <CalendarPlus className="size-3.5" /> Schedule
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => startFocus(task.id)}
+                  loading={focus.start.isPending}
+                  disabled={task.status === "completed" || task.status === "archived"}
+                >
+                  <Timer className="size-3.5" /> Focus
                 </Button>
                 <Button size="sm" variant="secondary" onClick={() => setLogging(true)}>
                   <Clock className="size-3.5" /> Log time

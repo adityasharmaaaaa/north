@@ -38,6 +38,7 @@ export function SettingsView() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Profile />
         <Preferences />
+        <FocusPreferences />
         <div className="lg:col-span-2">
           <Availability />
         </div>
@@ -184,6 +185,50 @@ function Preferences() {
         <div className="col-span-2 flex justify-end">
           <Button type="submit" loading={update.isPending}>
             Save preferences
+          </Button>
+        </div>
+      </form>
+    </Section>
+  );
+}
+
+function FocusPreferences() {
+  const { data } = useSettings();
+  const update = useUpdateSettings();
+  if (!data) return <Skeleton className="h-48" />;
+  const num = (v: FormDataEntryValue | null) => (v === null || v === "" ? null : Number(v));
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    await update.mutateAsync({
+      daily_focus_target_minutes: num(f.get("focus-daily")),
+      weekly_focus_target_minutes: num(f.get("focus-weekly")),
+      pomodoro_work_minutes: num(f.get("pomo-work")) ?? 25,
+      pomodoro_short_break_minutes: num(f.get("pomo-short")) ?? 5,
+      pomodoro_long_break_minutes: num(f.get("pomo-long")) ?? 15,
+      pomodoro_long_break_every: num(f.get("pomo-every")) ?? 4,
+    });
+    toast.success("Focus settings saved");
+  }
+  const fields: [string, string, number | null, number, number][] = [
+    ["focus-daily", "Daily focus target (min)", data.daily_focus_target_minutes, 1, 1440],
+    ["focus-weekly", "Weekly focus target (min)", data.weekly_focus_target_minutes, 1, 10080],
+    ["pomo-work", "Pomodoro round (min)", data.pomodoro_work_minutes, 5, 180],
+    ["pomo-short", "Short break (min)", data.pomodoro_short_break_minutes, 1, 60],
+    ["pomo-long", "Long break (min)", data.pomodoro_long_break_minutes, 1, 120],
+    ["pomo-every", "Long break every (rounds)", data.pomodoro_long_break_every, 2, 12],
+  ];
+  return (
+    <Section title="Deep work" description="Focus targets and the Pomodoro rhythm.">
+      <form onSubmit={submit} className="grid grid-cols-2 gap-4">
+        {fields.map(([name, label, value, min, max]) => (
+          <Field key={name} id={`s-${name}`} label={label}>
+            <Input id={`s-${name}`} name={name} type="number" min={min} max={max} defaultValue={value ?? ""} />
+          </Field>
+        ))}
+        <div className="col-span-2 flex justify-end">
+          <Button type="submit" loading={update.isPending}>
+            Save focus settings
           </Button>
         </div>
       </form>

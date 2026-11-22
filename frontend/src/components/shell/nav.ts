@@ -32,7 +32,7 @@ export const NAV: NavItem[] = [
   { label: "Calendar", href: "/calendar", icon: CalendarDays },
   { label: "Planner", href: "/planner", icon: Sparkles },
   { label: "Learning OS", href: "/learning", icon: GraduationCap, phase: 3 },
-  { label: "Deep Work", href: "/focus", icon: Timer, phase: 3 },
+  { label: "Deep Work", href: "/focus", icon: Timer },
   { label: "Projects", href: "/projects", icon: FolderKanban, phase: 4 },
   { label: "Fitness", href: "/fitness", icon: Dumbbell, phase: 4 },
   { label: "Finance", href: "/finance", icon: Wallet, phase: 4 },

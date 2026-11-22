@@ -72,8 +72,21 @@ export function Dashboard() {
         icon={<Clock className="size-4" />}
         label="Focused today"
         value={minutesLabel(data.focused_minutes)}
-        hint={`${minutesLabel(data.planned_minutes)} planned in work blocks`}
-      />
+        hint={
+          data.daily_focus_target_minutes
+            ? `Target ${minutesLabel(data.daily_focus_target_minutes)} · ${minutesLabel(data.planned_minutes)} planned`
+            : `${minutesLabel(data.planned_minutes)} planned in work blocks`
+        }
+      >
+        {data.daily_focus_target_minutes ? (
+          <ProgressBar
+            value={data.focused_minutes / data.daily_focus_target_minutes}
+            label="Focused today against target"
+            className="mt-2"
+            tone={data.focused_minutes >= data.daily_focus_target_minutes ? "success" : "accent"}
+          />
+        ) : null}
+      </Stat>
     ),
     agenda: <Agenda today={data} onOpenTask={setTaskId} />,
     needs_review: data.needs_review.length ? (
