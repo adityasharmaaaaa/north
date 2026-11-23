@@ -75,5 +75,24 @@ app works without them.
   `backend/.env`; browsers need HTTPS outside localhost) and email with `SMTP_HOST`,
   `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `SMTP_FROM` (Gmail: an app password on
   smtp.gmail.com:587). Settings › Notifications can send a test of each.
+- `integrations.google_sync` (every 2 minutes): two-way Google Calendar (push, then pull).
 - `insights.prepare_all` (hourly): writes the morning briefing from 06:00 and the weekly review
   on the evening of the week's last day, in each user's timezone. Needs `ANTHROPIC_API_KEY`.
+
+## Google Calendar (two-way sync)
+
+1. `make encryption-key` and put `ENCRYPTION_KEY` in `backend/.env`. Keep it: changing it
+   makes stored tokens unreadable, and you then reconnect.
+2. In the Google Cloud Console: create a project, enable the **Google Calendar API**, and set
+   up the OAuth consent screen (External; add yourself as a test user). Under Credentials,
+   create an **OAuth client ID** of type *Web application* with the authorised redirect URI
+   `http://localhost:3000/api/v1/integrations/google/callback` (or your own host +
+   `/api/v1/integrations/google/callback`, set as `GOOGLE_REDIRECT_URI`).
+3. Put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `backend/.env`, restart the API, and
+   use Settings › Integrations › Connect.
+4. Set the consent screen's publishing status to **In production**. In *Testing*, Google
+   expires the refresh token after 7 days and you would have to reconnect weekly. An
+   unverified app used only by you is fine; Google shows a warning screen once.
+
+Sync runs with the worker (`make worker`) every 2 minutes, or on "Sync now". Work blocks
+appear in a "Command Center" calendar in Google; edits to them there are overwritten.

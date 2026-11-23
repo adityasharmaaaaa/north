@@ -959,22 +959,23 @@ test needs a network or a real account.
   prefs, fake push and SMTP, privacy) + Vitest + a11y. See docs/adr/0024. (A missed focus target was dropped: the evening
   habits reminder covers that time of day without more noise.)
 
-**P6.2 — Google Calendar, two-way**
-- [ ] OAuth 2.0 (web flow, offline access, the `calendar` scope). Refresh tokens are encrypted
+**P6.2 — Google Calendar, two-way (done)**
+- [x] OAuth 2.0 (web flow, offline access, the `calendar` scope). Refresh tokens are encrypted
   at rest with `ENCRYPTION_KEY` (Fernet). Connect, pick calendars, disconnect (which removes
   the imported copies and keeps your own events).
-- [ ] Inbound: an incremental sync with `syncToken` every 5 minutes and on "Sync now". A
+- [x] Inbound: an incremental sync with `syncToken` every 2 minutes (push first, then pull) and on "Sync now". A
   Google series maps to a series row, a changed instance to an exception
   (`original_start_at`), and a cancelled instance to `is_cancelled`. A 410 does a full resync.
-- [ ] Outbound: edits to synced events, and events you create in the app on a calendar you
-  linked for writing, go out through an outbox. Work blocks go one way to a dedicated
+- [x] Outbound: edits to synced events, and events you create in the app on a calendar you
+  linked for writing, go out through rows marked pending by an ORM hook
+  (`calendar/sync.py`), with no separate outbox. Work blocks go one way to a dedicated
   "Command Center" calendar, so your phone shows your plan. Writes use `If-Match` with the
   etag. On a conflict the latest edit wins, and the losing version is kept in the activity
   log. Event and series moves use the same scope rules as the app (this / following / all).
-- [ ] The planner treats imported busy events like any other busy event. The calendar shows
+- [x] The planner treats imported busy events like any other busy event. The calendar shows
   a badge on synced events and their sync state.
-- [ ] pytest against a fake Google (create, update, cancel instance, move series, recurring
-  exceptions, 410 resync, etag conflict, token refresh, disconnect, privacy) + Vitest + a11y.
+- [x] pytest against a fake Google (create, update, cancel instance, move series, recurring
+  exceptions, 410 resync, etag conflict, token refresh, disconnect, privacy) + Vitest + a11y. See docs/adr/0025.
 
 **P6.3 — GitHub**
 - [ ] Connect with a fine-grained personal access token (read-only: contents and metadata,
