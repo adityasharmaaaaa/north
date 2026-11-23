@@ -501,6 +501,76 @@
         "title": "AiStatus",
         "type": "object"
       },
+      "AnalyticsOut": {
+        "properties": {
+          "areas": {
+            "items": {
+              "$ref": "#/components/schemas/AreaRow"
+            },
+            "title": "Areas",
+            "type": "array"
+          },
+          "days_with_data": {
+            "title": "Days With Data",
+            "type": "integer"
+          },
+          "goals": {
+            "items": {
+              "$ref": "#/components/schemas/GoalPace"
+            },
+            "title": "Goals",
+            "type": "array"
+          },
+          "kept_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kept Rate"
+          },
+          "min_days": {
+            "title": "Min Days",
+            "type": "integer"
+          },
+          "relationships": {
+            "items": {
+              "$ref": "#/components/schemas/Relationship"
+            },
+            "title": "Relationships",
+            "type": "array"
+          },
+          "reliability": {
+            "items": {
+              "$ref": "#/components/schemas/ReliabilityCell"
+            },
+            "title": "Reliability",
+            "type": "array"
+          },
+          "weeks": {
+            "items": {
+              "$ref": "#/components/schemas/WeekRow"
+            },
+            "title": "Weeks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "weeks",
+          "areas",
+          "goals",
+          "reliability",
+          "kept_rate",
+          "relationships",
+          "days_with_data",
+          "min_days"
+        ],
+        "title": "AnalyticsOut",
+        "type": "object"
+      },
       "ApproveDraft": {
         "properties": {
           "days": {
@@ -687,6 +757,54 @@
           }
         },
         "title": "AreaPatch",
+        "type": "object"
+      },
+      "AreaRow": {
+        "properties": {
+          "active_goals": {
+            "title": "Active Goals",
+            "type": "integer"
+          },
+          "area_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Id"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "progress_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Progress Avg"
+          }
+        },
+        "required": [
+          "area_id",
+          "name",
+          "minutes",
+          "active_goals",
+          "progress_avg"
+        ],
+        "title": "AreaRow",
         "type": "object"
       },
       "AssistantStatus": {
@@ -6481,6 +6599,90 @@
           "late_tasks"
         ],
         "title": "GoalOutlook",
+        "type": "object"
+      },
+      "GoalPace": {
+        "properties": {
+          "days_late": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Late"
+          },
+          "expected_progress": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Progress"
+          },
+          "forecast_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forecast Date"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "progress": {
+            "title": "Progress",
+            "type": "number"
+          },
+          "target_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Date"
+          },
+          "tasks_done": {
+            "title": "Tasks Done",
+            "type": "integer"
+          },
+          "tasks_per_week": {
+            "title": "Tasks Per Week",
+            "type": "number"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "progress",
+          "expected_progress",
+          "target_date",
+          "forecast_date",
+          "days_late",
+          "tasks_done",
+          "tasks_per_week"
+        ],
+        "title": "GoalPace",
         "type": "object"
       },
       "GoalPatch": {
@@ -12502,6 +12704,95 @@
           "similar"
         ],
         "title": "RelatedNote",
+        "type": "object"
+      },
+      "Relationship": {
+        "properties": {
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "lag_days": {
+            "title": "Lag Days",
+            "type": "integer"
+          },
+          "rho": {
+            "title": "Rho",
+            "type": "number"
+          },
+          "strength": {
+            "enum": [
+              "weak",
+              "moderate",
+              "strong"
+            ],
+            "title": "Strength",
+            "type": "string"
+          },
+          "x": {
+            "enum": [
+              "deep_work",
+              "tasks_done",
+              "sleep",
+              "mood",
+              "energy",
+              "workout",
+              "spending"
+            ],
+            "title": "X",
+            "type": "string"
+          },
+          "y": {
+            "enum": [
+              "deep_work",
+              "tasks_done",
+              "sleep",
+              "mood",
+              "energy",
+              "workout",
+              "spending"
+            ],
+            "title": "Y",
+            "type": "string"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "lag_days",
+          "rho",
+          "days",
+          "strength"
+        ],
+        "title": "Relationship",
+        "type": "object"
+      },
+      "ReliabilityCell": {
+        "properties": {
+          "hour": {
+            "title": "Hour",
+            "type": "integer"
+          },
+          "kept": {
+            "title": "Kept",
+            "type": "integer"
+          },
+          "planned": {
+            "title": "Planned",
+            "type": "integer"
+          },
+          "weekday": {
+            "title": "Weekday",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "weekday",
+          "hour",
+          "planned",
+          "kept"
+        ],
+        "title": "ReliabilityCell",
         "type": "object"
       },
       "ReplanCheckOut": {
@@ -18828,6 +19119,76 @@
         "title": "WeekPoint",
         "type": "object"
       },
+      "WeekRow": {
+        "properties": {
+          "deep_work_minutes": {
+            "title": "Deep Work Minutes",
+            "type": "integer"
+          },
+          "energy_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Avg"
+          },
+          "mood_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mood Avg"
+          },
+          "sleep_minutes_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sleep Minutes Avg"
+          },
+          "spend_paise": {
+            "title": "Spend Paise",
+            "type": "integer"
+          },
+          "tasks_done": {
+            "title": "Tasks Done",
+            "type": "integer"
+          },
+          "week_start": {
+            "format": "date",
+            "title": "Week Start",
+            "type": "string"
+          },
+          "workouts": {
+            "title": "Workouts",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "week_start",
+          "deep_work_minutes",
+          "tasks_done",
+          "sleep_minutes_avg",
+          "mood_avg",
+          "energy_avg",
+          "workouts",
+          "spend_paise"
+        ],
+        "title": "WeekRow",
+        "type": "object"
+      },
       "WeightPoint": {
         "properties": {
           "avg_7": {
@@ -19609,6 +19970,52 @@
         "summary": "List Activity",
         "tags": [
           "activity"
+        ]
+      }
+    },
+    "/api/v1/analytics": {
+      "get": {
+        "description": "Cross-domain analytics over the last `weeks` weeks (this one included).",
+        "operationId": "analytics_api_v1_analytics_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "weeks",
+            "required": false,
+            "schema": {
+              "default": 12,
+              "maximum": 52,
+              "minimum": 4,
+              "title": "Weeks",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Analytics",
+        "tags": [
+          "analytics"
         ]
       }
     },

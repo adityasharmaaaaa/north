@@ -21,6 +21,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Analytics
+         * @description Cross-domain analytics over the last `weeks` weeks (this one included).
+         */
+        get: operations["analytics_api_v1_analytics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/areas": {
         parameters: {
             query?: never;
@@ -3303,6 +3323,25 @@ export interface components {
             /** Model */
             model: string;
         };
+        /** AnalyticsOut */
+        AnalyticsOut: {
+            /** Areas */
+            areas: components["schemas"]["AreaRow"][];
+            /** Days With Data */
+            days_with_data: number;
+            /** Goals */
+            goals: components["schemas"]["GoalPace"][];
+            /** Kept Rate */
+            kept_rate: number | null;
+            /** Min Days */
+            min_days: number;
+            /** Relationships */
+            relationships: components["schemas"]["Relationship"][];
+            /** Reliability */
+            reliability: components["schemas"]["ReliabilityCell"][];
+            /** Weeks */
+            weeks: components["schemas"]["WeekRow"][];
+        };
         /** ApproveDraft */
         ApproveDraft: {
             /**
@@ -3360,6 +3399,19 @@ export interface components {
             name?: string | null;
             /** Sort Order */
             sort_order?: number | null;
+        };
+        /** AreaRow */
+        AreaRow: {
+            /** Active Goals */
+            active_goals: number;
+            /** Area Id */
+            area_id: string | null;
+            /** Minutes */
+            minutes: number;
+            /** Name */
+            name: string;
+            /** Progress Avg */
+            progress_avg: number | null;
         };
         /** AssistantStatus */
         AssistantStatus: {
@@ -5248,6 +5300,30 @@ export interface components {
             target_date: string | null;
             /** Unplaced Minutes */
             unplaced_minutes: number;
+        };
+        /** GoalPace */
+        GoalPace: {
+            /** Days Late */
+            days_late: number | null;
+            /** Expected Progress */
+            expected_progress: number | null;
+            /** Forecast Date */
+            forecast_date: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Progress */
+            progress: number;
+            /** Target Date */
+            target_date: string | null;
+            /** Tasks Done */
+            tasks_done: number;
+            /** Tasks Per Week */
+            tasks_per_week: number;
+            /** Title */
+            title: string;
         };
         /** GoalPatch */
         GoalPatch: {
@@ -7313,6 +7389,41 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** Relationship */
+        Relationship: {
+            /** Days */
+            days: number;
+            /** Lag Days */
+            lag_days: number;
+            /** Rho */
+            rho: number;
+            /**
+             * Strength
+             * @enum {string}
+             */
+            strength: "weak" | "moderate" | "strong";
+            /**
+             * X
+             * @enum {string}
+             */
+            x: "deep_work" | "tasks_done" | "sleep" | "mood" | "energy" | "workout" | "spending";
+            /**
+             * Y
+             * @enum {string}
+             */
+            y: "deep_work" | "tasks_done" | "sleep" | "mood" | "energy" | "workout" | "spending";
+        };
+        /** ReliabilityCell */
+        ReliabilityCell: {
+            /** Hour */
+            hour: number;
+            /** Kept */
+            kept: number;
+            /** Planned */
+            planned: number;
+            /** Weekday */
+            weekday: number;
+        };
         /**
          * ReplanCheckOut
          * @description Result of a re-planning check: what was found, and the proposal it prepared (if any).
@@ -9372,6 +9483,28 @@ export interface components {
              */
             workouts: number;
         };
+        /** WeekRow */
+        WeekRow: {
+            /** Deep Work Minutes */
+            deep_work_minutes: number;
+            /** Energy Avg */
+            energy_avg: number | null;
+            /** Mood Avg */
+            mood_avg: number | null;
+            /** Sleep Minutes Avg */
+            sleep_minutes_avg: number | null;
+            /** Spend Paise */
+            spend_paise: number;
+            /** Tasks Done */
+            tasks_done: number;
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
+            /** Workouts */
+            workouts: number;
+        };
         /** WeightPoint */
         WeightPoint: {
             /** Avg 7 */
@@ -9661,6 +9794,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_ActivityOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    analytics_api_v1_analytics_get: {
+        parameters: {
+            query?: {
+                weeks?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsOut"];
                 };
             };
             /** @description Validation Error */
