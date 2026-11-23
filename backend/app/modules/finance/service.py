@@ -417,9 +417,15 @@ async def _ensure_categories(db: AsyncSession, user_id: uuid.UUID) -> None:
         sa.select(FinanceCategory.id).where(FinanceCategory.user_id == user_id).limit(1)
     ):
         return
-    for name, kind in STARTER_CATEGORIES:
-        db.add(FinanceCategory(user_id=user_id, name=name, kind=kind))
-    await db.flush()
+    # Two first requests can race here (the finance page loads several at once); the unique
+    # name index makes the second insert a no-op instead of a 500.
+    await db.execute(
+        pg_insert(FinanceCategory)
+        .values(
+            [{"user_id": user_id, "name": name, "kind": kind} for name, kind in STARTER_CATEGORIES]
+        )
+        .on_conflict_do_nothing()
+    )
 
 
 async def _budgets(db: AsyncSession, user_id: uuid.UUID) -> dict[uuid.UUID, int]:

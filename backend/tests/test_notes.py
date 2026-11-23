@@ -66,9 +66,12 @@ async def test_note_crud_and_validation(client: AsyncClient, make: Make, db: Asy
     # Body text is not copied into the activity log.
     rows = (
         await db.scalars(
-            sa.select(ActivityLog).where(
+            sa.select(ActivityLog)
+            .where(
                 ActivityLog.entity_type == "note", ActivityLog.entity_id == sa.text(f"'{n['id']}'")
             )
+            # UUIDv7 ids sort by creation; without an order Postgres may return any order.
+            .order_by(ActivityLog.id)
         )
     ).all()
     assert [r.action.value for r in rows] == ["created", "updated", "updated"]
