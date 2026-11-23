@@ -29,6 +29,7 @@ import { minutesLabel, titleCase } from "@/lib/utils";
 import { parseIntervals } from "@/features/learning/review-session";
 import { IntegrationsSettings } from "@/features/integrations/integrations-settings";
 import { NotificationSettings } from "@/features/notifications/settings";
+import { SystemStatus } from "@/features/system/system-status";
 
 import { copyDay, findOverlap, totalMinutes, type Window } from "./availability";
 
@@ -52,6 +53,9 @@ export function SettingsView() {
         </div>
         <div className="lg:col-span-2">
           <IntegrationsSettings />
+        </div>
+        <div className="lg:col-span-2">
+          <SystemStatus />
         </div>
         <Areas />
         <Tags />

@@ -268,11 +268,13 @@ export function PaletteButton() {
       type="button"
       onClick={() => window.dispatchEvent(new Event("open-command-palette"))}
       className="hidden h-8 items-center gap-2 rounded-md border border-border px-2.5 text-xs text-muted hover:bg-surface-2 hover:text-text md:flex"
-      aria-label="Search and commands (Ctrl+K)"
+      title="Search and commands (Ctrl/⌘ K)"
     >
       <Search className="size-3.5" aria-hidden />
       Search
-      <kbd className="rounded border border-border px-1 text-[10px]">⌘K</kbd>
+      <kbd aria-hidden className="rounded border border-border px-1 text-[10px]">
+        ⌘K
+      </kbd>
     </button>
   );
 }
