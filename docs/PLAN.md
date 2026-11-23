@@ -1009,16 +1009,18 @@ test needs a network or a real account.
     "associated", never "causes".
 - [x] pytest (series, correlation with thresholds, empty data) + Vitest + a11y. See docs/adr/0028.
 
-**P6.6 — Monitoring and performance (kept simple)**
-- [ ] `GET /healthz/ready` checks the DB, Redis, the pgvector extension, the data directory and
+**P6.6 — Monitoring and performance (kept simple) (done)**
+- [x] `GET /healthz/ready` checks the DB, Redis, the pgvector extension, the data directory and
   the freshness of each job's last success.
   - Every Celery job records a `job_runs` row.
   - Unhandled 500s record an `error_events` row (no request bodies).
   - Settings › System shows the jobs, recent errors, sync status, the last backup and
     versions.
-- [ ] Performance: a query-count test for the heaviest endpoints (dashboard, task list,
+- [x] Performance: a query-count test for the heaviest endpoints (dashboard, task list,
   calendar feed, goal detail, briefing), fixes for the N+1s and missing indexes it finds,
-  GZip, and before/after timings on seeded data recorded in the ADR.
+  GZip, and before/after timings on seeded data recorded in the ADR. See docs/adr/0029. The
+  counts were already flat (no N+1), so the work became budgets and measurements rather than
+  rewrites.
 
 ### Decisions (confirmed 2026-11-23)
 1. **Google Calendar is two-way.** Your events sync both ways; work blocks go one way to a

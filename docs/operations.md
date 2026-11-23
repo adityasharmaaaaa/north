@@ -105,3 +105,13 @@ tokens › Generate. Give it access to the repositories you want, with **read-on
 permissions for Contents, Issues, Pull requests and Metadata. Paste it in Settings ›
 Integrations › GitHub, then link each repo to a project. When the token expires, the
 integration shows "New token needed"; paste a fresh one.
+
+## Monitoring
+
+- `GET /api/v1/healthz/ready` (public): 200 when the database and pgvector are up, else 503.
+  Point an uptime check or a supervisor at it.
+- Settings › System (or `GET /api/v1/system/status`): health checks, every background job's
+  last run and failures in the last 24 h, recent server errors (with request ids that match
+  the `x-request-id` header and the logs), the last backup's age and versions. Job runs and
+  errors are kept 30 days.
+- `make bench` times the heaviest endpoints on the seeded demo account (`make seed` first).
