@@ -26,6 +26,7 @@ from app.modules.knowledge.service import register_hooks as register_knowledge_h
 from app.modules.learning.router import router as learning_router
 from app.modules.learning.service import register_hooks as register_learning_hooks
 from app.modules.notes.router import router as notes_router
+from app.modules.notifications.router import router as notifications_router
 from app.modules.planner.router import router as planner_router
 from app.modules.projects.router import router as projects_router
 from app.modules.projects.service import register_hooks as register_project_hooks
@@ -92,6 +93,7 @@ def create_app() -> FastAPI:
         dashboard_router,
         insights_router,
         assistant_router,
+        notifications_router,
         activity_router,
     ):
         api.include_router(router)

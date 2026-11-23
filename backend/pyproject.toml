@@ -19,6 +19,7 @@ dependencies = [
     "pypdf>=7.1.1",
     "python-dateutil>=4.0.0",
     "python-multipart>=0.0.34",
+    "pywebpush>=2.5.0",
     "sqlalchemy[asyncio]>=2.1.9",
     "structlog>=26.1.0",
     "tzdata>=2026.6",
@@ -58,7 +59,7 @@ plugins = ["pydantic.mypy"]
 files = ["app"]
 
 [[tool.mypy.overrides]]
-module = ["dateutil.*", "celery.*", "pgvector.*", "fastembed.*"]
+module = ["dateutil.*", "celery.*", "pgvector.*", "fastembed.*", "pywebpush.*", "py_vapid.*"]
 ignore_missing_imports = true
 
 [tool.importlinter]
@@ -70,6 +71,7 @@ type = "layers"
 containers = ["app.modules"]
 layers = [
     "assistant",
+    "notifications",
     "insights",
     "dashboard",
     "goalpilot",

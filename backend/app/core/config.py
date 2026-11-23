@@ -46,6 +46,19 @@ class Settings(BaseSettings):
     assistant_max_tokens: int = Field(default=16000, ge=1000, le=64000)
     assistant_turn_token_budget: int = Field(default=200_000, ge=10_000)
     assistant_timeout_seconds: float = 120.0
+    # Notifications (P6.1). Web Push keys come from `make vapid`; without them push is off.
+    # Email goes over SMTP (e.g. Gmail with an app password); without a host it is off.
+    vapid_public_key: str | None = None
+    vapid_private_key: SecretStr | None = None
+    vapid_subject: str = "mailto:admin@localhost"
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_user: str | None = None
+    smtp_password: SecretStr | None = None
+    smtp_from: str | None = None
+    smtp_starttls: bool = True
+    # Links in emails point here.
+    public_url: str = "http://localhost:3000"
     # End-to-end tests only: a JSON file of scripted replies instead of Claude (never in
     # production). See assistant/model.py ScriptedAssistant.
     assistant_script: Path | None = None

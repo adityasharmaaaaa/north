@@ -19,6 +19,7 @@ from app.modules.insights import service as insights
 from app.modules.knowledge.service import register_hooks as register_knowledge_hooks
 from app.modules.learning import review
 from app.modules.learning.service import register_hooks as register_learning_hooks
+from app.modules.notifications import service as notifications
 from app.modules.planner import replan
 from app.modules.projects.service import register_hooks as register_project_hooks
 from app.modules.sessions.service import register_hooks as register_session_hooks
@@ -54,6 +55,8 @@ celery_app.conf.update(
         # Hourly, in each user's own timezone: the morning briefing from 06:00 and the weekly
         # review on the evening of the week's last day. Idempotent; needs an API key.
         "briefings-hourly": {"task": "insights.prepare_all", "schedule": 3600.0},
+        # Reminders, push, urgent email and the morning digest. Idempotent.
+        "notifications-5min": {"task": "notifications.run_all", "schedule": 300.0},
     },
 )
 
@@ -106,3 +109,19 @@ def prepare_briefings() -> dict[str, int]:
 
 
 prepare_briefings_task: Any = celery_app.task(name="insights.prepare_all")(prepare_briefings)
+
+
+async def _run_notifications() -> dict[str, int]:
+    engine = create_async_engine(get_settings().database_url, poolclass=NullPool)
+    try:
+        return await notifications.run_all(async_sessionmaker(engine, expire_on_commit=False))
+    finally:
+        await engine.dispose()
+
+
+def run_notifications() -> dict[str, int]:
+    """Create due reminders and deliver them (push, urgent email, the morning digest)."""
+    return asyncio.run(_run_notifications())
+
+
+run_notifications_task: Any = celery_app.task(name="notifications.run_all")(run_notifications)
