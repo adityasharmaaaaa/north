@@ -12,6 +12,7 @@ def load_all_models() -> None:
     from app.modules.goals import models as _goals  # noqa: F401
     from app.modules.habits import models as _habits  # noqa: F401
     from app.modules.insights import models as _insights  # noqa: F401
+    from app.modules.integrations import models as _integrations  # noqa: F401
     from app.modules.journal import models as _journal  # noqa: F401
     from app.modules.knowledge import models as _knowledge  # noqa: F401
     from app.modules.learning import models as _learning  # noqa: F401

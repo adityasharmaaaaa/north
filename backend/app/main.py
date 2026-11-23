@@ -20,6 +20,7 @@ from app.modules.goals.router import router as goals_router
 from app.modules.habits.router import router as habits_router
 from app.modules.habits.service import register_hooks as register_habit_hooks
 from app.modules.insights.router import router as insights_router
+from app.modules.integrations.router import router as integrations_router
 from app.modules.journal.router import router as journal_router
 from app.modules.knowledge.router import router as knowledge_router
 from app.modules.knowledge.service import register_hooks as register_knowledge_hooks
@@ -94,6 +95,7 @@ def create_app() -> FastAPI:
         insights_router,
         assistant_router,
         notifications_router,
+        integrations_router,
         activity_router,
     ):
         api.include_router(router)

@@ -59,6 +59,13 @@ class Settings(BaseSettings):
     smtp_starttls: bool = True
     # Links in emails point here.
     public_url: str = "http://localhost:3000"
+    # Integrations (P6.2, P6.3). Credentials are encrypted at rest with ENCRYPTION_KEY
+    # (`make encryption-key`). Google needs an OAuth client (Web application) whose redirect
+    # URI is GOOGLE_REDIRECT_URI.
+    encryption_key: SecretStr | None = None
+    google_client_id: str | None = None
+    google_client_secret: SecretStr | None = None
+    google_redirect_uri: str = "http://localhost:3000/api/v1/integrations/google/callback"
     # End-to-end tests only: a JSON file of scripted replies instead of Claude (never in
     # production). See assistant/model.py ScriptedAssistant.
     assistant_script: Path | None = None

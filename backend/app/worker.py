@@ -16,6 +16,7 @@ from app.modules.finance.service import register_hooks as register_finance_hooks
 from app.modules.fitness.service import register_hooks as register_fitness_hooks
 from app.modules.habits.service import register_hooks as register_habit_hooks
 from app.modules.insights import service as insights
+from app.modules.integrations import service as integrations
 from app.modules.knowledge.service import register_hooks as register_knowledge_hooks
 from app.modules.learning import review
 from app.modules.learning.service import register_hooks as register_learning_hooks
@@ -57,6 +58,8 @@ celery_app.conf.update(
         "briefings-hourly": {"task": "insights.prepare_all", "schedule": 3600.0},
         # Reminders, push, urgent email and the morning digest. Idempotent.
         "notifications-5min": {"task": "notifications.run_all", "schedule": 300.0},
+        # Two-way Google Calendar: push local changes, then pull Google's.
+        "google-sync-2min": {"task": "integrations.google_sync", "schedule": 120.0},
     },
 )
 
@@ -125,3 +128,19 @@ def run_notifications() -> dict[str, int]:
 
 
 run_notifications_task: Any = celery_app.task(name="notifications.run_all")(run_notifications)
+
+
+async def _google_sync() -> dict[str, int]:
+    engine = create_async_engine(get_settings().database_url, poolclass=NullPool)
+    try:
+        return await integrations.run_all(async_sessionmaker(engine, expire_on_commit=False))
+    finally:
+        await engine.dispose()
+
+
+def google_sync() -> dict[str, int]:
+    """Sync every connected Google Calendar both ways."""
+    return asyncio.run(_google_sync())
+
+
+google_sync_task: Any = celery_app.task(name="integrations.google_sync")(google_sync)

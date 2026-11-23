@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.errors import Conflict, NotFound, Unprocessable
 from app.core.time import ensure_aware, utcnow
 from app.modules.activity import service as activity
+from app.modules.calendar import sync as _sync  # noqa: F401  (registers change marking)
 from app.modules.calendar.expand import (
     Occurrence,
     Slot,
@@ -29,13 +30,38 @@ from app.modules.calendar.expand import (
     series_dtstart,
     single,
 )
+from app.modules.calendar.external import (
+    ExternalEvent,
+    apply_external,
+    calendar_rows,
+    find_external,
+    forget_provider,
+    get_row,
+    mark_pushed,
+    pending_events,
+)
 from app.modules.calendar.models import CalendarEvent
 from app.modules.calendar.schemas import EventCreate, EventPatch
+from app.modules.calendar.sync import sync_writes
 from app.modules.users import service as users
 from app.shared import recurrence
 from app.shared.enums import ActivityAction, Actor, EditScope, EventKind, Flexibility
 
-__all__ = ["CalendarEvent", "Occurrence", "Slot", "check_window"]
+__all__ = [
+    "CalendarEvent",
+    "ExternalEvent",
+    "Occurrence",
+    "Slot",
+    "apply_external",
+    "calendar_rows",
+    "check_window",
+    "find_external",
+    "forget_provider",
+    "get_row",
+    "mark_pushed",
+    "pending_events",
+    "sync_writes",
+]
 
 EVENT_FIELDS = ["title", "kind", "flexibility", "all_day", "start_at", "end_at", "start_date"]
 COPY_FIELDS = [

@@ -410,6 +410,9 @@ async def feed(
             "color": ev.color,
             "area_id": ev.area_id,
             "location": ev.location,
+            # Mirrored to an external calendar (P6.2), and whether a local edit awaits push.
+            "synced_with": ev.external_provider,
+            "sync_pending": bool(ev.external_provider) and ev.sync_state == "pending",
         }
         if ev.kind == EventKind.event:
             items.append(FeedItem(type="event", title=ev.title or "", **base))
@@ -594,3 +597,17 @@ def register_hooks() -> None:
     tasks.session_hooks.cancel_future_sessions = _cancel_future_sessions
     goals.stats_hooks.minutes_by_goal = _minutes_by_goal
     goals.stats_hooks.minutes_by_milestone = _minutes_by_milestone
+
+
+async def block_titles(
+    db: AsyncSession, user_id: uuid.UUID, block_ids: list[uuid.UUID]
+) -> dict[uuid.UUID, str]:
+    """The task title of each work block (for calendars that show your plan, P6.2)."""
+    if not block_ids:
+        return {}
+    rows = await db.execute(
+        sa.select(WorkSession.calendar_event_id, tasks.Task.title)
+        .join(tasks.Task, tasks.Task.id == WorkSession.task_id, isouter=True)
+        .where(WorkSession.user_id == user_id, WorkSession.calendar_event_id.in_(block_ids))
+    )
+    return {block: title or "Focus" for block, title in rows.all() if block is not None}

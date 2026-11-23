@@ -135,6 +135,8 @@ class FeedItem(Schema):
     color: str | None = None
     area_id: uuid.UUID | None = None
     location: str | None = None
+    synced_with: str | None = None
+    sync_pending: bool = False
     # Work block / due fields
     session_id: uuid.UUID | None = None
     session_status: SessionStatus | None = None

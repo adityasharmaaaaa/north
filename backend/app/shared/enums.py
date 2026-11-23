@@ -110,6 +110,7 @@ class EventSource(StrEnum):
     user = "user"
     goalpilot = "goalpilot"
     import_ = "import"
+    google = "google"
 
 
 class SessionStatus(StrEnum):

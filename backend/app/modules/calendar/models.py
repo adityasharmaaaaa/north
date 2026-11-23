@@ -56,6 +56,21 @@ class CalendarEvent(IdMixin, UserOwnedMixin, TimestampMixin, SoftDeleteMixin, Ba
             "user_id",
             sa.text("(recurrence_rule IS NOT NULL)"),
         ),
+        # One local row per live external event (integrations, P6.2).
+        sa.Index(
+            "uq_calendar_events_external",
+            "user_id",
+            "external_provider",
+            "external_calendar_id",
+            "external_id",
+            unique=True,
+            postgresql_where=sa.text("external_id IS NOT NULL AND deleted_at IS NULL"),
+        ),
+        sa.Index(
+            "ix_calendar_events_sync_pending",
+            "user_id",
+            postgresql_where=sa.text("sync_state = 'pending'"),
+        ),
     )
 
     kind: Mapped[EventKind] = mapped_column(
@@ -93,3 +108,12 @@ class CalendarEvent(IdMixin, UserOwnedMixin, TimestampMixin, SoftDeleteMixin, Ba
         nullable=False,
         server_default=EventSource.user.value,
     )
+    # A synced copy elsewhere (P6.2). The local row stays the source of truth for the app;
+    # the integration keeps both sides in step (calendar/sync.py, ADR 0025).
+    external_provider: Mapped[str | None] = mapped_column(sa.String(20))
+    external_calendar_id: Mapped[str | None] = mapped_column(sa.Text)
+    external_id: Mapped[str | None] = mapped_column(sa.Text)
+    external_etag: Mapped[str | None] = mapped_column(sa.Text)
+    external_updated_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True))
+    # pending: changed here since the last push; synced; NULL: never relevant.
+    sync_state: Mapped[str | None] = mapped_column(sa.String(12))
