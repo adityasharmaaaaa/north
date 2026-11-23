@@ -997,8 +997,8 @@ test needs a network or a real account.
   Keyboard only, fully accessible (combobox + listbox).
 - [x] pytest (ranking, ownership) + Vitest + a11y. See docs/adr/0027.
 
-**P6.5 — Advanced analytics**
-- [ ] `/analytics`, from deterministic facts over weeks you choose:
+**P6.5 — Advanced analytics (done)**
+- [x] `/analytics`, from deterministic facts over weeks you choose:
   - weekly series across domains (deep work, tasks done, sleep, mood, energy, workouts,
     spending);
   - time and progress by life area;
@@ -1007,7 +1007,7 @@ test needs a network or a real account.
   - the strongest relationships between daily series (for example sleep → next-day deep
     work), as Spearman correlation with n, shown only with enough data and labelled
     "associated", never "causes".
-- [ ] pytest (series, correlation with thresholds, empty data) + Vitest + a11y.
+- [x] pytest (series, correlation with thresholds, empty data) + Vitest + a11y. See docs/adr/0028.
 
 **P6.6 — Monitoring and performance (kept simple)**
 - [ ] `GET /healthz/ready` checks the DB, Redis, the pgvector extension, the data directory and
