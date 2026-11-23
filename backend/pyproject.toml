@@ -75,7 +75,7 @@ layers = [
     "assistant",
     "notifications",
     "integrations",
-    "insights",
+    "insights | search",
     "dashboard",
     "goalpilot",
     "planner",

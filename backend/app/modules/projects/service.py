@@ -33,6 +33,7 @@ from app.modules.projects.schemas import (
 from app.modules.sessions.models import WorkSession
 from app.modules.tasks.models import Task
 from app.modules.users import service as users
+from app.shared import quickfind as qf
 from app.shared.enums import (
     ActivityAction,
     Actor,
@@ -42,6 +43,7 @@ from app.shared.enums import (
     TaskStatus,
 )
 from app.shared.ordering import key_between
+from app.shared.quickfind import Found
 
 __all__ = ["get_project", "register_hooks"]
 
@@ -383,3 +385,15 @@ async def _project_refs(
 
 def register_hooks() -> None:
     goals.ref_hooks.project_refs = _project_refs
+
+
+async def quick_find(db: AsyncSession, user_id: uuid.UUID, q: str, limit: int) -> list[Found]:
+    s = qf.score(Project.name, q)
+    stmt = sa.select(Project, s).where(Project.user_id == user_id)
+    if q:
+        stmt = stmt.where(qf.matches(Project.name, q))
+    rows = await db.execute(stmt.order_by(s.desc(), Project.updated_at.desc()).limit(limit))
+    return [
+        Found("project", p.id, p.name, p.status.value, f"/projects/{p.id}", int(sc), p.updated_at)
+        for p, sc in rows.all()
+    ]

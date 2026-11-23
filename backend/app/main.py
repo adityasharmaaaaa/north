@@ -31,6 +31,7 @@ from app.modules.notifications.router import router as notifications_router
 from app.modules.planner.router import router as planner_router
 from app.modules.projects.router import router as projects_router
 from app.modules.projects.service import register_hooks as register_project_hooks
+from app.modules.search.router import router as search_router
 from app.modules.sessions.focus_router import router as focus_router
 from app.modules.sessions.router import router as sessions_router
 from app.modules.sessions.service import register_hooks as register_session_hooks
@@ -93,6 +94,7 @@ def create_app() -> FastAPI:
         goalpilot_router,
         dashboard_router,
         insights_router,
+        search_router,
         assistant_router,
         notifications_router,
         integrations_router,

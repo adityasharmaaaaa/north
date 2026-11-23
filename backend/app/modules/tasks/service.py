@@ -35,10 +35,12 @@ from app.modules.tasks.schemas import (
 )
 from app.modules.users import service as users
 from app.modules.users.schemas import TagOut
+from app.shared import quickfind as qf
 from app.shared import recurrence
 from app.shared.enums import ActivityAction, Actor, TaskKind, TaskStatus
 from app.shared.graph import reaches
 from app.shared.ordering import key_between
+from app.shared.quickfind import Found
 from app.shared.schemas import decode_cursor, offset_page
 
 __all__ = [
@@ -946,3 +948,27 @@ def register_hooks() -> None:
     goals.stats_hooks.task_counts = _task_counts
     goals.add_listener(goals.goal_deleted_listeners, _on_goal_deleted)
     goals.add_listener(goals.milestone_deleted_listeners, _on_milestone_deleted)
+
+
+async def quick_find(db: AsyncSession, user_id: uuid.UUID, q: str, limit: int) -> list[Found]:
+    """Tasks for the command palette: open ones first, then by match and recency."""
+    s = qf.score(Task.title, q)
+    is_open = Task.status.not_in(CLOSED)
+    stmt = sa.select(Task, s).where(Task.user_id == user_id, Task.deleted_at.is_(None))
+    if q:
+        stmt = stmt.where(qf.matches(Task.title, q))
+    rows = await db.execute(
+        stmt.order_by(is_open.desc(), s.desc(), Task.updated_at.desc()).limit(limit)
+    )
+    return [
+        Found(
+            "task",
+            t.id,
+            t.title,
+            t.status.value.replace("_", " "),
+            f"/tasks?task={t.id}",
+            int(sc),
+            t.updated_at,
+        )
+        for t, sc in rows.all()
+    ]

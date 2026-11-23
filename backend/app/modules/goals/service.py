@@ -38,8 +38,10 @@ from app.modules.goals.schemas import (
     TaskCounts,
 )
 from app.modules.users import service as users
+from app.shared import quickfind as qf
 from app.shared.enums import ActivityAction, Actor, GoalStatus, MilestoneStatus, ProgressMode
 from app.shared.graph import reaches
+from app.shared.quickfind import Found
 
 __all__ = [
     "Goal",
@@ -695,3 +697,15 @@ async def reorder_milestones(
     for m in rows:
         m.sort_order = position[m.id]
     await db.flush()
+
+
+async def quick_find(db: AsyncSession, user_id: uuid.UUID, q: str, limit: int) -> list[Found]:
+    s = qf.score(Goal.title, q)
+    stmt = sa.select(Goal, s).where(Goal.user_id == user_id, Goal.deleted_at.is_(None))
+    if q:
+        stmt = stmt.where(qf.matches(Goal.title, q))
+    rows = await db.execute(stmt.order_by(s.desc(), Goal.updated_at.desc()).limit(limit))
+    return [
+        Found("goal", g.id, g.title, g.status.value, f"/goals/{g.id}", int(sc), g.updated_at)
+        for g, sc in rows.all()
+    ]

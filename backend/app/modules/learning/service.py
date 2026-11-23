@@ -56,9 +56,11 @@ from app.modules.sessions.service import DONE
 from app.modules.tasks import service as tasks
 from app.modules.tasks.schemas import TaskRef, TopicLink
 from app.modules.users import service as users
+from app.shared import quickfind as qf
 from app.shared.enums import ActivityAction, Actor
 from app.shared.graph import reaches
 from app.shared.ordering import key_between
+from app.shared.quickfind import Found
 
 __all__ = ["get_subject", "get_topic", "register_hooks"]
 
@@ -879,3 +881,28 @@ async def _topic_links(
 def register_hooks() -> None:
     tasks.ref_hooks.topic_links = _topic_links
     review.register_hooks()
+
+
+async def quick_find(db: AsyncSession, user_id: uuid.UUID, q: str, limit: int) -> list[Found]:
+    """Topics, shown with their subject."""
+    s = qf.score(Topic.title, q)
+    stmt = (
+        sa.select(Topic, Subject.name, s)
+        .join(Subject, Subject.id == Topic.subject_id)
+        .where(Topic.user_id == user_id, Subject.archived_at.is_(None))
+    )
+    if q:
+        stmt = stmt.where(qf.matches(Topic.title, q))
+    rows = await db.execute(stmt.order_by(s.desc(), Topic.updated_at.desc()).limit(limit))
+    return [
+        Found(
+            "topic",
+            t.id,
+            t.title,
+            subject,
+            f"/learning/{t.subject_id}?topic={t.id}",
+            int(sc),
+            t.updated_at,
+        )
+        for t, subject, sc in rows.all()
+    ]

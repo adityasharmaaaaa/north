@@ -40,8 +40,10 @@ from app.modules.projects.models import Project
 from app.modules.users import service as users
 from app.modules.users.schemas import TagOut
 from app.shared import indexing
+from app.shared import quickfind as qf
 from app.shared.enums import ActivityAction, Actor, NoteKind
 from app.shared.indexing import IndexSource, SourceKind
+from app.shared.quickfind import Found
 
 __all__ = ["parse_links", "quick_title", "ref_hooks"]
 
@@ -617,3 +619,15 @@ async def delete_folder(
 
 async def recent_notes(db: AsyncSession, user: users.User, limit: int = 5) -> list[NoteOut]:
     return await list_notes(db, user, limit=limit)
+
+
+async def quick_find(db: AsyncSession, user_id: uuid.UUID, q: str, limit: int) -> list[Found]:
+    s = qf.score(Note.title, q)
+    stmt = sa.select(Note, s).where(Note.user_id == user_id, Note.archived_at.is_(None))
+    if q:
+        stmt = stmt.where(qf.matches(Note.title, q))
+    rows = await db.execute(stmt.order_by(s.desc(), Note.updated_at.desc()).limit(limit))
+    return [
+        Found("note", n.id, n.title, n.kind.value, f"/notes/{n.id}", int(sc), n.updated_at)
+        for n, sc in rows.all()
+    ]

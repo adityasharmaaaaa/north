@@ -28,8 +28,10 @@ from app.modules.habits.schemas import (
     HabitsToday,
 )
 from app.modules.users import service as users
+from app.shared import quickfind as qf
 from app.shared.enums import ActivityAction, Actor
 from app.shared.ordering import key_between
+from app.shared.quickfind import Found
 
 __all__ = ["register_hooks", "today"]
 
@@ -396,3 +398,14 @@ async def _on_goal_deleted(db: AsyncSession, user_id: uuid.UUID, goal_id: uuid.U
 def register_hooks() -> None:
     goals.stats_hooks.habit_adherence_by_goal = _adherence_by_goal
     goals.add_listener(goals.goal_deleted_listeners, _on_goal_deleted)
+
+
+async def quick_find(db: AsyncSession, user_id: uuid.UUID, q: str, limit: int) -> list[Found]:
+    s = qf.score(Habit.name, q)
+    stmt = sa.select(Habit, s).where(Habit.user_id == user_id, Habit.archived_at.is_(None))
+    if q:
+        stmt = stmt.where(qf.matches(Habit.name, q))
+    rows = await db.execute(stmt.order_by(s.desc(), Habit.updated_at.desc()).limit(limit))
+    return [
+        Found("habit", h.id, h.name, None, "/habits", int(sc), h.updated_at) for h, sc in rows.all()
+    ]
