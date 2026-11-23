@@ -1795,6 +1795,117 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/integrations/github": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Github Connect
+         * @description Connect with a fine-grained personal access token (read-only). It is checked against
+         *     GitHub, then stored encrypted; it is never returned.
+         */
+        post: operations["github_connect_api_v1_integrations_github_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/github/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Github Activity */
+        get: operations["github_activity_api_v1_integrations_github_activity_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/github/items/{item_id}/task": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Issue To Task
+         * @description Make a task from an issue. Closing the issue later completes the task.
+         */
+        post: operations["issue_to_task_api_v1_integrations_github_items__item_id__task_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/github/repos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Github Repos */
+        get: operations["github_repos_api_v1_integrations_github_repos_get"];
+        put?: never;
+        /** Link Repo */
+        post: operations["link_repo_api_v1_integrations_github_repos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/github/repos/{link_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Unlink Repo */
+        delete: operations["unlink_repo_api_v1_integrations_github_repos__link_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Repo Link */
+        patch: operations["update_repo_link_api_v1_integrations_github_repos__link_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/integrations/github/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Github Sync */
+        post: operations["github_sync_api_v1_integrations_github_sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/integrations/google/connect": {
         parameters: {
             query?: never;
@@ -4761,6 +4872,99 @@ export interface components {
             slots: components["schemas"]["FreeSlotOut"][];
             /** Total Minutes */
             total_minutes: number;
+        };
+        /** GitHubActivityOut */
+        GitHubActivityOut: {
+            /** Commits Per Week */
+            commits_per_week: components["schemas"]["WeekCount"][];
+            /** Open Issues */
+            open_issues: components["schemas"]["GitHubItemOut"][];
+            /** Open Prs */
+            open_prs: components["schemas"]["GitHubItemOut"][];
+            /** Recent Commits */
+            recent_commits: components["schemas"]["GitHubItemOut"][];
+            /** Repos */
+            repos: components["schemas"]["GitHubRepoOut"][];
+        };
+        /** GitHubConnectIn */
+        GitHubConnectIn: {
+            /** Token */
+            token: string;
+        };
+        /**
+         * GitHubItemKind
+         * @enum {string}
+         */
+        GitHubItemKind: "commit" | "pr" | "issue";
+        /** GitHubItemOut */
+        GitHubItemOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Key */
+            key: string;
+            kind: components["schemas"]["GitHubItemKind"];
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /**
+             * Repo
+             * @default
+             */
+            repo?: string;
+            /** State */
+            state: string | null;
+            /** Task Id */
+            task_id: string | null;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /** GitHubLinkIn */
+        GitHubLinkIn: {
+            /** Full Name */
+            full_name: string;
+            /** Project Id */
+            project_id?: string | null;
+        };
+        /** GitHubLinkPatch */
+        GitHubLinkPatch: {
+            /** Project Id */
+            project_id: string | null;
+        };
+        /** GitHubRepoOut */
+        GitHubRepoOut: {
+            /** Full Name */
+            full_name: string;
+            /** Html Url */
+            html_url: string;
+            /** Last Synced At */
+            last_synced_at?: string | null;
+            /** Link Id */
+            link_id?: string | null;
+            /** Private */
+            private: boolean;
+            /** Project Id */
+            project_id?: string | null;
+        };
+        /** GitHubSyncOut */
+        GitHubSyncOut: {
+            /** Errors */
+            errors: string[];
+            /** New Items */
+            new_items: number;
+            /** Repos */
+            repos: number;
+            status: components["schemas"]["IntegrationStatus"];
+            /** Tasks Closed */
+            tasks_closed: number;
+            /** Tasks Reopened */
+            tasks_reopened: number;
         };
         /** GoalCreate */
         GoalCreate: {
@@ -9078,6 +9282,16 @@ export interface components {
             /** Reason */
             reason: string;
             topic: components["schemas"]["TopicRef"];
+        };
+        /** WeekCount */
+        WeekCount: {
+            /** Commits */
+            commits: number;
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
         };
         /** WeekMinutes */
         WeekMinutes: {
@@ -13929,6 +14143,239 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IntegrationOut"][];
+                };
+            };
+        };
+    };
+    github_connect_api_v1_integrations_github_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GitHubConnectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    github_activity_api_v1_integrations_github_activity_get: {
+        parameters: {
+            query?: {
+                project_id?: string | null;
+                weeks?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubActivityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    issue_to_task_api_v1_integrations_github_items__item_id__task_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubItemOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    github_repos_api_v1_integrations_github_repos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubRepoOut"][];
+                };
+            };
+        };
+    };
+    link_repo_api_v1_integrations_github_repos_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GitHubLinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubRepoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unlink_repo_api_v1_integrations_github_repos__link_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_repo_link_api_v1_integrations_github_repos__link_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GitHubLinkPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubRepoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    github_sync_api_v1_integrations_github_sync_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubSyncOut"];
                 };
             };
         };
