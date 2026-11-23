@@ -374,3 +374,15 @@ async def delete_entry(
     await indexing.removed(db, user.id, SourceKind.journal, e.id)
     await db.delete(e)
     await db.flush()
+
+
+async def daily_mood(
+    db: AsyncSession, user_id: uuid.UUID, first: date, last: date
+) -> dict[date, tuple[int | None, int | None]]:
+    """(mood, energy) per day with an entry (P6.5)."""
+    rows = await db.execute(
+        sa.select(JournalEntry.day, JournalEntry.mood, JournalEntry.energy).where(
+            JournalEntry.user_id == user_id, JournalEntry.day >= first, JournalEntry.day <= last
+        )
+    )
+    return {d: (m, e) for d, m, e in rows.all()}

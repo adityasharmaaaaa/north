@@ -9,7 +9,7 @@ At startup it registers hooks into the tasks module (minutes, session lists, can
 future sessions) and the goals module (planned vs actual minutes)."""
 
 import uuid
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -611,3 +611,65 @@ async def block_titles(
         .where(WorkSession.user_id == user_id, WorkSession.calendar_event_id.in_(block_ids))
     )
     return {block: title or "Focus" for block, title in rows.all() if block is not None}
+
+
+# --- daily series for cross-domain analytics (P6.5) ------------------------------------
+
+
+def _local_day(column: Any, tz: str) -> Any:
+    return sa.cast(sa.func.timezone(tz, column), sa.Date)
+
+
+async def daily_focus(
+    db: AsyncSession, user: users.User, start: datetime, end: datetime
+) -> dict[date, int]:
+    """Focused minutes per local day (completed or partial sessions)."""
+    day = _local_day(WorkSession.actual_start_at, user.timezone)
+    rows = await db.execute(
+        sa.select(day, sa.func.sum(WorkSession.actual_minutes))
+        .where(
+            WorkSession.user_id == user.id,
+            WorkSession.status.in_(DONE),
+            WorkSession.actual_start_at >= start,
+            WorkSession.actual_start_at < end,
+        )
+        .group_by(day)
+    )
+    return {d: int(m or 0) for d, m in rows.all()}
+
+
+async def minutes_by_task_between(
+    db: AsyncSession, user_id: uuid.UUID, start: datetime, end: datetime
+) -> dict[uuid.UUID, int]:
+    rows = await db.execute(
+        sa.select(WorkSession.task_id, sa.func.sum(WorkSession.actual_minutes))
+        .where(
+            WorkSession.user_id == user_id,
+            WorkSession.status.in_(DONE),
+            WorkSession.task_id.is_not(None),
+            WorkSession.actual_start_at >= start,
+            WorkSession.actual_start_at < end,
+        )
+        .group_by(WorkSession.task_id)
+    )
+    return {t: int(m or 0) for t, m in rows.all() if t is not None}
+
+
+async def planned_outcomes(
+    db: AsyncSession, user_id: uuid.UUID, start: datetime, end: datetime
+) -> list[tuple[datetime, bool]]:
+    """Each scheduled session that has started by now, by its planned start, and whether it
+    was kept (completed or partial) rather than missed, skipped or never logged."""
+    block = calendar.CalendarEvent
+    now = utcnow()
+    rows = await db.execute(
+        sa.select(block.start_at, WorkSession.status)
+        .join(block, block.id == WorkSession.calendar_event_id)
+        .where(
+            WorkSession.user_id == user_id,
+            block.start_at >= start,
+            block.start_at < min(end, now),
+            WorkSession.status != SessionStatus.in_progress,
+        )
+    )
+    return [(s, status in DONE) for s, status in rows.all() if s is not None]

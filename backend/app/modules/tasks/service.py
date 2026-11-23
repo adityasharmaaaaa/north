@@ -972,3 +972,21 @@ async def quick_find(db: AsyncSession, user_id: uuid.UUID, q: str, limit: int) -
         )
         for t, sc in rows.all()
     ]
+
+
+async def daily_completed(
+    db: AsyncSession, user: users.User, start: datetime, end: datetime
+) -> dict[date, int]:
+    """Tasks completed per local day (P6.5)."""
+    day = sa.cast(sa.func.timezone(user.timezone, Task.completed_at), sa.Date)
+    rows = await db.execute(
+        sa.select(day, sa.func.count())
+        .where(
+            Task.user_id == user.id,
+            Task.deleted_at.is_(None),
+            Task.completed_at >= start,
+            Task.completed_at < end,
+        )
+        .group_by(day)
+    )
+    return {d: int(n) for d, n in rows.all()}

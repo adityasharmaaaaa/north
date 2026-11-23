@@ -1291,3 +1291,33 @@ async def _on_goal_deleted(db: AsyncSession, user_id: uuid.UUID, goal_id: uuid.U
 def register_hooks() -> None:
     goals.stats_hooks.workout_adherence_by_goal = _adherence_by_goal
     goals.add_listener(goals.goal_deleted_listeners, _on_goal_deleted)
+
+
+async def daily_activity(
+    db: AsyncSession, user: users.User, first: date, last: date
+) -> tuple[dict[date, int], dict[date, int]]:
+    """(workouts and runs per local day, sleep minutes per day) for analytics (P6.5)."""
+    start, _ = day_bounds(first, user.timezone)
+    _, end = day_bounds(last, user.timezone)
+    workouts = await db.execute(
+        sa.select(sa.cast(sa.func.timezone(user.timezone, Workout.started_at), sa.Date)).where(
+            Workout.user_id == user.id, Workout.started_at >= start, Workout.started_at < end
+        )
+    )
+    active: dict[date, int] = {}
+    for (d,) in workouts.all():
+        active[d] = active.get(d, 0) + 1
+    runs = await db.execute(
+        sa.select(Run.day).where(Run.user_id == user.id, Run.day >= first, Run.day <= last)
+    )
+    for (d,) in runs.all():
+        active[d] = active.get(d, 0) + 1
+    sleep = await db.execute(
+        sa.select(BodyMetric.day, BodyMetric.sleep_minutes).where(
+            BodyMetric.user_id == user.id,
+            BodyMetric.day >= first,
+            BodyMetric.day <= last,
+            BodyMetric.sleep_minutes.is_not(None),
+        )
+    )
+    return active, {d: int(m or 0) for d, m in sleep.all()}

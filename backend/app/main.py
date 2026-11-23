@@ -6,6 +6,7 @@ from app.core.config import get_settings
 from app.core.errors import install_error_handlers
 from app.core.logging import RequestLoggingMiddleware, configure_logging
 from app.modules.activity.router import router as activity_router
+from app.modules.analytics.router import router as analytics_router
 from app.modules.assistant.router import router as assistant_router
 from app.modules.auth.csrf import CSRFMiddleware
 from app.modules.auth.router import router as auth_router
@@ -95,6 +96,7 @@ def create_app() -> FastAPI:
         dashboard_router,
         insights_router,
         search_router,
+        analytics_router,
         assistant_router,
         notifications_router,
         integrations_router,

@@ -1377,3 +1377,20 @@ async def _on_goal_deleted(db: AsyncSession, user_id: uuid.UUID, goal_id: uuid.U
 def register_hooks() -> None:
     goals.stats_hooks.savings_by_goal = _savings_by_goal
     goals.add_listener(goals.goal_deleted_listeners, _on_goal_deleted)
+
+
+async def daily_spend(
+    db: AsyncSession, user_id: uuid.UUID, first: date, last: date
+) -> dict[date, int]:
+    """Expenses in paise per day (P6.5)."""
+    rows = await db.execute(
+        sa.select(Transaction.day, sa.func.sum(Transaction.amount_paise))
+        .where(
+            Transaction.user_id == user_id,
+            Transaction.kind == TxnKind.expense,
+            Transaction.day >= first,
+            Transaction.day <= last,
+        )
+        .group_by(Transaction.day)
+    )
+    return {d: int(v or 0) for d, v in rows.all()}
