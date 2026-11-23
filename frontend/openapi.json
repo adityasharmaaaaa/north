@@ -1640,6 +1640,34 @@
         "title": "ChangeRequest",
         "type": "object"
       },
+      "Check": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              "ok",
+              "warn",
+              "fail"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "level",
+          "detail"
+        ],
+        "title": "Check",
+        "type": "object"
+      },
       "CheckOut": {
         "properties": {
           "created": {
@@ -3178,6 +3206,52 @@
         ],
         "title": "Energy",
         "type": "string"
+      },
+      "ErrorOut": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "exc_type": {
+            "title": "Exc Type",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          }
+        },
+        "required": [
+          "at",
+          "method",
+          "path",
+          "exc_type",
+          "message",
+          "request_id"
+        ],
+        "title": "ErrorOut",
+        "type": "object"
       },
       "EventCreate": {
         "properties": {
@@ -7751,6 +7825,85 @@
           "accepted"
         ],
         "title": "ItemsPatch",
+        "type": "object"
+      },
+      "JobOut": {
+        "properties": {
+          "every": {
+            "title": "Every",
+            "type": "string"
+          },
+          "failures_24h": {
+            "title": "Failures 24H",
+            "type": "integer"
+          },
+          "job": {
+            "title": "Job",
+            "type": "string"
+          },
+          "last_detail": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Detail"
+          },
+          "last_ok": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Ok"
+          },
+          "last_ok_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Ok At"
+          },
+          "last_run_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Run At"
+          },
+          "runs_24h": {
+            "title": "Runs 24H",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "job",
+          "every",
+          "last_run_at",
+          "last_ok_at",
+          "last_ok",
+          "last_detail",
+          "runs_24h",
+          "failures_24h"
+        ],
+        "title": "JobOut",
         "type": "object"
       },
       "JournalDay": {
@@ -16044,6 +16197,56 @@
           "errors"
         ],
         "title": "SyncOut",
+        "type": "object"
+      },
+      "SystemStatus": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/Check"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ErrorOut"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "jobs": {
+            "items": {
+              "$ref": "#/components/schemas/JobOut"
+            },
+            "title": "Jobs",
+            "type": "array"
+          },
+          "level": {
+            "enum": [
+              "ok",
+              "warn",
+              "fail"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "versions": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Versions",
+            "type": "object"
+          }
+        },
+        "required": [
+          "level",
+          "checks",
+          "jobs",
+          "errors",
+          "versions"
+        ],
+        "title": "SystemStatus",
         "type": "object"
       },
       "TagIn": {
@@ -26414,6 +26617,26 @@
         ]
       }
     },
+    "/api/v1/healthz/ready": {
+      "get": {
+        "description": "Public readiness: the database answers and has pgvector. 503 otherwise.",
+        "operationId": "ready_api_v1_healthz_ready_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Ready",
+        "tags": [
+          "system"
+        ]
+      }
+    },
     "/api/v1/insights/daily": {
       "get": {
         "description": "Today's facts, and the narrative if it has been written.",
@@ -30256,6 +30479,28 @@
         "summary": "Create Topic",
         "tags": [
           "learning"
+        ]
+      }
+    },
+    "/api/v1/system/status": {
+      "get": {
+        "description": "Health checks, background jobs, recent server errors and versions.",
+        "operationId": "system_status_api_v1_system_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "System Status",
+        "tags": [
+          "system"
         ]
       }
     },

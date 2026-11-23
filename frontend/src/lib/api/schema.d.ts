@@ -1698,6 +1698,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/healthz/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ready
+         * @description Public readiness: the database answers and has pgvector. 503 otherwise.
+         */
+        get: operations["ready_api_v1_healthz_ready_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/insights/daily": {
         parameters: {
             query?: never;
@@ -2840,6 +2860,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/system/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * System Status
+         * @description Health checks, background jobs, recent server errors and versions.
+         */
+        get: operations["system_status_api_v1_system_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tags": {
         parameters: {
             query?: never;
@@ -3728,6 +3768,18 @@ export interface components {
             /** Title */
             title?: string | null;
         };
+        /** Check */
+        Check: {
+            /** Detail */
+            detail: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "ok" | "warn" | "fail";
+            /** Name */
+            name: string;
+        };
         /** CheckOut */
         CheckOut: {
             /** Created */
@@ -4238,6 +4290,24 @@ export interface components {
          * @enum {string}
          */
         Energy: "low" | "medium" | "high";
+        /** ErrorOut */
+        ErrorOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Exc Type */
+            exc_type: string;
+            /** Message */
+            message: string;
+            /** Method */
+            method: string;
+            /** Path */
+            path: string;
+            /** Request Id */
+            request_id: string | null;
+        };
         /** EventCreate */
         EventCreate: {
             /**
@@ -5632,6 +5702,27 @@ export interface components {
             accepted: {
                 [key: string]: boolean;
             };
+        };
+        /** JobOut */
+        JobOut: {
+            /** Every */
+            every: string;
+            /** Failures 24H */
+            failures_24h: number;
+            /** Job */
+            job: string;
+            /** Last Detail */
+            last_detail: {
+                [key: string]: unknown;
+            } | null;
+            /** Last Ok */
+            last_ok: boolean | null;
+            /** Last Ok At */
+            last_ok_at: string | null;
+            /** Last Run At */
+            last_run_at: string | null;
+            /** Runs 24H */
+            runs_24h: number;
         };
         /** JournalDay */
         JournalDay: {
@@ -8446,6 +8537,24 @@ export interface components {
             /** Skipped */
             skipped: number;
             status: components["schemas"]["IntegrationStatus"];
+        };
+        /** SystemStatus */
+        SystemStatus: {
+            /** Checks */
+            checks: components["schemas"]["Check"][];
+            /** Errors */
+            errors: components["schemas"]["ErrorOut"][];
+            /** Jobs */
+            jobs: components["schemas"]["JobOut"][];
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "ok" | "warn" | "fail";
+            /** Versions */
+            versions: {
+                [key: string]: string;
+            };
         };
         /** TagIn */
         TagIn: {
@@ -14199,6 +14308,26 @@ export interface operations {
             };
         };
     };
+    ready_api_v1_healthz_ready_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
     daily_api_v1_insights_daily_get: {
         parameters: {
             query?: never;
@@ -16820,6 +16949,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    system_status_api_v1_system_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SystemStatus"];
                 };
             };
         };
