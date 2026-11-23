@@ -66,6 +66,8 @@ class Settings(BaseSettings):
     google_client_id: str | None = None
     google_client_secret: SecretStr | None = None
     google_redirect_uri: str = "http://localhost:3000/api/v1/integrations/google/callback"
+    # Monitoring (P6.6): where scripts/backup.sh writes, to report the last backup's age.
+    backup_dir: Path = Path("../backups")
     # End-to-end tests only: a JSON file of scripted replies instead of Claude (never in
     # production). See assistant/model.py ScriptedAssistant.
     assistant_script: Path | None = None

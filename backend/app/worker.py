@@ -24,6 +24,7 @@ from app.modules.notifications import service as notifications
 from app.modules.planner import replan
 from app.modules.projects.service import register_hooks as register_project_hooks
 from app.modules.sessions.service import register_hooks as register_session_hooks
+from app.modules.system import service as system
 from app.modules.tasks.service import register_hooks as register_task_hooks
 
 settings = get_settings()
@@ -69,7 +70,9 @@ celery_app.conf.update(
 async def _replan_all() -> dict[str, int]:
     engine = create_async_engine(get_settings().database_url, poolclass=NullPool)
     try:
-        return await replan.run_all(async_sessionmaker(engine, expire_on_commit=False))
+        return await system.track(
+            async_sessionmaker(engine, expire_on_commit=False), "planner.replan_all", replan.run_all
+        )
     finally:
         await engine.dispose()
 
@@ -85,7 +88,11 @@ replan_all_task: Any = celery_app.task(name="planner.replan_all")(replan_all)
 async def _ensure_revision_tasks() -> dict[str, int]:
     engine = create_async_engine(get_settings().database_url, poolclass=NullPool)
     try:
-        return await review.ensure_all(async_sessionmaker(engine, expire_on_commit=False))
+        return await system.track(
+            async_sessionmaker(engine, expire_on_commit=False),
+            "learning.ensure_revision_tasks",
+            review.ensure_all,
+        )
     finally:
         await engine.dispose()
 
@@ -103,7 +110,11 @@ ensure_revision_tasks_task: Any = celery_app.task(name="learning.ensure_revision
 async def _prepare_briefings() -> dict[str, int]:
     engine = create_async_engine(get_settings().database_url, poolclass=NullPool)
     try:
-        return await insights.prepare_all(async_sessionmaker(engine, expire_on_commit=False))
+        return await system.track(
+            async_sessionmaker(engine, expire_on_commit=False),
+            "insights.prepare_all",
+            insights.prepare_all,
+        )
     finally:
         await engine.dispose()
 
@@ -119,7 +130,11 @@ prepare_briefings_task: Any = celery_app.task(name="insights.prepare_all")(prepa
 async def _run_notifications() -> dict[str, int]:
     engine = create_async_engine(get_settings().database_url, poolclass=NullPool)
     try:
-        return await notifications.run_all(async_sessionmaker(engine, expire_on_commit=False))
+        return await system.track(
+            async_sessionmaker(engine, expire_on_commit=False),
+            "notifications.run_all",
+            notifications.run_all,
+        )
     finally:
         await engine.dispose()
 
@@ -135,7 +150,11 @@ run_notifications_task: Any = celery_app.task(name="notifications.run_all")(run_
 async def _google_sync() -> dict[str, int]:
     engine = create_async_engine(get_settings().database_url, poolclass=NullPool)
     try:
-        return await integrations.run_all(async_sessionmaker(engine, expire_on_commit=False))
+        return await system.track(
+            async_sessionmaker(engine, expire_on_commit=False),
+            "integrations.google_sync",
+            integrations.run_all,
+        )
     finally:
         await engine.dispose()
 
@@ -151,7 +170,11 @@ google_sync_task: Any = celery_app.task(name="integrations.google_sync")(google_
 async def _github_sync() -> dict[str, int]:
     engine = create_async_engine(get_settings().database_url, poolclass=NullPool)
     try:
-        return await integrations.run_github_all(async_sessionmaker(engine, expire_on_commit=False))
+        return await system.track(
+            async_sessionmaker(engine, expire_on_commit=False),
+            "integrations.github_sync",
+            integrations.run_github_all,
+        )
     finally:
         await engine.dispose()
 

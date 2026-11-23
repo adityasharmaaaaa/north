@@ -87,7 +87,7 @@ layers = [
     "goals",
     "auth",
     "users",
-    "activity",
+    "activity | system",
 ]
 # Every router authenticates through auth.deps; that is the one allowed upward import.
 ignore_imports = ["app.modules.*.router -> app.modules.auth.deps"]

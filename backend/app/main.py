@@ -1,6 +1,7 @@
 """App factory. Mounts every module's router under /api/v1 and installs middleware."""
 
 from fastapi import APIRouter, FastAPI
+from starlette.middleware.gzip import GZipMiddleware
 
 from app.core.config import get_settings
 from app.core.errors import install_error_handlers
@@ -36,6 +37,8 @@ from app.modules.search.router import router as search_router
 from app.modules.sessions.focus_router import router as focus_router
 from app.modules.sessions.router import router as sessions_router
 from app.modules.sessions.service import register_hooks as register_session_hooks
+from app.modules.system.router import install_error_capture
+from app.modules.system.router import router as system_router
 from app.modules.tasks.router import router as tasks_router
 from app.modules.tasks.service import register_hooks as register_task_hooks
 from app.modules.users.router import router as users_router
@@ -66,8 +69,12 @@ def create_app() -> FastAPI:
         redoc_url=None,
     )
     install_error_handlers(app)
+    install_error_capture(app)
     app.add_middleware(CSRFMiddleware)
     app.add_middleware(RequestLoggingMiddleware)
+    # Larger JSON (dashboard, feed, analytics) compresses well; event streams are excluded
+    # by Starlette, so the assistant still streams.
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
 
     api = APIRouter(prefix=API_PREFIX)
 
@@ -101,6 +108,7 @@ def create_app() -> FastAPI:
         notifications_router,
         integrations_router,
         activity_router,
+        system_router,
     ):
         api.include_router(router)
     app.include_router(api)
