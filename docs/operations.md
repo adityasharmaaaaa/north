@@ -76,6 +76,7 @@ app works without them.
   `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `SMTP_FROM` (Gmail: an app password on
   smtp.gmail.com:587). Settings › Notifications can send a test of each.
 - `integrations.google_sync` (every 2 minutes): two-way Google Calendar (push, then pull).
+- `integrations.github_sync` (hourly): commits, PRs and assigned issues in linked repos.
 - `insights.prepare_all` (hourly): writes the morning briefing from 06:00 and the weekly review
   on the evening of the week's last day, in each user's timezone. Needs `ANTHROPIC_API_KEY`.
 
@@ -96,3 +97,11 @@ app works without them.
 
 Sync runs with the worker (`make worker`) every 2 minutes, or on "Sync now". Work blocks
 appear in a "Command Center" calendar in Google; edits to them there are overwritten.
+
+## GitHub (read-only)
+
+Needs `ENCRYPTION_KEY` (above). In GitHub: Settings › Developer settings › Fine-grained
+tokens › Generate. Give it access to the repositories you want, with **read-only**
+permissions for Contents, Issues, Pull requests and Metadata. Paste it in Settings ›
+Integrations › GitHub, then link each repo to a project. When the token expires, the
+integration shows "New token needed"; paste a fresh one.

@@ -977,15 +977,15 @@ test needs a network or a real account.
 - [x] pytest against a fake Google (create, update, cancel instance, move series, recurring
   exceptions, 410 resync, etag conflict, token refresh, disconnect, privacy) + Vitest + a11y. See docs/adr/0025.
 
-**P6.3 — GitHub**
-- [ ] Connect with a fine-grained personal access token (read-only: contents and metadata,
+**P6.3 — GitHub (done)**
+- [x] Connect with a fine-grained personal access token (read-only: contents and metadata,
   issues, pull requests), stored encrypted. Link repos to projects.
-- [ ] Hourly polling (`since` and ETags): commits by you on the default branch, your PRs, and
+- [x] Hourly polling (`since` and ETags): commits by you on the default branch, your PRs, and
   open issues assigned to you. A project's "Code" tab and the commits per week on its page.
-- [ ] "Make a task" from an issue keeps the link. Closing the issue completes the task
+- [x] "Make a task" from an issue keeps the link. Closing the issue completes the task
   (actor `system`); reopening it reopens the task. Nothing is ever written to GitHub.
-- [ ] pytest with a fake GitHub (pagination, ETag 304, rate limit, revoked token, issue
-  closed → task done, privacy) + Vitest + a11y.
+- [x] pytest with a fake GitHub (pagination, ETag 304, rate limit, revoked token, issue
+  closed → task done, privacy) + Vitest + a11y. See docs/adr/0026.
 
 **P6.4 — Command palette**
 - [ ] Ctrl/⌘ K anywhere:
