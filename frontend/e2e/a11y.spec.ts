@@ -232,6 +232,11 @@ for (const scheme of ["light", "dark"] as const) {
     await expect(page.getByRole("dialog", { name: "Assistant" })).toBeVisible();
     await audit(page, `${scheme} assistant panel`);
     await page.keyboard.press("Escape");
+    // The notification bell (empty for a new account).
+    await page.getByRole("button", { name: /^Notifications/ }).click();
+    await expect(page.getByText("Nothing yet.", { exact: false })).toBeVisible();
+    await audit(page, `${scheme} notification bell`);
+    await page.keyboard.press("Escape");
 
     // Fitness: today's cards, a workout with a logged set, progress, library and targets.
     await page.goto("/fitness");

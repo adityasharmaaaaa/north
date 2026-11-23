@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { AssistantButton, AssistantPanelProvider } from "@/features/assistant/assistant-panel";
 import { FocusPill } from "@/features/focus/focus-pill";
+import { NotificationBell } from "@/features/notifications/bell";
 import { logout, useMe } from "@/features/me/api";
 import type { S } from "@/lib/api/client";
 
@@ -64,6 +65,7 @@ export function AppShell({ user, children }: { user: S["UserOut"]; children: Rea
               <div className="ml-auto flex items-center gap-1.5">
                 <FocusPill />
                 <AssistantButton />
+                <NotificationBell />
                 <QuickAddMenu />
                 <ThemeToggle />
                 <Menu>
