@@ -60,6 +60,8 @@ celery_app.conf.update(
         "notifications-5min": {"task": "notifications.run_all", "schedule": 300.0},
         # Two-way Google Calendar: push local changes, then pull Google's.
         "google-sync-2min": {"task": "integrations.google_sync", "schedule": 120.0},
+        # GitHub: your commits, PRs and assigned issues in linked repos (ETag-cached).
+        "github-sync-hourly": {"task": "integrations.github_sync", "schedule": 3600.0},
     },
 )
 
@@ -144,3 +146,19 @@ def google_sync() -> dict[str, int]:
 
 
 google_sync_task: Any = celery_app.task(name="integrations.google_sync")(google_sync)
+
+
+async def _github_sync() -> dict[str, int]:
+    engine = create_async_engine(get_settings().database_url, poolclass=NullPool)
+    try:
+        return await integrations.run_github_all(async_sessionmaker(engine, expire_on_commit=False))
+    finally:
+        await engine.dispose()
+
+
+def github_sync() -> dict[str, int]:
+    """Poll linked GitHub repos for every connected account."""
+    return asyncio.run(_github_sync())
+
+
+github_sync_task: Any = celery_app.task(name="integrations.github_sync")(github_sync)

@@ -4,29 +4,52 @@ settings and the background sync. Provider details live in `google/` and `github
 import secrets
 import time
 import uuid
+from datetime import date, timedelta
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import sqlalchemy as sa
 import structlog
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.errors import Conflict, NotFound, Unprocessable
-from app.core.time import utcnow
+from app.core.time import local_today, utcnow
 from app.modules.activity import service as activity
 from app.modules.calendar import service as calendar
 from app.modules.integrations import crypto
+from app.modules.integrations.github import api as github_api
+from app.modules.integrations.github import sync as github_sync_mod
+from app.modules.integrations.github.api import GitHubApi
 from app.modules.integrations.google import api as gapi
 from app.modules.integrations.google import sync as gsync
-from app.modules.integrations.models import CalendarLink, Integration, IntegrationStatus, Provider
+from app.modules.integrations.models import (
+    CalendarLink,
+    GitHubItem,
+    GitHubItemKind,
+    GitHubRepo,
+    Integration,
+    IntegrationStatus,
+    Provider,
+)
 from app.modules.integrations.schemas import (
+    GitHubActivityOut,
+    GitHubItemOut,
+    GitHubLinkIn,
+    GitHubLinkPatch,
+    GitHubRepoOut,
+    GitHubSyncOut,
     GoogleCalendarOut,
     GoogleSettingsIn,
     GoogleSettingsOut,
     IntegrationOut,
     SyncOut,
+    WeekCount,
 )
+from app.modules.projects import service as projects
+from app.modules.tasks import service as tasks
+from app.modules.tasks.schemas import TaskCreate
 from app.modules.users import service as users
-from app.shared.enums import ActivityAction, Actor, EventSource
+from app.shared.enums import ActivityAction, Actor, EventSource, Source, TaskStatus
 
 log = structlog.get_logger()
 
@@ -314,4 +337,265 @@ async def run_all(sessionmaker: async_sessionmaker[AsyncSession]) -> dict[str, i
         except Exception:
             stats["errors"] += 1
             log.exception("google.sync_failed", user_id=str(user_id))
+    return stats
+
+
+# --- GitHub (P6.3) -----------------------------------------------------------------------
+
+
+def _github(integ: Integration) -> GitHubApi:
+    return github_api.client(crypto.unseal(integ.credentials)["token"])
+
+
+async def github_connect(db: AsyncSession, user: users.User, token: str) -> Integration:
+    """Check the token against GitHub, then store it encrypted."""
+    api = github_api.client(token)
+    try:
+        me = await api.user()
+    except github_api.BadToken as exc:
+        raise Unprocessable("GitHub rejected that token.", code="github_bad_token") from exc
+    sealed = crypto.seal({"token": token})
+    integ = await get_integration(db, user.id, Provider.github)
+    if integ is None:
+        integ = Integration(user_id=user.id, provider=Provider.github, credentials=sealed)
+        db.add(integ)
+    else:
+        integ.credentials, integ.status, integ.last_error = sealed, IntegrationStatus.ok, None
+    integ.account = me.get("login")
+    await db.flush()
+    await _record(
+        db,
+        integ,
+        ActivityAction.created,
+        {"provider": [None, "github"], "account": [None, integ.account]},
+    )
+    return integ
+
+
+async def _repo_links(db: AsyncSession, integ: Integration) -> list[GitHubRepo]:
+    rows = await db.scalars(
+        sa.select(GitHubRepo)
+        .where(GitHubRepo.integration_id == integ.id)
+        .order_by(GitHubRepo.full_name)
+    )
+    return list(rows.all())
+
+
+def _repo_out(link: GitHubRepo, private: bool = False) -> GitHubRepoOut:
+    return GitHubRepoOut(
+        full_name=link.full_name,
+        html_url=link.html_url,
+        private=private,
+        link_id=link.id,
+        project_id=link.project_id,
+        last_synced_at=link.last_synced_at,
+    )
+
+
+async def github_repos(db: AsyncSession, user: users.User) -> list[GitHubRepoOut]:
+    """Your repositories, linked ones first."""
+    integ = await _require(db, user.id, Provider.github)
+    links = {r.full_name: r for r in await _repo_links(db, integ)}
+    try:
+        available = await _github(integ).repos()
+    except github_api.BadToken as exc:
+        raise Conflict(
+            "GitHub rejected the token. Connect again.", code="integration_revoked"
+        ) from exc
+    out = [
+        _repo_out(links[r["full_name"]], bool(r.get("private")))
+        if r["full_name"] in links
+        else GitHubRepoOut(
+            full_name=r["full_name"], html_url=r["html_url"], private=bool(r.get("private"))
+        )
+        for r in available
+    ]
+    out.sort(key=lambda r: (r.link_id is None, r.full_name.lower()))
+    return out
+
+
+async def link_repo(db: AsyncSession, user: users.User, data: GitHubLinkIn) -> GitHubRepoOut:
+    integ = await _require(db, user.id, Provider.github)
+    repo = next((r for r in await _github(integ).repos() if r["full_name"] == data.full_name), None)
+    if repo is None:
+        raise Unprocessable("That repository isn't visible to the token.", code="unknown_repo")
+    if data.project_id is not None:
+        await projects.get_project(db, user.id, data.project_id)
+    if any(r.full_name == data.full_name for r in await _repo_links(db, integ)):
+        raise Conflict("That repository is already linked.", code="repo_linked")
+    link = GitHubRepo(
+        user_id=user.id,
+        integration_id=integ.id,
+        full_name=data.full_name,
+        html_url=repo["html_url"],
+        project_id=data.project_id,
+    )
+    db.add(link)
+    await db.flush()
+    await _record(db, integ, ActivityAction.updated, {"linked_repo": [None, data.full_name]})
+    return _repo_out(link, bool(repo.get("private")))
+
+
+async def _get_link(db: AsyncSession, user_id: uuid.UUID, link_id: uuid.UUID) -> GitHubRepo:
+    link = await db.get(GitHubRepo, link_id)
+    if link is None or link.user_id != user_id:
+        raise NotFound("Repository link not found.", code="repo_link_not_found")
+    return link
+
+
+async def update_repo_link(
+    db: AsyncSession, user: users.User, link_id: uuid.UUID, data: GitHubLinkPatch
+) -> GitHubRepoOut:
+    link = await _get_link(db, user.id, link_id)
+    if data.project_id is not None:
+        await projects.get_project(db, user.id, data.project_id)
+    link.project_id = data.project_id
+    await db.flush()
+    return _repo_out(link)
+
+
+async def unlink_repo(db: AsyncSession, user: users.User, link_id: uuid.UUID) -> None:
+    link = await _get_link(db, user.id, link_id)
+    integ = await _require(db, user.id, Provider.github)
+    await _record(db, integ, ActivityAction.updated, {"linked_repo": [link.full_name, None]})
+    await db.delete(link)
+    await db.flush()
+
+
+async def github_sync(db: AsyncSession, user: users.User) -> GitHubSyncOut:
+    integ = await _require(db, user.id, Provider.github)
+    if integ.status == IntegrationStatus.revoked:
+        raise Conflict(integ.last_error or "Connect GitHub again.", code="integration_revoked")
+    stats = github_sync_mod.Stats()
+    try:
+        stats = await github_sync_mod.sync(
+            db, user, integ.account or "", await _repo_links(db, integ), _github(integ)
+        )
+    except github_api.BadToken:
+        integ.status = IntegrationStatus.revoked
+        integ.last_error = (
+            "GitHub rejected the token (expired or revoked). Connect again with a new one."
+        )
+        stats.errors.append(integ.last_error)
+    except github_api.RateLimited:
+        integ.status = IntegrationStatus.error
+        integ.last_error = (
+            "GitHub's rate limit is used up for now; the next hourly sync will retry."
+        )
+        stats.errors.append(integ.last_error)
+    else:
+        integ.status = IntegrationStatus.error if stats.errors else IntegrationStatus.ok
+        integ.last_error = "; ".join(stats.errors)[:500] or None
+    integ.last_sync_at = utcnow()
+    await db.flush()
+    return GitHubSyncOut(
+        status=integ.status,
+        repos=stats.repos,
+        new_items=stats.new_items,
+        tasks_closed=stats.tasks_closed,
+        tasks_reopened=stats.tasks_reopened,
+        errors=stats.errors,
+    )
+
+
+def _item_out(item: GitHubItem, repo: str) -> GitHubItemOut:
+    out = GitHubItemOut.model_validate(item)
+    out.repo = repo
+    return out
+
+
+async def github_activity(
+    db: AsyncSession, user: users.User, project_id: uuid.UUID | None, weeks: int = 12
+) -> GitHubActivityOut:
+    """What happened in your linked repos (all, or one project's): commits per week, open
+    PRs and assigned issues, and the latest commits."""
+    integ = await _require(db, user.id, Provider.github)
+    links = [
+        r for r in await _repo_links(db, integ) if project_id is None or r.project_id == project_id
+    ]
+    names = {r.id: r.full_name for r in links}
+    today = local_today(user.timezone)
+    first = projects.week_start(today) - timedelta(weeks=weeks - 1)
+    items: list[GitHubItem] = []
+    if names:
+        rows = await db.scalars(
+            sa.select(GitHubItem)
+            .where(GitHubItem.repo_id.in_(names), GitHubItem.user_id == user.id)
+            .order_by(GitHubItem.occurred_at.desc())
+        )
+        items = list(rows.all())
+    counts: dict[date, int] = {first + timedelta(weeks=i): 0 for i in range(weeks)}
+    zone = ZoneInfo(user.timezone)
+    for i in items:
+        if i.kind == GitHubItemKind.commit:
+            wk = projects.week_start(i.occurred_at.astimezone(zone).date())
+            if wk in counts:
+                counts[wk] += 1
+    return GitHubActivityOut(
+        repos=[_repo_out(r) for r in links],
+        commits_per_week=[WeekCount(week_start=w, commits=n) for w, n in sorted(counts.items())],
+        open_prs=[
+            _item_out(i, names[i.repo_id])
+            for i in items
+            if i.kind == GitHubItemKind.pr and i.state == "open"
+        ],
+        open_issues=[
+            _item_out(i, names[i.repo_id])
+            for i in items
+            if i.kind == GitHubItemKind.issue and i.state == "open"
+        ],
+        recent_commits=[
+            _item_out(i, names[i.repo_id]) for i in items if i.kind == GitHubItemKind.commit
+        ][:15],
+    )
+
+
+async def issue_to_task(db: AsyncSession, user: users.User, item_id: uuid.UUID) -> GitHubItemOut:
+    item = await db.get(GitHubItem, item_id)
+    if item is None or item.user_id != user.id:
+        raise NotFound("Item not found.", code="github_item_not_found")
+    if item.kind != GitHubItemKind.issue:
+        raise Unprocessable("Only issues become tasks.", code="not_an_issue")
+    if item.task_id is not None:
+        raise Conflict("This issue already has a task.", code="issue_has_task")
+    repo = await db.get(GitHubRepo, item.repo_id)
+    assert repo is not None
+    task = await tasks.create_task(
+        db,
+        user,
+        TaskCreate(
+            title=f"#{item.key} {item.title}"[:500],
+            description=f"GitHub issue: {item.url}",
+            project_id=repo.project_id,
+            source=Source.import_,
+            status=TaskStatus.completed if item.state == "closed" else TaskStatus.todo,
+        ),
+    )
+    item.task_id = task.id
+    await db.flush()
+    return _item_out(item, repo.full_name)
+
+
+async def run_github_all(sessionmaker: async_sessionmaker[AsyncSession]) -> dict[str, int]:
+    """The hourly GitHub poll for every connected, healthy account."""
+    stats = {"accounts": 0, "errors": 0}
+    async with sessionmaker() as db:
+        rows = (
+            await db.execute(
+                sa.select(Integration.user_id).where(
+                    Integration.provider == Provider.github,
+                    Integration.status != IntegrationStatus.revoked,
+                )
+            )
+        ).all()
+    for (user_id,) in rows:
+        stats["accounts"] += 1
+        try:
+            async with sessionmaker() as db, db.begin():
+                user = await users.get_user(db, user_id)
+                if user is not None:
+                    await github_sync(db, user)
+        except Exception:
+            stats["errors"] += 1
+            log.exception("github.sync_failed", user_id=str(user_id))
     return stats
