@@ -884,3 +884,151 @@ come last, once reading is trustworthy.
    small ones like "log ₹200 coffee".
 4. **The assistant loop runs on the Messages API, which we host**, rather than Managed Agents,
    because its tools are in-process calls to our services and the data stays on our server.
+
+---
+
+# Phase 6 — Integrations and Advanced Features
+
+SPEC §25 Phase 6: Google Calendar, GitHub, notifications, a command palette, advanced
+analytics, monitoring and performance. The earlier rules still hold:
+- One source of truth. An external copy is synced, never a second owner.
+- Deterministic code decides.
+- Every write records its actor, which is now `system` for syncs.
+- Secrets never reach the frontend.
+
+External calls sit behind a Protocol, as the LLM does, so tests run against fakes and no
+test needs a network or a real account.
+
+**Order and why:**
+1. Notifications. They make what we already compute (deadlines, sessions, briefings) reach
+   you, and they need no outside accounts beyond SMTP.
+2. Google Calendar, the hardest piece and the one you'd use daily.
+3. GitHub.
+4. The command palette and the analytics, which build on everything above.
+5. Monitoring and performance last, once there is more background work to watch.
+
+### Data model additions (all with Alembic migrations)
+- `notifications` (user, `kind`, title, body, link, `dedupe_key` unique per user, urgency
+  normal/urgent, created_at, read_at, `pushed_at`, `emailed_at`): the in-app bell. Every
+  channel delivers from these rows.
+- `push_subscriptions` (user, endpoint, p256dh, auth, user agent, last_ok_at, failures).
+- `notification_prefs` (user, per-kind push/email toggles, digest time, quiet hours, email
+  address). Defaults are sensible, so it works without visiting settings.
+- `integrations` (user, provider google/github, account label, encrypted credentials, status
+  ok/error/revoked, last_sync_at, last_error).
+- `calendar_links` (integration, Google calendar id, role `import` or `work_blocks`,
+  `sync_token`).
+- `calendar_events` gains `external_provider`, `external_calendar_id`, `external_id`,
+  `external_etag`, `external_updated_at` and `sync_state` (synced/pending/conflict). A
+  partial unique index on (user, provider, external id).
+- `github_repos` (integration, full name, `project_id`) → `github_items` (repo, kind
+  commit/pr/issue, number or sha, title, state, url, author, occurred_at, `task_id` NULL).
+- `job_runs` (job name, started_at, finished_at, status ok/error, detail) and
+  `error_events` (route, status, exception type, message, request id, at) for monitoring.
+
+### Module layering (import-linter)
+- `notifications` sits just below `assistant`. It reads every module's services to find what
+  is due, and its delivery channels (push, email) are Protocols.
+- `integrations` sits just below `notifications`:
+  - `integrations.google` reaches the calendar module through its service. It sees calendar
+    writes through `calendar.change_hooks` (the ADR 0001 pattern), so `calendar` never
+    imports it.
+  - `integrations.github` links to projects and tasks through their services.
+- `analytics` (cross-domain) sits beside `insights`. `system` (health, job runs, errors)
+  sits beside `activity` at the bottom.
+
+**P6.1 — Notifications: in-app, browser push and email**
+- [ ] A reminder engine. Every 5 minutes, deterministic rules write `notifications` rows,
+  idempotent by `dedupe_key`:
+  - a work session starting in 10 minutes;
+  - a task due within the hour;
+  - an overdue critical task;
+  - a deadline today with no time planned;
+  - a bill due tomorrow;
+  - habits left at 20:00;
+  - review cards waiting;
+  - a re-plan proposal ready;
+  - a focus target missed.
+- [ ] Delivery follows each kind's preference:
+  - Web Push (VAPID, `pywebpush`, a service worker; dead subscriptions are pruned).
+  - Email over SMTP: one morning digest at your digest time (the briefing facts plus what's
+    due), and an immediate email only for urgent kinds.
+  - Quiet hours hold push and urgent email until they end. In-app rows always appear.
+- [ ] A bell in the header (unread count, mark read) and Settings › Notifications: channels,
+  per-kind toggles, digest time, quiet hours, "send a test", and devices.
+- [ ] pytest (rules at boundaries in your timezone, dedupe, quiet hours, digest once a day,
+  prefs, fake push and SMTP, privacy) + Vitest + a11y.
+
+**P6.2 — Google Calendar, two-way**
+- [ ] OAuth 2.0 (web flow, offline access, the `calendar` scope). Refresh tokens are encrypted
+  at rest with `ENCRYPTION_KEY` (Fernet). Connect, pick calendars, disconnect (which removes
+  the imported copies and keeps your own events).
+- [ ] Inbound: an incremental sync with `syncToken` every 5 minutes and on "Sync now". A
+  Google series maps to a series row, a changed instance to an exception
+  (`original_start_at`), and a cancelled instance to `is_cancelled`. A 410 does a full resync.
+- [ ] Outbound: edits to synced events, and events you create in the app on a calendar you
+  linked for writing, go out through an outbox. Work blocks go one way to a dedicated
+  "Command Center" calendar, so your phone shows your plan. Writes use `If-Match` with the
+  etag. On a conflict the latest edit wins, and the losing version is kept in the activity
+  log. Event and series moves use the same scope rules as the app (this / following / all).
+- [ ] The planner treats imported busy events like any other busy event. The calendar shows
+  a badge on synced events and their sync state.
+- [ ] pytest against a fake Google (create, update, cancel instance, move series, recurring
+  exceptions, 410 resync, etag conflict, token refresh, disconnect, privacy) + Vitest + a11y.
+
+**P6.3 — GitHub**
+- [ ] Connect with a fine-grained personal access token (read-only: contents and metadata,
+  issues, pull requests), stored encrypted. Link repos to projects.
+- [ ] Hourly polling (`since` and ETags): commits by you on the default branch, your PRs, and
+  open issues assigned to you. A project's "Code" tab and the commits per week on its page.
+- [ ] "Make a task" from an issue keeps the link. Closing the issue completes the task
+  (actor `system`); reopening it reopens the task. Nothing is ever written to GitHub.
+- [ ] pytest with a fake GitHub (pagination, ETag 304, rate limit, revoked token, issue
+  closed → task done, privacy) + Vitest + a11y.
+
+**P6.4 — Command palette**
+- [ ] Ctrl/⌘ K anywhere:
+  - go to any page;
+  - search tasks, goals, projects, notes, topics and habits (`GET /search`, prefix and
+    full-text, ranked; recent items first when the box is empty);
+  - actions: new task, goal, event or note, start focus, "ask the assistant" with the typed
+    text, and toggle the theme.
+  Keyboard only, fully accessible (combobox + listbox).
+- [ ] pytest (ranking, ownership) + Vitest + a11y.
+
+**P6.5 — Advanced analytics**
+- [ ] `/analytics`, from deterministic facts over weeks you choose:
+  - weekly series across domains (deep work, tasks done, sleep, mood, energy, workouts,
+    spending);
+  - time and progress by life area;
+  - goal velocity and forecast drift;
+  - plan reliability (kept/planned by weekday and hour);
+  - the strongest relationships between daily series (for example sleep → next-day deep
+    work), as Spearman correlation with n, shown only with enough data and labelled
+    "associated", never "causes".
+- [ ] pytest (series, correlation with thresholds, empty data) + Vitest + a11y.
+
+**P6.6 — Monitoring and performance (kept simple)**
+- [ ] `GET /healthz/ready` checks the DB, Redis, the pgvector extension, the data directory and
+  the freshness of each job's last success.
+  - Every Celery job records a `job_runs` row.
+  - Unhandled 500s record an `error_events` row (no request bodies).
+  - Settings › System shows the jobs, recent errors, sync status, the last backup and
+    versions.
+- [ ] Performance: a query-count test for the heaviest endpoints (dashboard, task list,
+  calendar feed, goal detail, briefing), fixes for the N+1s and missing indexes it finds,
+  GZip, and before/after timings on seeded data recorded in the ADR.
+
+### Decisions (confirmed 2026-11-23)
+1. **Google Calendar is two-way.** Your events sync both ways; work blocks go one way to a
+   dedicated "Command Center" calendar.
+2. **GitHub uses a fine-grained personal access token, read-only.** One person needs no
+   GitHub App. Nothing is written to GitHub.
+3. **Notifications:**
+   - browser push for things due now;
+   - one morning email digest;
+   - an immediate email only for urgent kinds;
+   - quiet hours apply to push and urgent email;
+   - the in-app bell always.
+4. **Monitoring stays inside the app:** health checks, job runs and an errors page. No
+   hosted service.
