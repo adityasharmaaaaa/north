@@ -70,5 +70,10 @@ lexical stand-in that needs no download (tests use it).
 app works without them.
 - `planner.replan_all` (every `REPLAN_INTERVAL_MINUTES`): prepares re-plan proposals.
 - `learning.ensure_revision_tasks` (hourly): creates "Revise: …" tasks coming due.
+- `notifications.run_all` (every 5 minutes): creates reminders and delivers push, urgent
+  email and the morning digest. Set up push with `make vapid` (paste the keys into
+  `backend/.env`; browsers need HTTPS outside localhost) and email with `SMTP_HOST`,
+  `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `SMTP_FROM` (Gmail: an app password on
+  smtp.gmail.com:587). Settings › Notifications can send a test of each.
 - `insights.prepare_all` (hourly): writes the morning briefing from 06:00 and the weekly review
   on the evening of the week's last day, in each user's timezone. Needs `ANTHROPIC_API_KEY`.

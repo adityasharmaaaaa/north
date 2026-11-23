@@ -937,27 +937,27 @@ test needs a network or a real account.
 - `analytics` (cross-domain) sits beside `insights`. `system` (health, job runs, errors)
   sits beside `activity` at the bottom.
 
-**P6.1 — Notifications: in-app, browser push and email**
-- [ ] A reminder engine. Every 5 minutes, deterministic rules write `notifications` rows,
+**P6.1 — Notifications: in-app, browser push and email (done)**
+- [x] A reminder engine. Every 5 minutes, deterministic rules write `notifications` rows,
   idempotent by `dedupe_key`:
   - a work session starting in 10 minutes;
   - a task due within the hour;
   - an overdue critical task;
-  - a deadline today with no time planned;
+  - a deadline today with no time planned (only estimated work that's still ahead);
   - a bill due tomorrow;
   - habits left at 20:00;
   - review cards waiting;
-  - a re-plan proposal ready;
-  - a focus target missed.
-- [ ] Delivery follows each kind's preference:
+  - a re-plan proposal ready.
+- [x] Delivery follows each kind's preference:
   - Web Push (VAPID, `pywebpush`, a service worker; dead subscriptions are pruned).
   - Email over SMTP: one morning digest at your digest time (the briefing facts plus what's
     due), and an immediate email only for urgent kinds.
   - Quiet hours hold push and urgent email until they end. In-app rows always appear.
-- [ ] A bell in the header (unread count, mark read) and Settings › Notifications: channels,
+- [x] A bell in the header (unread count, mark read) and Settings › Notifications: channels,
   per-kind toggles, digest time, quiet hours, "send a test", and devices.
-- [ ] pytest (rules at boundaries in your timezone, dedupe, quiet hours, digest once a day,
-  prefs, fake push and SMTP, privacy) + Vitest + a11y.
+- [x] pytest (rules at boundaries in your timezone, dedupe, quiet hours, digest once a day,
+  prefs, fake push and SMTP, privacy) + Vitest + a11y. See docs/adr/0024. (A missed focus target was dropped: the evening
+  habits reminder covers that time of day without more noise.)
 
 **P6.2 — Google Calendar, two-way**
 - [ ] OAuth 2.0 (web flow, offline access, the `calendar` scope). Refresh tokens are encrypted
