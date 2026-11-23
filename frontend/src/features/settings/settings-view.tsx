@@ -27,6 +27,7 @@ import { WEEKDAYS } from "@/lib/time";
 import { minutesLabel, titleCase } from "@/lib/utils";
 
 import { parseIntervals } from "@/features/learning/review-session";
+import { IntegrationsSettings } from "@/features/integrations/integrations-settings";
 import { NotificationSettings } from "@/features/notifications/settings";
 
 import { copyDay, findOverlap, totalMinutes, type Window } from "./availability";
@@ -48,6 +49,9 @@ export function SettingsView() {
         </div>
         <div className="lg:col-span-2">
           <NotificationSettings />
+        </div>
+        <div className="lg:col-span-2">
+          <IntegrationsSettings />
         </div>
         <Areas />
         <Tags />

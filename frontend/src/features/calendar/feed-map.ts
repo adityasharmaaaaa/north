@@ -21,6 +21,7 @@ export function toEventInput(item: S["FeedItem"]): EventInput {
     if (item.task_status === "completed") classNames.push("ev-done");
   }
   if (item.type !== "due") classNames.push(item.flexibility === "fixed" ? "ev-fixed" : "ev-flexible");
+  if (item.synced_with) classNames.push("ev-synced");
 
   const editable = item.type !== "due";
   return {

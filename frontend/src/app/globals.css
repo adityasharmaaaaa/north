@@ -188,3 +188,8 @@ html [data-sonner-toaster][data-sonner-theme] {
   --error-border: var(--danger);
   --error-text: var(--text);
 }
+
+/* Events mirrored to Google Calendar (P6.2): a thin inner edge in the event's own text colour. */
+.fc .ev-synced {
+  box-shadow: inset 3px 0 0 color-mix(in oklab, currentColor 45%, transparent);
+}

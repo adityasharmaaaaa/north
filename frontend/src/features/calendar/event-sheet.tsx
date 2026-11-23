@@ -92,6 +92,9 @@ export function EventSheet({ item, onClose }: { item: S["FeedItem"] | null; onCl
               ) : null}
               {item.is_exception ? <Badge>Edited occurrence</Badge> : null}
               {!item.busy ? <Badge>Free</Badge> : null}
+              {item.synced_with === "google" ? (
+                <Badge tone="accent">{item.sync_pending ? "Syncing to Google…" : "Google Calendar"}</Badge>
+              ) : null}
             </div>
             {item.location ? (
               <p className="flex items-center gap-1.5 text-sm text-muted">
