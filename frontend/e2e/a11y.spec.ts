@@ -240,6 +240,12 @@ for (const scheme of ["light", "dark"] as const) {
     await expect(page.getByText("Nothing yet.", { exact: false })).toBeVisible();
     await audit(page, `${scheme} notification bell`);
     await page.keyboard.press("Escape");
+    // The command palette, with search results.
+    await page.keyboard.press("Control+k");
+    await page.getByRole("combobox", { name: "Search or run a command" }).fill("login");
+    await expect(page.getByRole("option", { name: /Login loops/ })).toBeVisible();
+    await audit(page, `${scheme} command palette`);
+    await page.keyboard.press("Escape");
 
     // Fitness: today's cards, a workout with a logged set, progress, library and targets.
     await page.goto("/fitness");

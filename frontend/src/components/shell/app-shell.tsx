@@ -15,6 +15,7 @@ import { NotificationBell } from "@/features/notifications/bell";
 import { logout, useMe } from "@/features/me/api";
 import type { S } from "@/lib/api/client";
 
+import { CommandPalette, PaletteButton } from "./command-palette";
 import { QuickAddMenu, QuickAddProvider } from "./quick-add";
 import { Brand, SidebarNav } from "./sidebar";
 import { ThemeToggle } from "./theme-toggle";
@@ -63,6 +64,7 @@ export function AppShell({ user, children }: { user: S["UserOut"]; children: Rea
               </Button>
               <LocalDate tz={user.timezone} />
               <div className="ml-auto flex items-center gap-1.5">
+                <PaletteButton />
                 <FocusPill />
                 <AssistantButton />
                 <NotificationBell />
@@ -97,6 +99,7 @@ export function AppShell({ user, children }: { user: S["UserOut"]; children: Rea
             <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 lg:px-8">{children}</main>
           </div>
         </div>
+        <CommandPalette />
       </QuickAddProvider>
     </AssistantPanelProvider>
   );
