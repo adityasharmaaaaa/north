@@ -987,15 +987,15 @@ test needs a network or a real account.
 - [x] pytest with a fake GitHub (pagination, ETag 304, rate limit, revoked token, issue
   closed → task done, privacy) + Vitest + a11y. See docs/adr/0026.
 
-**P6.4 — Command palette**
-- [ ] Ctrl/⌘ K anywhere:
+**P6.4 — Command palette (done)**
+- [x] Ctrl/⌘ K anywhere:
   - go to any page;
   - search tasks, goals, projects, notes, topics and habits (`GET /search`, prefix and
     full-text, ranked; recent items first when the box is empty);
   - actions: new task, goal, event or note, start focus, "ask the assistant" with the typed
     text, and toggle the theme.
   Keyboard only, fully accessible (combobox + listbox).
-- [ ] pytest (ranking, ownership) + Vitest + a11y.
+- [x] pytest (ranking, ownership) + Vitest + a11y. See docs/adr/0027.
 
 **P6.5 — Advanced analytics**
 - [ ] `/analytics`, from deterministic facts over weeks you choose:
