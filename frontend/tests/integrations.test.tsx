@@ -99,3 +99,77 @@ describe("integrations", () => {
     expect(toEventInput(base).classNames).not.toContain("ev-synced");
   });
 });
+
+describe("github", () => {
+  const gh = (over: object) => ({ ...google({}), provider: "github", ...over });
+
+  it("connects with a token and links repos", async () => {
+    let connected = false;
+    vi.spyOn(api, "GET").mockImplementation(((path: string) =>
+      Promise.resolve(
+        path.endsWith("/github/repos")
+          ? ok([{ full_name: "me/thesis", html_url: "https://github.com/me/thesis", private: true, link_id: null }])
+          : path.endsWith("/projects")
+            ? ok([])
+            : ok([google({}), gh(connected ? { connected: true, status: "ok", account: "me" } : {})]),
+      )) as never);
+    const post = vi.spyOn(api, "POST").mockImplementation(((path: string) => {
+      connected = true;
+      return Promise.resolve(ok(path.endsWith("/github") ? gh({ connected: true, account: "me" }) : {}));
+    }) as never);
+    wrap(<IntegrationsSettings />);
+    await userEvent.type(await screen.findByLabelText("Personal access token"), "github_pat_0123456789abcdefghij");
+    await userEvent.click(screen.getByRole("button", { name: "Connect" }));
+    await waitFor(() =>
+      expect(post.mock.calls[0]).toEqual([
+        "/api/v1/integrations/github",
+        { body: { token: "github_pat_0123456789abcdefghij" } },
+      ]),
+    );
+    await userEvent.click(await screen.findByRole("button", { name: "Link" }));
+    await waitFor(() =>
+      expect(post.mock.calls.at(-1)).toEqual([
+        "/api/v1/integrations/github/repos",
+        { body: { full_name: "me/thesis" } },
+      ]),
+    );
+  });
+
+  it("shows a project's code activity and makes a task from an issue", async () => {
+    const now = new Date().toISOString();
+    vi.spyOn(api, "GET").mockImplementation(((path: string) =>
+      Promise.resolve(
+        path.endsWith("/activity")
+          ? ok({
+              repos: [{ full_name: "me/thesis", html_url: "u", private: false }],
+              commits_per_week: [
+                { week_start: "2026-11-09", commits: 2 },
+                { week_start: "2026-11-16", commits: 5 },
+              ],
+              open_prs: [],
+              open_issues: [
+                {
+                  id: "i1",
+                  repo: "me/thesis",
+                  kind: "issue",
+                  key: "7",
+                  title: "Fix refs",
+                  state: "open",
+                  url: "u",
+                  occurred_at: now,
+                  task_id: null,
+                },
+              ],
+              recent_commits: [],
+            })
+          : ok([gh({ connected: true, status: "ok" })]),
+      )) as never);
+    const post = vi.spyOn(api, "POST").mockResolvedValue(ok({}));
+    const { ProjectCode } = await import("@/features/integrations/project-code");
+    wrap(<ProjectCode projectId="p1" />);
+    expect(await screen.findByText("#7 Fix refs")).toBeInTheDocument();
+    expect(screen.getByRole("table", { name: "Your commits per week" })).toHaveTextContent("5");
+    await userEvent.click(screen.getByRole("button", { name: "Make a task from #7" }));
+    expect(post.mock.calls[0]![0]).toBe("/api/v1/integrations/github/items/{item_id}/task");
+  });
+});

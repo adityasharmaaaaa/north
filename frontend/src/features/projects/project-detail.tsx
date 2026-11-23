@@ -29,6 +29,7 @@ import { minutesLabel, percent, titleCase } from "@/lib/utils";
 import { useProject, useProjectMutations, type ProjectDetail } from "./api";
 import { ProjectDot, StatusBadge } from "./project-bits";
 import { ProjectFormDialog } from "./project-form";
+import { ProjectCode } from "@/features/integrations/project-code";
 import { DocumentsPanel } from "@/features/knowledge/documents-panel";
 
 import { EngineeringJournal } from "./engineering-journal";
@@ -135,6 +136,7 @@ export function ProjectDetailView({ id }: { id: string }) {
                   { value: "list", label: "List" },
                   { value: "timeline", label: "Timeline" },
                   { value: "journal", label: "Journal" },
+                  { value: "code", label: "Code" },
                 ]}
               />
             </div>
@@ -149,6 +151,9 @@ export function ProjectDetailView({ id }: { id: string }) {
             </TabPanel>
             <TabPanel value="journal">
               <EngineeringJournal project={project} />
+            </TabPanel>
+            <TabPanel value="code">
+              <ProjectCode projectId={project.id} />
             </TabPanel>
           </Tabs>
         </CardBody>

@@ -167,6 +167,9 @@ for (const scheme of ["light", "dark"] as const) {
     await page.getByRole("tab", { name: "Timeline" }).click();
     await expect(page.getByRole("button", { name: /Login loops/ })).toBeVisible();
     await audit(page, `${scheme} /projects/[id] timeline`);
+    await page.getByRole("tab", { name: "Code" }).click();
+    await expect(page.getByText("GitHub isn't connected")).toBeVisible();
+    await audit(page, `${scheme} /projects/[id] code`);
     await page.goto("/projects");
     await audit(page, `${scheme} /projects`);
     await page.goto("/dashboard");

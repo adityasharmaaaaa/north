@@ -46,3 +46,64 @@ export function useIntegrationMutations() {
     }),
   };
 }
+
+export type GitHubRepo = S["GitHubRepoOut"];
+export type GitHubItem = S["GitHubItemOut"];
+
+export function useGitHubRepos(enabled: boolean) {
+  return useQuery({
+    queryKey: ["integrations", "github", "repos"],
+    queryFn: () => unwrap(api.GET("/api/v1/integrations/github/repos")),
+    enabled,
+  });
+}
+
+export function useGitHubActivity(projectId: string | null, enabled = true) {
+  return useQuery({
+    queryKey: ["integrations", "github", "activity", projectId],
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/v1/integrations/github/activity", {
+          params: { query: { project_id: projectId ?? undefined, weeks: 12 } },
+        }),
+      ),
+    enabled,
+  });
+}
+
+export function useGitHubMutations() {
+  const qc = useQueryClient();
+  const done = () =>
+    Promise.all(["integrations", "tasks", "projects"].map((k) => qc.invalidateQueries({ queryKey: [k] })));
+  return {
+    connect: useMutation({
+      mutationFn: (token: string) => unwrap(api.POST("/api/v1/integrations/github", { body: { token } })),
+      onSuccess: done,
+    }),
+    link: useMutation({
+      mutationFn: (body: S["GitHubLinkIn"]) => unwrap(api.POST("/api/v1/integrations/github/repos", { body })),
+      onSuccess: done,
+    }),
+    relink: useMutation({
+      mutationFn: ({ id, project_id }: { id: string; project_id: string | null }) =>
+        unwrap(
+          api.PATCH("/api/v1/integrations/github/repos/{link_id}", {
+            params: { path: { link_id: id } },
+            body: { project_id },
+          }),
+        ),
+      onSuccess: done,
+    }),
+    unlink: useMutation({
+      mutationFn: (id: string) =>
+        unwrap(api.DELETE("/api/v1/integrations/github/repos/{link_id}", { params: { path: { link_id: id } } })),
+      onSuccess: done,
+    }),
+    sync: useMutation({ mutationFn: () => unwrap(api.POST("/api/v1/integrations/github/sync")), onSuccess: done }),
+    makeTask: useMutation({
+      mutationFn: (itemId: string) =>
+        unwrap(api.POST("/api/v1/integrations/github/items/{item_id}/task", { params: { path: { item_id: itemId } } })),
+      onSuccess: done,
+    }),
+  };
+}

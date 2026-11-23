@@ -2,7 +2,7 @@
 
 import { CalendarSync, RefreshCw, Unplug } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +14,7 @@ import { errorMessage } from "@/lib/api/client";
 import { fmtRelative } from "@/lib/time";
 
 import { useGoogleSettings, useIntegrationMutations, useIntegrations, type IntegrationInfo } from "./api";
+import { GitHubSettings } from "./github-settings";
 
 const CALLBACK_ERRORS: Record<string, string> = {
   access_denied: "Google access wasn't granted.",
@@ -22,8 +23,8 @@ const CALLBACK_ERRORS: Record<string, string> = {
   cancelled: "Connecting was cancelled.",
 };
 
-/** Settings › Integrations: Google Calendar (two-way) and, later, GitHub. */
-export function IntegrationsSettings({ children }: { children?: React.ReactNode }) {
+/** Settings › Integrations: Google Calendar (two-way) and GitHub (read-only). */
+export function IntegrationsSettings({ children }: { children?: ReactNode }) {
   const list = useIntegrations();
   const params = useSearchParams();
 
@@ -36,6 +37,7 @@ export function IntegrationsSettings({ children }: { children?: React.ReactNode 
   }, [params]);
 
   const google = list.data?.find((i) => i.provider === "google");
+  const github = list.data?.find((i) => i.provider === "github");
   return (
     <Card id="integrations">
       <CardHeader
@@ -45,6 +47,7 @@ export function IntegrationsSettings({ children }: { children?: React.ReactNode 
       <CardBody className="space-y-6">
         {list.error ? <ErrorNote message={errorMessage(list.error)} /> : null}
         {!list.data ? <Skeleton className="h-24" /> : google ? <GoogleCalendar info={google} /> : null}
+        {github ? <GitHubSettings info={github} /> : null}
         {children}
       </CardBody>
     </Card>
