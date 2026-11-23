@@ -43,6 +43,7 @@ for (const scheme of ["light", "dark"] as const) {
       "/calendar",
       "/planner",
       "/focus",
+      "/analytics",
       "/settings",
     ]) {
       await page.goto(path);

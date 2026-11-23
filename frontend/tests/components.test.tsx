@@ -87,7 +87,7 @@ describe("design system primitives", () => {
 describe("shell", () => {
   it("lists every section as a live link", () => {
     render(<SidebarNav />);
-    expect(NAV).toHaveLength(16);
+    expect(NAV).toHaveLength(17);
     expect(screen.getByRole("link", { name: "Habits" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Knowledge Hub" })).toHaveAttribute("href", "/notes");
     expect(screen.getByRole("link", { name: "Journal" })).toHaveAttribute("href", "/journal");

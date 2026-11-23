@@ -3,6 +3,7 @@ import {
   Bot,
   CalendarDays,
   ChartColumn,
+  ChartLine,
   Dumbbell,
   FolderKanban,
   GraduationCap,
@@ -44,5 +45,6 @@ export const NAV: NavItem[] = [
   { label: "Finance", href: "/finance", icon: Wallet },
   { label: "AI Assistant", href: "/assistant", icon: Bot },
   { label: "Reviews", href: "/reviews", icon: ChartColumn },
+  { label: "Analytics", href: "/analytics", icon: ChartLine },
   { label: "Settings", href: "/settings", icon: Settings },
 ];
