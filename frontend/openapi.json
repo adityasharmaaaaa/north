@@ -1660,6 +1660,19 @@
         "title": "ConfidenceBucket",
         "type": "object"
       },
+      "ConnectOut": {
+        "properties": {
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "ConnectOut",
+        "type": "object"
+      },
       "ConversationCreate": {
         "additionalProperties": false,
         "properties": {
@@ -3609,7 +3622,8 @@
         "enum": [
           "user",
           "goalpilot",
-          "import"
+          "import",
+          "google"
         ],
         "title": "EventSource",
         "type": "string"
@@ -4245,6 +4259,22 @@
             ],
             "title": "Start Date"
           },
+          "sync_pending": {
+            "default": false,
+            "title": "Sync Pending",
+            "type": "boolean"
+          },
+          "synced_with": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Synced With"
+          },
           "task_id": {
             "anyOf": [
               {
@@ -4307,6 +4337,8 @@
           "color",
           "area_id",
           "location",
+          "synced_with",
+          "sync_pending",
           "session_id",
           "session_status",
           "needs_review",
@@ -6426,6 +6458,137 @@
         "title": "GoalTime",
         "type": "object"
       },
+      "GoogleCalendarOut": {
+        "properties": {
+          "color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Color"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "primary": {
+            "title": "Primary",
+            "type": "boolean"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "synced": {
+            "title": "Synced",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "summary",
+          "primary",
+          "synced"
+        ],
+        "title": "GoogleCalendarOut",
+        "type": "object"
+      },
+      "GoogleSettingsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "default_calendar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Calendar"
+          },
+          "push_new": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Push New"
+          },
+          "synced": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Synced"
+          },
+          "work_blocks": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Blocks"
+          }
+        },
+        "title": "GoogleSettingsIn",
+        "type": "object"
+      },
+      "GoogleSettingsOut": {
+        "properties": {
+          "calendars": {
+            "items": {
+              "$ref": "#/components/schemas/GoogleCalendarOut"
+            },
+            "title": "Calendars",
+            "type": "array"
+          },
+          "default_calendar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Calendar"
+          },
+          "push_new": {
+            "title": "Push New",
+            "type": "boolean"
+          },
+          "work_blocks": {
+            "title": "Work Blocks",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "calendars",
+          "default_calendar",
+          "push_new",
+          "work_blocks"
+        ],
+        "title": "GoogleSettingsOut",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -6992,6 +7155,81 @@
         ],
         "title": "HeatCell",
         "type": "object"
+      },
+      "IntegrationOut": {
+        "properties": {
+          "account": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account"
+          },
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "connected": {
+            "title": "Connected",
+            "type": "boolean"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "last_sync_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Sync At"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/Provider"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntegrationStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "provider",
+          "available",
+          "connected"
+        ],
+        "title": "IntegrationOut",
+        "type": "object"
+      },
+      "IntegrationStatus": {
+        "enum": [
+          "ok",
+          "error",
+          "revoked"
+        ],
+        "title": "IntegrationStatus",
+        "type": "string"
       },
       "ItemAction": {
         "enum": [
@@ -11328,6 +11566,14 @@
         "title": "ProposalSummary",
         "type": "object"
       },
+      "Provider": {
+        "enum": [
+          "google",
+          "github"
+        ],
+        "title": "Provider",
+        "type": "string"
+      },
       "PurchaseIn": {
         "properties": {
           "account_id": {
@@ -15101,6 +15347,51 @@
           "goal_id"
         ],
         "title": "Suggestion",
+        "type": "object"
+      },
+      "SyncOut": {
+        "properties": {
+          "conflicts": {
+            "title": "Conflicts",
+            "type": "integer"
+          },
+          "deleted": {
+            "title": "Deleted",
+            "type": "integer"
+          },
+          "errors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "pulled": {
+            "title": "Pulled",
+            "type": "integer"
+          },
+          "pushed": {
+            "title": "Pushed",
+            "type": "integer"
+          },
+          "skipped": {
+            "title": "Skipped",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/IntegrationStatus"
+          }
+        },
+        "required": [
+          "status",
+          "pushed",
+          "pulled",
+          "deleted",
+          "conflicts",
+          "skipped",
+          "errors"
+        ],
+        "title": "SyncOut",
         "type": "object"
       },
       "TagIn": {
@@ -25556,6 +25847,168 @@
         "summary": "List Reviews",
         "tags": [
           "insights"
+        ]
+      }
+    },
+    "/api/v1/integrations": {
+      "get": {
+        "operationId": "list_integrations_api_v1_integrations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/IntegrationOut"
+                  },
+                  "title": "Response List Integrations Api V1 Integrations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Integrations",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/google/connect": {
+      "post": {
+        "description": "Where to send the browser to grant calendar access.",
+        "operationId": "google_connect_api_v1_integrations_google_connect_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Google Connect",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/google/settings": {
+      "get": {
+        "operationId": "google_settings_api_v1_integrations_google_settings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Google Settings",
+        "tags": [
+          "integrations"
+        ]
+      },
+      "patch": {
+        "operationId": "update_google_settings_api_v1_integrations_google_settings_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleSettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Google Settings",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/google/sync": {
+      "post": {
+        "operationId": "google_sync_api_v1_integrations_google_sync_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Google Sync",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/{provider}": {
+      "delete": {
+        "operationId": "disconnect_api_v1_integrations__provider__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "provider",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Provider"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Disconnect",
+        "tags": [
+          "integrations"
         ]
       }
     },

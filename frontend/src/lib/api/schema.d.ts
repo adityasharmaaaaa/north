@@ -1778,6 +1778,95 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/integrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Integrations */
+        get: operations["list_integrations_api_v1_integrations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/google/connect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Google Connect
+         * @description Where to send the browser to grant calendar access.
+         */
+        post: operations["google_connect_api_v1_integrations_google_connect_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/google/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Google Settings */
+        get: operations["google_settings_api_v1_integrations_google_settings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Google Settings */
+        patch: operations["update_google_settings_api_v1_integrations_google_settings_patch"];
+        trace?: never;
+    };
+    "/api/v1/integrations/google/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Google Sync */
+        post: operations["google_sync_api_v1_integrations_google_sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integrations/{provider}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Disconnect */
+        delete: operations["disconnect_api_v1_integrations__provider__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/journal": {
         parameters: {
             query?: never;
@@ -3505,6 +3594,11 @@ export interface components {
             /** Topics */
             topics: number;
         };
+        /** ConnectOut */
+        ConnectOut: {
+            /** Url */
+            url: string;
+        };
         /** ConversationCreate */
         ConversationCreate: {
             /** Title */
@@ -4105,7 +4199,7 @@ export interface components {
          * EventSource
          * @enum {string}
          */
-        EventSource: "user" | "goalpilot" | "import";
+        EventSource: "user" | "goalpilot" | "import" | "google";
         /** ExerciseCreate */
         ExerciseCreate: {
             /** @default strength */
@@ -4292,6 +4386,13 @@ export interface components {
             start_at: string | null;
             /** Start Date */
             start_date: string | null;
+            /**
+             * Sync Pending
+             * @default false
+             */
+            sync_pending: boolean;
+            /** Synced With */
+            synced_with: string | null;
             /** Task Id */
             task_id: string | null;
             task_status: components["schemas"]["TaskStatus"] | null;
@@ -4981,6 +5082,41 @@ export interface components {
             /** Planned Minutes */
             planned_minutes: number;
         };
+        /** GoogleCalendarOut */
+        GoogleCalendarOut: {
+            /** Color */
+            color?: string | null;
+            /** Id */
+            id: string;
+            /** Primary */
+            primary: boolean;
+            /** Summary */
+            summary: string;
+            /** Synced */
+            synced: boolean;
+        };
+        /** GoogleSettingsIn */
+        GoogleSettingsIn: {
+            /** Default Calendar */
+            default_calendar?: string | null;
+            /** Push New */
+            push_new?: boolean | null;
+            /** Synced */
+            synced?: string[] | null;
+            /** Work Blocks */
+            work_blocks?: boolean | null;
+        };
+        /** GoogleSettingsOut */
+        GoogleSettingsOut: {
+            /** Calendars */
+            calendars: components["schemas"]["GoogleCalendarOut"][];
+            /** Default Calendar */
+            default_calendar: string | null;
+            /** Push New */
+            push_new: boolean;
+            /** Work Blocks */
+            work_blocks: boolean;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -5162,6 +5298,26 @@ export interface components {
             /** Weekday */
             weekday: number;
         };
+        /** IntegrationOut */
+        IntegrationOut: {
+            /** Account */
+            account?: string | null;
+            /** Available */
+            available: boolean;
+            /** Connected */
+            connected: boolean;
+            /** Last Error */
+            last_error?: string | null;
+            /** Last Sync At */
+            last_sync_at?: string | null;
+            provider: components["schemas"]["Provider"];
+            status?: components["schemas"]["IntegrationStatus"] | null;
+        };
+        /**
+         * IntegrationStatus
+         * @enum {string}
+         */
+        IntegrationStatus: "ok" | "error" | "revoked";
         /**
          * ItemAction
          * @enum {string}
@@ -6695,6 +6851,11 @@ export interface components {
             /** Total Minutes */
             total_minutes: number;
         };
+        /**
+         * Provider
+         * @enum {string}
+         */
+        Provider: "google" | "github";
         /** PurchaseIn */
         PurchaseIn: {
             /** Account Id */
@@ -7908,6 +8069,22 @@ export interface components {
             goal_id: string | null;
             /** Text */
             text: string;
+        };
+        /** SyncOut */
+        SyncOut: {
+            /** Conflicts */
+            conflicts: number;
+            /** Deleted */
+            deleted: number;
+            /** Errors */
+            errors: string[];
+            /** Pulled */
+            pulled: number;
+            /** Pushed */
+            pushed: number;
+            /** Skipped */
+            skipped: number;
+            status: components["schemas"]["IntegrationStatus"];
         };
         /** TagIn */
         TagIn: {
@@ -13724,6 +13901,148 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ReviewListItem"][];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_integrations_api_v1_integrations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationOut"][];
+                };
+            };
+        };
+    };
+    google_connect_api_v1_integrations_google_connect_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectOut"];
+                };
+            };
+        };
+    };
+    google_settings_api_v1_integrations_google_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoogleSettingsOut"];
+                };
+            };
+        };
+    };
+    update_google_settings_api_v1_integrations_google_settings_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoogleSettingsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoogleSettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    google_sync_api_v1_integrations_google_sync_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncOut"];
+                };
+            };
+        };
+    };
+    disconnect_api_v1_integrations__provider__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider: components["schemas"]["Provider"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
