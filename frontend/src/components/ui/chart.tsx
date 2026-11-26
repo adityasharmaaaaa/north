@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -67,14 +67,27 @@ export function StackedBars({
   const top = Math.max(max ?? 0, ...columns.map((c) => c.segments.reduce((s, x) => s + x.value, 0)), 1);
   return (
     <div>
-      <div className="flex items-end gap-1 border-b border-border" style={{ height }}>
+      <div className="relative flex items-end gap-1.5 border-b border-border" style={{ height }}>
+        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between" aria-hidden>
+          <span className="border-t border-dashed border-border/50" />
+          <span className="border-t border-dashed border-border/50" />
+          <span className="border-t border-dashed border-border/50" />
+          <span />
+        </div>
         {columns.map((c) => (
-          <div key={c.key} className="flex h-full min-w-0 flex-1 flex-col-reverse" title={c.title}>
+          <div
+            key={c.key}
+            className="group relative z-10 flex h-full min-w-0 flex-1 flex-col-reverse rounded-t-sm transition-colors hover:bg-surface-2/40"
+            title={c.title}
+          >
             {c.segments.map((s) =>
               s.value > 0 ? (
                 <div
                   key={s.key}
-                  className={cn("w-full last:rounded-t-sm", s.className)}
+                  className={cn(
+                    "w-full transition-all duration-200 first:rounded-b-[1px] last:rounded-t-sm group-hover:brightness-110",
+                    s.className,
+                  )}
                   style={{ height: `${(s.value / top) * 100}%` }}
                   title={s.title}
                 />
@@ -83,7 +96,7 @@ export function StackedBars({
           </div>
         ))}
       </div>
-      <div className="mt-1 flex gap-1">
+      <div className="mt-1.5 flex gap-1.5">
         {columns.map((c, i) => (
           <span key={c.key} className="min-w-0 flex-1 truncate text-center text-[10px] text-muted tabular-nums">
             {(columns.length - 1 - i) % labelEvery === 0 ? c.label : ""}
@@ -104,13 +117,16 @@ export function HBars({
 }) {
   const top = Math.max(...rows.map((r) => r.value), 1);
   return (
-    <ul className={cn("space-y-2", className)}>
+    <ul className={cn("space-y-2.5", className)}>
       {rows.map((r) => (
-        <li key={r.key} className="grid grid-cols-[minmax(0,10rem)_1fr_auto] items-center gap-3 text-sm">
+        <li
+          key={r.key}
+          className="grid grid-cols-[minmax(0,10rem)_1fr_auto] items-center gap-3 rounded-md px-1 py-0.5 text-sm transition-colors hover:bg-surface-2/50"
+        >
           <span className="truncate">{r.label}</span>
-          <span className="h-2 rounded-full bg-surface-2">
+          <span className="h-2 overflow-hidden rounded-full bg-surface-2">
             <span
-              className={cn("block h-full rounded-full", r.barClassName ?? "bg-accent")}
+              className={cn("block h-full rounded-full transition-[width] duration-300", r.barClassName ?? "bg-accent")}
               style={{ width: `${(r.value / top) * 100}%` }}
             />
           </span>
@@ -124,9 +140,9 @@ export function HBars({
 /** A single headline number with a caption, for the top of an insights page. */
 export function Metric({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-lg border border-border bg-surface p-4 shadow-xs">
-      <p className="text-xs text-muted">{label}</p>
-      <p className="mt-1.5 text-2xl font-semibold tabular-nums">{value}</p>
+    <div className="rounded-lg border border-border/90 bg-surface p-4 shadow-[var(--shadow-card)] dark:ring-1 dark:ring-inset dark:ring-white/[0.04]">
+      <p className="text-xs font-medium text-muted">{label}</p>
+      <p className="mt-1.5 font-display text-2xl font-medium tracking-tight tabular-nums">{value}</p>
       {hint ? <p className="mt-0.5 text-xs text-muted">{hint}</p> : null}
     </div>
   );
@@ -155,20 +171,29 @@ export function PairedBars({
   const top = max ?? Math.max(...columns.flatMap((c) => c.values.map((v) => v.value)), 1);
   return (
     <div>
-      <div className="flex items-end gap-1.5 border-b border-border" style={{ height }}>
+      <div className="relative flex items-end gap-1.5 border-b border-border" style={{ height }}>
+        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between" aria-hidden>
+          <span className="border-t border-dashed border-border/50" />
+          <span className="border-t border-dashed border-border/50" />
+          <span className="border-t border-dashed border-border/50" />
+          <span />
+        </div>
         {columns.map((c) => (
-          <div key={c.key} className="flex h-full min-w-0 flex-1 items-end justify-center gap-px">
+          <div key={c.key} className="group relative z-10 flex h-full min-w-0 flex-1 items-end justify-center gap-0.5">
             {c.values.map((v, i) => (
               <div
                 key={i}
-                className={cn("w-1/2 max-w-3 rounded-t-sm", v.className)}
+                className={cn(
+                  "w-1/2 max-w-3 rounded-t-sm transition-all duration-200 group-hover:brightness-110",
+                  v.className,
+                )}
                 style={{ height: `${(v.value / top) * 100}%` }}
               />
             ))}
           </div>
         ))}
       </div>
-      <div className="mt-1 flex gap-1.5">
+      <div className="mt-1.5 flex gap-1.5">
         {columns.map((c, i) => (
           <span key={c.key} className="min-w-0 flex-1 truncate text-center text-[10px] text-muted tabular-nums">
             {(columns.length - 1 - i) % labelEvery === 0 ? c.label : ""}
@@ -201,14 +226,18 @@ export function Segmented<T extends string | number>({
   label: string;
 }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex rounded-md border border-border bg-surface p-0.5">
+    <div
+      role="group"
+      aria-label={label}
+      className="inline-flex rounded-lg border border-border/80 bg-surface-2/70 p-0.5"
+    >
       {options.map((o) => (
         <button
           key={o.value}
           type="button"
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
-          className="rounded px-2.5 py-1 text-xs text-muted transition-colors aria-pressed:bg-surface-2 aria-pressed:text-text aria-pressed:shadow-xs"
+          className="cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium text-muted transition-all duration-150 hover:text-text aria-pressed:bg-surface aria-pressed:text-text aria-pressed:shadow-xs"
         >
           {o.label}
         </button>
@@ -249,6 +278,7 @@ export function LineChart({
   /** Smaller is better (pace): draw it higher. */
   invert?: boolean;
 }) {
+  const gradId = useId();
   const all = series.flatMap((s) => s.points);
   if (!all.length) return null;
   const xs = all.map((p) => p.x);
@@ -261,6 +291,7 @@ export function LineChart({
     const t = (y - y0) / (y1 - y0);
     return (invert ? t : 1 - t) * 100;
   };
+  const primary = series.find((s) => !s.dashed && s.points.length > 1);
   return (
     <div>
       <div className="flex gap-2">
@@ -274,6 +305,31 @@ export function LineChart({
           className="w-full overflow-visible border-b border-l border-border"
           style={{ height }}
         >
+          <defs>
+            <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.16" />
+              <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          {[25, 50, 75].map((y) => (
+            <line
+              key={y}
+              x1={0}
+              x2={100}
+              y1={y}
+              y2={y}
+              stroke="var(--border)"
+              strokeOpacity={0.55}
+              strokeDasharray="2 3"
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
+          {primary ? (
+            <polygon
+              fill={`url(#${gradId})`}
+              points={`${px(primary.points[0]!.x)},100 ${primary.points.map((p) => `${px(p.x)},${py(p.y)}`).join(" ")} ${px(primary.points.at(-1)!.x)},100`}
+            />
+          ) : null}
           {series.map((s) =>
             s.points.length === 1 ? (
               <line
@@ -293,6 +349,7 @@ export function LineChart({
                 fill="none"
                 className={s.className}
                 strokeWidth={2}
+                strokeLinecap="round"
                 strokeLinejoin="round"
                 strokeDasharray={s.dashed ? "4 3" : undefined}
                 vectorEffect="non-scaling-stroke"
@@ -302,7 +359,7 @@ export function LineChart({
           )}
         </svg>
       </div>
-      <div className="mt-1 ml-16 flex justify-between text-[10px] text-muted">
+      <div className="mt-1.5 ml-16 flex justify-between text-[10px] text-muted">
         <span>{xLabels[0]}</span>
         <span>{xLabels[1]}</span>
       </div>

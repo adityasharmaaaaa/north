@@ -25,10 +25,13 @@ export function ProgressBar({
       aria-valuenow={Math.round(pct)}
       className={cn("relative h-1.5 w-full overflow-hidden rounded-full bg-surface-2", className)}
     >
-      <div className={cn("h-full rounded-full transition-[width] duration-500", color)} style={{ width: `${pct}%` }} />
+      <div
+        className={cn("h-full rounded-full transition-[width] duration-500 ease-out", color)}
+        style={{ width: `${pct}%` }}
+      />
       {marker != null ? (
         <div
-          className="absolute top-0 h-full w-0.5 bg-text/50"
+          className="absolute top-0 h-full w-0.5 rounded-full bg-text/60"
           style={{ left: `${Math.min(1, marker) * 100}%` }}
           aria-hidden
         />

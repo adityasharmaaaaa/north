@@ -14,7 +14,7 @@ export function MenuContent({ children, align = "end" }: { children: ReactNode; 
       <M.Content
         align={align}
         sideOffset={6}
-        className="z-50 min-w-44 rounded-md border border-border bg-surface p-1 text-sm shadow-lg focus:outline-none"
+        className="animate-north-popover z-50 min-w-44 rounded-lg border border-border bg-surface/95 p-1 text-sm shadow-[var(--shadow-elevated)] backdrop-blur-md focus:outline-none dark:ring-1 dark:ring-inset dark:ring-white/[0.06]"
       >
         {children}
       </M.Content>
@@ -37,7 +37,7 @@ export function MenuItem({
     <M.Item
       onSelect={onSelect}
       className={cn(
-        "flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 outline-none select-none data-[highlighted]:bg-surface-2",
+        "flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 transition-colors outline-none select-none data-[highlighted]:bg-surface-2",
         danger && "text-danger",
       )}
     >
@@ -48,9 +48,9 @@ export function MenuItem({
 }
 
 export function MenuLabel({ children }: { children: ReactNode }) {
-  return <M.Label className="px-2 py-1.5 text-xs text-muted">{children}</M.Label>;
+  return <M.Label className="px-2.5 py-1.5 text-xs text-muted">{children}</M.Label>;
 }
 
 export function MenuSeparator() {
-  return <M.Separator className="my-1 h-px bg-border" />;
+  return <M.Separator className="my-1 h-px bg-border/80" />;
 }

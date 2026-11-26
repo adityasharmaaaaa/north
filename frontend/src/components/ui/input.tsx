@@ -9,7 +9,7 @@ import {
 import { cn } from "@/lib/utils";
 
 const field =
-  "w-full rounded-md border border-border bg-surface px-3 text-sm text-text placeholder:text-muted/70 transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-ring/30 disabled:opacity-60 aria-[invalid=true]:border-danger";
+  "w-full rounded-md border border-border bg-surface px-3 text-sm text-text shadow-2xs placeholder:text-muted/65 transition-all duration-150 focus:border-accent focus:outline-none focus:ring-2 focus:ring-ring/25 disabled:opacity-60 aria-[invalid=true]:border-danger";
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input(
   { className, ...props },

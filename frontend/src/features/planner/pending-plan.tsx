@@ -16,9 +16,11 @@ export function PendingPlanBanner({ plan }: { plan: PendingPlan }) {
   return (
     <Link
       href="/planner"
-      className="flex items-center gap-3 rounded-lg border border-accent/30 bg-accent-soft px-4 py-3 text-sm transition-colors hover:border-accent/60"
+      className="group flex items-center gap-3.5 rounded-lg border border-accent/35 bg-accent-soft/85 px-4 py-3 text-sm shadow-xs transition-all duration-150 hover:border-accent/65 hover:bg-accent-soft"
     >
-      <CalendarClock className="size-5 shrink-0 text-accent" aria-hidden />
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-surface text-accent shadow-2xs ring-1 ring-accent/20">
+        <CalendarClock className="size-4.5" aria-hidden />
+      </span>
       <span className="min-w-0 flex-1">
         <span className="block font-medium text-text">
           {plan.automatic ? "Your plan needs attention" : "A plan is waiting for review"}
@@ -27,7 +29,7 @@ export function PendingPlanBanner({ plan }: { plan: PendingPlan }) {
           {plan.title} · {changes} · {plan.automatic ? "prepared" : "made"} {fmtRelative(plan.created_at)}
         </span>
       </span>
-      <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-accent">
+      <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-surface px-2.5 py-1 text-xs font-medium text-accent shadow-2xs transition-transform group-hover:translate-x-0.5">
         Review
         <ChevronRight className="size-3.5" aria-hidden />
       </span>

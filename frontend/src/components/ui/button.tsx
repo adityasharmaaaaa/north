@@ -3,10 +3,11 @@ import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
 const variants = {
-  primary: "bg-accent text-accent-fg hover:opacity-90 shadow-sm",
-  secondary: "bg-surface border border-border text-text hover:bg-surface-2",
-  ghost: "text-muted hover:text-text hover:bg-surface-2",
-  danger: "bg-danger text-white hover:opacity-90",
+  primary:
+    "bg-accent text-accent-fg shadow-xs ring-1 ring-inset ring-white/10 hover:brightness-105 active:brightness-95",
+  secondary: "bg-surface border border-border text-text shadow-2xs hover:bg-surface-2/80 hover:border-border",
+  ghost: "text-muted hover:text-text hover:bg-surface-2/80",
+  danger: "bg-danger text-white shadow-xs hover:brightness-105",
 } as const;
 
 const sizes = {
@@ -32,7 +33,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        "inline-flex shrink-0 items-center rounded-md font-medium transition-colors disabled:pointer-events-none disabled:opacity-50",
+        "inline-flex shrink-0 cursor-pointer items-center rounded-md font-medium transition-all duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
         variants[variant],
         sizes[size],
         className,

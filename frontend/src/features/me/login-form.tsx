@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
 
+import { NorthMark } from "@/components/shell/sidebar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ErrorNote } from "@/components/ui/feedback";
@@ -49,16 +50,17 @@ function Form() {
   }
 
   return (
-    <Card className="w-full max-w-sm p-8 shadow-lg shadow-black/5">
+    <Card className="w-full max-w-sm p-8 shadow-[var(--shadow-elevated)]">
       <div className="mb-6">
-        <div className="mb-5 flex size-10 items-center justify-center rounded-full border border-accent/40 font-display text-lg text-accent">
-          C
+        <div className="mb-5 flex items-center gap-2.5">
+          <NorthMark className="size-9" />
+          <span className="font-display text-lg font-medium tracking-tight text-text">North</span>
         </div>
         <h1 className="font-display text-2xl font-medium tracking-tight">
-          {mode === "login" ? "Sign in to Command Center" : "Create your account"}
+          {mode === "login" ? "Welcome back" : "Create your account"}
         </h1>
         <p className="mt-1 text-sm text-muted">
-          {mode === "login" ? "Your goals, tasks and calendar in one place." : "First-time setup for this deployment."}
+          {mode === "login" ? "Your goals, schedule, and focus in one place." : "First-time setup for this deployment."}
         </p>
       </div>
       <form onSubmit={submit} className="flex flex-col gap-4">
@@ -81,13 +83,13 @@ function Form() {
           />
         </Field>
         {error ? <ErrorNote message={error} /> : null}
-        <Button type="submit" loading={busy} className="w-full justify-center">
+        <Button type="submit" loading={busy} className="mt-1 w-full justify-center">
           {mode === "login" ? "Sign in" : "Create account"}
         </Button>
       </form>
       <button
         type="button"
-        className="mt-4 w-full text-center text-xs text-muted hover:text-text"
+        className="mt-5 w-full cursor-pointer text-center text-xs text-muted transition-colors hover:text-text"
         onClick={() => {
           setMode(mode === "login" ? "register" : "login");
           setError(null);

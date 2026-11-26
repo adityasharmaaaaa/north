@@ -55,15 +55,17 @@ export function BriefingCard() {
 
   const f = data.facts;
   return (
-    <Card className="p-4 sm:p-5">
-      <div className="flex flex-wrap items-start justify-between gap-2">
+    <Card className="relative overflow-hidden border-accent/25 bg-gradient-to-br from-surface via-surface to-accent-soft/35 p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-medium text-muted">
-          <Sparkles className="size-4 text-accent" aria-hidden />
-          <h2>Today&apos;s briefing</h2>
+          <span className="flex size-6 items-center justify-center rounded-md bg-accent-soft text-accent">
+            <Sparkles className="size-3.5" aria-hidden />
+          </span>
+          <h2 className="font-semibold text-text">Today&apos;s briefing</h2>
           {data.narrative ? <span>· written {fmtRelative(data.narrative.generated_at)}</span> : null}
         </div>
         <div className="flex items-center gap-1">
-          <Link href="/reviews" className="px-2 text-xs text-accent hover:underline">
+          <Link href="/reviews" className="px-2 text-xs font-medium text-accent hover:underline">
             Weekly review
           </Link>
           {data.ai_available && data.narrative ? (
@@ -80,7 +82,7 @@ export function BriefingCard() {
         </div>
       </div>
 
-      <div className="mt-3 grid gap-5 lg:grid-cols-[3fr_2fr]">
+      <div className="mt-4 grid gap-6 lg:grid-cols-[3fr_2fr]">
         <div className="min-w-0">
           {data.narrative ? (
             <NarrativeView narrative={data.narrative} today={f.date} />
@@ -99,7 +101,7 @@ export function BriefingCard() {
               </Button>
             </div>
           ) : (
-            <p className="text-sm text-muted">
+            <p className="text-sm leading-relaxed text-muted">
               {f.priorities.length
                 ? "Here is what deserves your attention first."
                 : "Nothing pressing today. Plan some focused work, or rest."}
@@ -108,18 +110,23 @@ export function BriefingCard() {
               )}
             </p>
           )}
-          <p className="mt-3 text-xs text-muted">{dayLine(f)}</p>
+          <p className="mt-3.5 inline-flex rounded-md bg-surface-2/80 px-2.5 py-1 text-xs text-muted">{dayLine(f)}</p>
         </div>
 
-        <div className="min-w-0">
-          <h3 className="mb-1.5 text-xs font-medium text-muted">Top priorities</h3>
+        <div className="min-w-0 rounded-lg border border-border/70 bg-bg/55 p-3.5">
+          <h3 className="mb-2.5 text-[11px] font-semibold tracking-wider text-muted uppercase">Top priorities</h3>
           {f.priorities.length ? (
-            <ol className="space-y-1.5">
+            <ol className="space-y-2">
               {f.priorities.map((p, i) => (
-                <li key={p.id} className="flex items-start gap-2 text-sm">
-                  <span className="w-4 shrink-0 text-right text-xs text-muted tabular-nums">{i + 1}.</span>
+                <li
+                  key={p.id}
+                  className="flex items-start gap-2.5 rounded-md bg-surface/80 px-2.5 py-2 text-sm ring-1 ring-border/50"
+                >
+                  <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-surface-2 font-mono text-[11px] font-medium text-muted tabular-nums">
+                    {i + 1}
+                  </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate">{p.title}</span>
+                    <span className="block truncate font-medium text-text">{p.title}</span>
                     {p.goal ? <span className="block truncate text-xs text-muted">{p.goal}</span> : null}
                   </span>
                   <Badge tone={REASON[p.reason].tone}>{REASON[p.reason].label}</Badge>

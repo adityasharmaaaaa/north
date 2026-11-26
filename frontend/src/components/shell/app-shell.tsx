@@ -17,7 +17,7 @@ import type { S } from "@/lib/api/client";
 
 import { CommandPalette, PaletteButton } from "./command-palette";
 import { QuickAddMenu, QuickAddProvider } from "./quick-add";
-import { Brand, SidebarNav } from "./sidebar";
+import { Brand, SidebarNav, SidebarShortcuts } from "./sidebar";
 import { ThemeToggle } from "./theme-toggle";
 
 export function AppShell({ user, children }: { user: S["UserOut"]; children: ReactNode }) {
@@ -29,20 +29,24 @@ export function AppShell({ user, children }: { user: S["UserOut"]; children: Rea
     <AssistantPanelProvider>
       <QuickAddProvider>
         <div className="flex min-h-dvh">
-          <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-6 border-r border-border bg-surface/60 px-3 py-4 backdrop-blur lg:flex">
+          <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-5 border-r border-border/80 bg-surface/75 px-3 py-4 backdrop-blur-md lg:flex">
             <Brand />
             <SidebarNav />
+            <SidebarShortcuts />
           </aside>
 
           <D.Root open={drawer} onOpenChange={setDrawer}>
             <D.Portal>
-              <D.Overlay className="fixed inset-0 z-40 bg-black/40 lg:hidden" />
-              <D.Content className="fixed inset-y-0 left-0 z-50 flex w-72 flex-col gap-6 border-r border-border bg-surface px-3 py-4 lg:hidden">
+              <D.Overlay className="animate-north-fade fixed inset-0 z-40 bg-black/45 backdrop-blur-xs lg:hidden" />
+              <D.Content className="fixed inset-y-0 left-0 z-50 flex w-72 flex-col gap-5 border-r border-border bg-surface px-3 py-4 shadow-[var(--shadow-elevated)] lg:hidden">
                 <D.Title className="sr-only">Navigation</D.Title>
                 <D.Description className="sr-only">Main sections</D.Description>
                 <div className="flex items-center justify-between">
                   <Brand />
-                  <D.Close className="rounded-md p-1.5 text-muted hover:bg-surface-2" aria-label="Close navigation">
+                  <D.Close
+                    className="rounded-md p-1.5 text-muted transition-colors hover:bg-surface-2 hover:text-text"
+                    aria-label="Close navigation"
+                  >
                     <X className="size-4" />
                   </D.Close>
                 </div>
@@ -52,7 +56,7 @@ export function AppShell({ user, children }: { user: S["UserOut"]; children: Rea
           </D.Root>
 
           <div className="flex min-w-0 flex-1 flex-col">
-            <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-bg/85 px-4 backdrop-blur lg:px-6">
+            <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border/80 bg-bg/80 px-4 backdrop-blur-md lg:px-6">
               <Button
                 variant="ghost"
                 size="icon"
@@ -73,7 +77,7 @@ export function AppShell({ user, children }: { user: S["UserOut"]; children: Rea
                 <Menu>
                   <MenuTrigger asChild>
                     <button
-                      className="flex size-8 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent"
+                      className="flex size-8 cursor-pointer items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent ring-1 ring-accent/25 ring-inset transition-all hover:ring-accent/50"
                       aria-label="Account menu"
                     >
                       {(user.display_name || user.email).slice(0, 1).toUpperCase()}
@@ -115,9 +119,9 @@ function LocalDate({ tz }: { tz: string }) {
   }, []);
   if (!now) return <span className="h-4 w-40" />;
   return (
-    <p className="text-sm text-muted">
+    <p className="text-[13px] text-muted">
       <span className="font-medium text-text">{format(new TZDate(now, tz), "EEEE, d MMMM")}</span>
-      <span className="hidden sm:inline">
+      <span className="hidden font-mono text-xs sm:inline">
         {" "}
         · {format(new TZDate(now, tz), "HH:mm")} · {tz}
       </span>

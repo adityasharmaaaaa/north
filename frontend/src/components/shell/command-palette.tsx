@@ -83,9 +83,9 @@ export function CommandPalette() {
   return (
     <D.Root open={open} onOpenChange={setOpen}>
       <D.Portal>
-        <D.Overlay className="fixed inset-0 z-40 bg-black/40" />
+        <D.Overlay className="animate-north-fade fixed inset-0 z-40 bg-black/45 backdrop-blur-xs" />
         <D.Content
-          className="fixed top-[12vh] left-1/2 z-50 w-[calc(100vw-2rem)] max-w-xl -translate-x-1/2 overflow-hidden rounded-lg border border-border bg-surface shadow-2xl focus:outline-none"
+          className="animate-north-palette fixed top-[12vh] left-1/2 z-50 w-[calc(100vw-2rem)] max-w-xl -translate-x-1/2 overflow-hidden rounded-xl border border-border bg-surface shadow-[var(--shadow-elevated)] focus:outline-none dark:ring-1 dark:ring-inset dark:ring-white/[0.06]"
           aria-describedby={undefined}
         >
           <D.Title className="sr-only">Command palette</D.Title>
@@ -198,8 +198,8 @@ function Palette({ onClose }: { onClose: () => void }) {
   let lastGroup: string | null = null;
   return (
     <div>
-      <div className="flex items-center gap-2 border-b border-border px-3">
-        <Search className="size-4 shrink-0 text-muted" aria-hidden />
+      <div className="flex items-center gap-2.5 border-b border-border/80 px-3.5">
+        <Search className="size-4 shrink-0 text-accent" aria-hidden />
         <input
           autoFocus
           role="combobox"
@@ -215,38 +215,44 @@ function Palette({ onClose }: { onClose: () => void }) {
             setActive(0);
           }}
           onKeyDown={onKey}
-          className="h-12 w-full bg-transparent text-sm outline-none placeholder:text-muted"
+          className="h-12 w-full bg-transparent text-sm outline-none placeholder:text-muted/70"
         />
-        <kbd className="hidden shrink-0 rounded border border-border px-1.5 text-[10px] text-muted sm:inline">Esc</kbd>
+        <kbd className="hidden shrink-0 rounded border border-border bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] text-muted sm:inline">
+          Esc
+        </kbd>
       </div>
-      <ul ref={listRef} id={listId} role="listbox" aria-label="Commands" className="max-h-[60vh] overflow-y-auto p-1">
+      <ul ref={listRef} id={listId} role="listbox" aria-label="Commands" className="max-h-[60vh] overflow-y-auto p-1.5">
         {commands.map((c, i) => {
           const header = c.group !== lastGroup ? c.group : null;
           lastGroup = c.group;
           const Icon = c.icon;
+          const selected = i === active;
           return (
             <li key={c.id} role="presentation">
               {header ? (
-                <div role="presentation" className="px-2 pt-2 pb-1 text-[11px] font-medium text-muted">
+                <div
+                  role="presentation"
+                  className="px-2.5 pt-2.5 pb-1 text-[10px] font-semibold tracking-wider text-muted/75 uppercase"
+                >
                   {header}
                 </div>
               ) : null}
               <div
                 id={`${listId}-${i}`}
                 role="option"
-                aria-selected={i === active}
+                aria-selected={selected}
                 data-index={i}
                 onMouseMove={() => setActive(i)}
                 onClick={() => run(c)}
                 className={cn(
-                  "flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm",
-                  i === active && "bg-surface-2",
+                  "flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors",
+                  selected && "bg-accent-soft/75 text-text",
                 )}
               >
-                <Icon className="size-4 shrink-0 text-muted" aria-hidden />
+                <Icon className={cn("size-4 shrink-0", selected ? "text-accent" : "text-muted")} aria-hidden />
                 <span className="min-w-0 truncate">{c.label}</span>
                 {c.hint ? <span className="ml-auto shrink-0 text-[11px] text-muted">{c.hint}</span> : null}
-                {i === active ? <CornerDownLeft className="size-3.5 shrink-0 text-muted" aria-hidden /> : null}
+                {selected ? <CornerDownLeft className="size-3.5 shrink-0 text-accent" aria-hidden /> : null}
               </div>
             </li>
           );
@@ -267,12 +273,15 @@ export function PaletteButton() {
     <button
       type="button"
       onClick={() => window.dispatchEvent(new Event("open-command-palette"))}
-      className="hidden h-8 items-center gap-2 rounded-md border border-border px-2.5 text-xs text-muted hover:bg-surface-2 hover:text-text md:flex"
+      className="hidden h-8 w-44 cursor-pointer items-center gap-2 rounded-md border border-border/80 bg-surface/80 px-2.5 text-xs text-muted shadow-2xs transition-colors hover:border-border hover:bg-surface hover:text-text md:flex lg:w-52"
       title="Search and commands (Ctrl/⌘ K)"
     >
-      <Search className="size-3.5" aria-hidden />
-      Search
-      <kbd aria-hidden className="rounded border border-border px-1 text-[10px]">
+      <Search className="size-3.5 shrink-0" aria-hidden />
+      <span>Search</span>
+      <kbd
+        aria-hidden
+        className="ml-auto rounded border border-border/80 bg-surface-2 px-1.5 py-px font-mono text-[10px]"
+      >
         ⌘K
       </kbd>
     </button>

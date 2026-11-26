@@ -23,7 +23,7 @@ export function TaskCheckbox({ task, onComplete }: { task: S["TaskOut"]; onCompl
   return (
     <input
       type="checkbox"
-      className="size-4 shrink-0 cursor-pointer accent-[var(--accent)]"
+      className="size-4 shrink-0 cursor-pointer rounded accent-[var(--accent)] transition-transform active:scale-90"
       checked={checked}
       disabled={pending}
       aria-label={checked ? `Reopen ${task.title}` : `Complete ${task.title}`}
@@ -45,7 +45,7 @@ export function TaskCheckbox({ task, onComplete }: { task: S["TaskOut"]; onCompl
 export function TaskMeta({ task, compact }: { task: S["TaskOut"]; compact?: boolean }) {
   const tz = useTimezone();
   return (
-    <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
+    <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted">
       {task.kind === "bug" ? (
         <Badge tone="danger">
           <Bug className="size-3" aria-hidden /> Bug
@@ -66,11 +66,11 @@ export function TaskMeta({ task, compact }: { task: S["TaskOut"]; compact?: bool
       {!compact && task.goal ? <span className="truncate">◎ {task.goal.title}</span> : null}
       {!compact && task.milestone_title ? <span className="truncate">› {task.milestone_title}</span> : null}
       {task.subtask_count ? (
-        <span>
+        <span className="tabular-nums">
           {task.subtasks_completed}/{task.subtask_count} subtasks
         </span>
       ) : null}
-      {task.estimated_minutes ? <span>{minutesLabel(task.estimated_minutes)}</span> : null}
+      {task.estimated_minutes ? <span className="tabular-nums">{minutesLabel(task.estimated_minutes)}</span> : null}
       {!compact && task.tags.map((t) => <Badge key={t.id}>{t.name}</Badge>)}
     </div>
   );
@@ -86,12 +86,17 @@ export function TaskRow({
   onComplete: OnComplete;
 }) {
   return (
-    <li className="group flex items-start gap-3 px-4 py-2.5 hover:bg-surface-2/60">
+    <li className="group flex items-start gap-3 px-4 py-2.5 transition-colors hover:bg-surface-2/65">
       <span className="pt-0.5">
         <TaskCheckbox task={task} onComplete={onComplete} />
       </span>
-      <button type="button" onClick={() => onOpen(task.id)} className="min-w-0 flex-1 text-left">
-        <span className={cn("block truncate text-sm", task.status === "completed" && "text-muted line-through")}>
+      <button type="button" onClick={() => onOpen(task.id)} className="min-w-0 flex-1 cursor-pointer text-left">
+        <span
+          className={cn(
+            "block truncate text-sm font-medium transition-colors group-hover:text-accent",
+            task.status === "completed" && "font-normal text-muted line-through group-hover:text-muted",
+          )}
+        >
           {task.title}
         </span>
         <TaskMeta task={task} />

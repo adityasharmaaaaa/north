@@ -33,11 +33,13 @@ export function GoalCard({ goal }: { goal: S["GoalOut"] }) {
   return (
     <Link
       href={`/goals/${goal.id}`}
-      className="block rounded-lg border border-border bg-surface p-4 shadow-xs transition-colors hover:border-accent/40"
+      className="group block rounded-lg border border-border/90 bg-surface p-4 shadow-[var(--shadow-card)] transition-all duration-150 hover:-translate-y-0.5 hover:border-accent/45 hover:shadow-md dark:ring-1 dark:ring-inset dark:ring-white/[0.04]"
     >
       <div className="mb-3 flex items-start justify-between gap-2">
-        <h3 className="text-sm leading-snug font-medium">{goal.title}</h3>
-        <span className="text-sm font-semibold tabular-nums">{percent(goal.progress)}</span>
+        <h3 className="text-sm leading-snug font-medium text-text transition-colors group-hover:text-accent">
+          {goal.title}
+        </h3>
+        <span className="font-mono text-xs font-semibold text-text tabular-nums">{percent(goal.progress)}</span>
       </div>
       <ProgressBar
         value={goal.progress}

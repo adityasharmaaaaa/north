@@ -225,9 +225,9 @@ export function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border/60 pb-4">
         <div>
-          <h1 className="font-display text-3xl font-medium tracking-tight">
+          <h1 className="font-display text-3xl font-medium tracking-tight sm:text-[2.1rem]">
             {greeting(hour)}
             {data.display_name ? `, ${data.display_name}` : ""}
           </h1>
@@ -265,10 +265,9 @@ export function Dashboard() {
         </div>
       ) : null}
 
-      {/* Masonry columns: panels of different heights pack without gaps, in layout order. */}
-      <div className="gap-4 lg:columns-2">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
         {lists.map((id) => (
-          <div key={id} className="mb-4 min-w-0 break-inside-avoid">
+          <div key={id} className="min-w-0">
             {panels[id]}
           </div>
         ))}
@@ -504,11 +503,13 @@ function Stat({
 }) {
   return (
     <Card className="h-full p-4">
-      <div className="flex items-center gap-2 text-xs text-muted">
-        {icon}
+      <div className="flex items-center justify-between gap-2 text-xs font-medium text-muted">
         {label}
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-accent-soft/75 text-accent">
+          {icon}
+        </span>
       </div>
-      <p className="mt-2 text-2xl font-semibold tabular-nums">{value}</p>
+      <p className="mt-2 font-display text-2xl font-medium tracking-tight tabular-nums">{value}</p>
       {children}
       {hint ? <p className="mt-1 text-xs text-muted">{hint}</p> : null}
     </Card>
@@ -538,7 +539,7 @@ function Agenda({ today, onOpenTask }: { today: S["TodayOut"]; onOpenTask: (id: 
     <Panel
       title="Today's agenda"
       action={
-        <Link href="/calendar" className="text-xs text-accent hover:underline">
+        <Link href="/calendar" className="text-xs font-medium text-accent hover:underline">
           Calendar
         </Link>
       }
@@ -561,11 +562,11 @@ function Agenda({ today, onOpenTask }: { today: S["TodayOut"]; onOpenTask: (id: 
                   disabled={!item.task_id}
                   onClick={() => item.task_id && onOpenTask(item.task_id)}
                   className={cn(
-                    "flex w-full items-center gap-3 rounded-md px-2 py-2 text-left enabled:hover:bg-surface-2",
+                    "flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-left transition-colors enabled:cursor-pointer enabled:hover:bg-surface-2/80",
                     past && "opacity-55",
                   )}
                 >
-                  <span className="w-20 shrink-0 text-xs text-muted tabular-nums">
+                  <span className="w-20 shrink-0 font-mono text-[11px] text-muted tabular-nums">
                     {item.all_day
                       ? "All day"
                       : item.type === "due"
@@ -574,7 +575,12 @@ function Agenda({ today, onOpenTask }: { today: S["TodayOut"]; onOpenTask: (id: 
                   </span>
                   <span className={cn("h-8 w-1 shrink-0 rounded-full", color)} aria-hidden />
                   <span className="min-w-0 flex-1">
-                    <span className={cn("block truncate text-sm", item.task_status === "completed" && "line-through")}>
+                    <span
+                      className={cn(
+                        "block truncate text-sm font-medium",
+                        item.task_status === "completed" && "font-normal text-muted line-through",
+                      )}
+                    >
                       {item.title}
                     </span>
                     <span className="block truncate text-xs text-muted">
